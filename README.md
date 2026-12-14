@@ -64,7 +64,8 @@ Mỗi file agent đã có sẵn **bản giả** chạy được. Bạn giữ ngu
 
 ## Dữ liệu
 
-`du_lieu/ShelfMate_DuLieu_QuanAo.xlsx` – xem sheet `HuongDan` trong file. Hệ thống ghi thêm 4 bảng:
+`du_lieu/ShelfMate_DuLieu_QuanAo.xlsx` – dữ liệu giả định của nhóm, xem sheet `HuongDan` trong file.
+**Không ai sửa file này** (không tra giá, không đổi số). Thấy số vô lý thì báo Mẫn. Google Sheet trên Drive chỉ là bản sao để xem. Hệ thống ghi thêm 4 bảng:
 `NhapKho`, `DonDeXuat`, `TinNhanNCC`, `NhatKy`. Ngày demo mặc định: tối 3/7/2022
 (đầu 13 tuần test). Đổi bằng `NGAY_GIA_LAP` trong `.env`.
 

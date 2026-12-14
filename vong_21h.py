@@ -22,7 +22,8 @@ NHAN_MUC = {"on": "", "canh_bao": " ⚠️", "chan": " ⛔"}
 
 def ton_kho_hien_tai(ngay: date) -> pd.DataFrame:
     """Tồn kho cuối ngày `ngay`. Cột: ma_nl, ton_hien_tai, dang_ve.
-    TODO (Mẫn + Bạn 9): bản thật cập nhật theo NhapKho và lượng dùng mỗi ngày.
+    TODO Bạn 9: tồn hôm nay = tồn hôm qua + hàng nhập − hàng dùng − hàng hủy hết hạn
+    (lấy ý từ tham_khao/mo_phong_ton_kho.py). Viết hàm vào mo_phong/ton_kho.py rồi gọi ở đây.
     Bản khung: lấy TonKhoBanDau (cuối ngày 3/7/2022)."""
     return luu_tru.doc_bang("TonKhoBanDau")[["ma_nl", "ton_hien_tai", "dang_ve"]]
 
