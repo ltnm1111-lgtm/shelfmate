@@ -20,6 +20,8 @@ def thu():
     print(f"\nVòng thử xong: {len(don)} dòng đề xuất.")
     print(xu_ly_nut(f"duyet:D{cau_hinh.hom_nay():%Y%m%d}"))
     print(xu_ly_chu("Tuần này đặt bao nhiêu tiền rồi?"))
+    if cau_hinh.AI_GIA:
+        print("\n(Chưa có khóa Gemini nên AI đang chạy chế độ giả – vẫn OK để bắt đầu.)")
     print("\n>>> CÀI ĐẶT OK. Giờ mở phiếu việc của bạn trên Drive (thư mục 2_Phieu_viec).")
 
 

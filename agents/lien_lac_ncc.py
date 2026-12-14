@@ -12,7 +12,7 @@ Giao kèo:
 Bản hiện tại: soan_tin đã dùng được; phan_loai là BẢN GIẢ (dò từ khóa).
 """
 import luu_tru
-from goi_ai import hoi
+from goi_ai import LoiAI, hoi
 
 LOAI = ["xac_nhan", "giao_thieu", "het_hang", "tang_gia",
         "doi_ngay_giao", "hoi_lai", "tu_choi", "khac"]
@@ -32,7 +32,10 @@ def phan_loai(tin_nhan: str) -> dict:
     cau_lenh = (f"Phân loại tin nhắn của nhà cung cấp vào 1 trong: {', '.join(LOAI)}.\n"
                 f"Tin: \"{tin_nhan}\"\nTrả JSON {{\"loai\": str, \"chi_tiet\": object}}")
     tu_khoa = "het_hang" if "hết" in tin_nhan.lower() else "xac_nhan"
-    kq = hoi(cau_lenh, mau_gia={"loai": tu_khoa, "chi_tiet": {}}, ai_goi="lien_lac_ncc")
+    try:
+        kq = hoi(cau_lenh, mau_gia={"loai": tu_khoa, "chi_tiet": {}}, ai_goi="lien_lac_ncc")
+    except LoiAI:
+        return {"loai": "khac", "chi_tiet": {"ghi_chu": "AI bận, chuyển chủ quán đọc tay"}}
     if kq.get("loai") not in LOAI:
         kq["loai"] = "khac"
     return kq

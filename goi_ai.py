@@ -4,12 +4,14 @@
     kq = hoi("Phân loại tin nhắn sau ... Trả JSON {loai, chi_tiet}", mau_gia={"loai": "xac_nhan"})
     kq = doc_anh(anh_bytes, "Đọc hóa đơn, trả JSON ...", mau_gia={...})
 
-- Gemini chạy chính; lỗi / hết lượt free → tự chuyển sang Groq.
+- Gemini chạy chính; bận thì thử lại, rồi chuyển model dự phòng, rồi Groq (nếu có khóa).
+- Tất cả đều lỗi → ném LoiAI. Chỗ gọi phải bắt lỗi này để hệ thống không sập.
 - Không có khóa nào (hoặc AI_GIA=1) → trả `mau_gia` để khung vẫn chạy được.
 - Mỗi lần gọi ghi 1 dòng vào bảng NhatKy (bạn Số liệu đếm số lần gọi AI).
 - Nhớ luật: số do Python tính. AI chỉ đọc ảnh, hiểu tin nhắn, diễn đạt.
 """
 import base64
+import hashlib
 import json
 import re
 import time
@@ -35,7 +37,7 @@ def _tach_json(van_ban: str):
 
 
 # ------------------------------------------------------------------ Gemini
-def _gemini(cau_lenh, anh=None, mime="image/jpeg", tra_json=True):
+def _gemini(cau_lenh, anh=None, mime="image/jpeg", tra_json=True, model=None):
     from google import genai
     from google.genai import types
     client = genai.Client(api_key=cau_hinh.GEMINI_API_KEY)
@@ -45,7 +47,7 @@ def _gemini(cau_lenh, anh=None, mime="image/jpeg", tra_json=True):
     cfg = types.GenerateContentConfig(
         temperature=0,
         response_mime_type="application/json" if tra_json else "text/plain")
-    r = client.models.generate_content(model=cau_hinh.GEMINI_MODEL, contents=noi_dung, config=cfg)
+    r = client.models.generate_content(model=model or cau_hinh.GEMINI_MODEL, contents=noi_dung, config=cfg)
     return r.text
 
 
@@ -66,6 +68,36 @@ def _groq(cau_lenh, anh=None, mime="image/jpeg", tra_json=True):
     return r.choices[0].message.content
 
 
+# ------------------------------------------------------------------ Bộ nhớ câu trả lời
+def _khoa_nho(cau_lenh, anh, tra_json):
+    h = hashlib.sha256()
+    h.update(cau_lenh.encode("utf-8"))
+    h.update(anh or b"")
+    h.update(b"json" if tra_json else b"text")
+    return cau_hinh.THU_MUC_NHO_AI / (h.hexdigest()[:32] + ".json")
+
+
+def _doc_nho(duong_dan):
+    try:
+        return json.loads(duong_dan.read_text(encoding="utf-8"))["kq"]
+    except Exception:
+        return None
+
+
+def _ghi_nho(duong_dan, kq):
+    try:
+        duong_dan.parent.mkdir(exist_ok=True)
+        duong_dan.write_text(json.dumps({"kq": kq}, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass  # không lưu được cũng không sao
+
+
+def _loi_tam_thoi(e):
+    chu = str(e)
+    return any(x in chu for x in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED",
+                                    "overloaded", "high demand", "timeout", "Timeout"))
+
+
 # ------------------------------------------------------------------ Hàm dùng chung
 def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
     bat_dau = time.time()
@@ -75,21 +107,40 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
             return {} if tra_json else "(AI giả: chưa có khóa API)"
         return mau_gia
 
-    loi = []
-    for ten, ham, co_khoa in (("gemini", _gemini, cau_hinh.GEMINI_API_KEY),
-                              ("groq", _groq, cau_hinh.GROQ_API_KEY)):
-        if not co_khoa:
-            continue
-        try:
-            van_ban = ham(cau_lenh, anh, mime, tra_json)
-            kq = _tach_json(van_ban) if tra_json else van_ban.strip()
-            luu_tru.ghi_nhat_ky(ai_goi, f"goi_ai_{ten}",
-                                f"{time.time() - bat_dau:.1f}s | {cau_lenh[:80]}")
+    duong_dan = _khoa_nho(cau_lenh, anh, tra_json) if cau_hinh.AI_NHO else None
+    if duong_dan is not None and duong_dan.exists():
+        kq = _doc_nho(duong_dan)
+        if kq is not None:
+            luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_NHO", cau_lenh[:80])
             return kq
-        except Exception as e:  # hết lượt, mạng lỗi, JSON hỏng → thử bên kia
-            loi.append(f"{ten}: {e}")
-    luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_LOI", " | ".join(loi))
-    raise LoiAI("Cả Gemini và Groq đều lỗi: " + " | ".join(loi))
+
+    # Danh sách cách gọi, thử lần lượt: từng model Gemini, rồi Groq
+    cach_goi = []
+    if cau_hinh.GEMINI_API_KEY:
+        cach_goi += [(f"gemini:{m}", lambda m=m: _gemini(cau_lenh, anh, mime, tra_json, m))
+                     for m in cau_hinh.GEMINI_MODELS]
+    if cau_hinh.GROQ_API_KEY:
+        cach_goi.append(("groq", lambda: _groq(cau_lenh, anh, mime, tra_json)))
+
+    loi = []
+    for ten, ham in cach_goi:
+        for lan in range(3):                      # bận thì chờ 2s, 4s rồi thử lại
+            try:
+                van_ban = ham()
+                kq = _tach_json(van_ban) if tra_json else van_ban.strip()
+                luu_tru.ghi_nhat_ky(ai_goi, f"goi_ai_{ten}",
+                                    f"{time.time() - bat_dau:.1f}s | {cau_lenh[:80]}")
+                if duong_dan is not None:
+                    _ghi_nho(duong_dan, kq)
+                return kq
+            except Exception as e:
+                loi.append(f"{ten} lần {lan + 1}: {str(e)[:150]}")
+                if _loi_tam_thoi(e) and lan < 2:
+                    time.sleep(2 * (lan + 1))
+                    continue
+                break                             # lỗi khác (sai khóa, JSON hỏng) → đổi cách gọi
+    luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_LOI", " | ".join(loi)[:500])
+    raise LoiAI("AI đang bận hoặc lỗi, thử lại sau ít phút. Chi tiết: " + " | ".join(loi[-2:]))
 
 
 def hoi(cau_lenh: str, tra_json: bool = True, mau_gia=None, ai_goi: str = "?"):

@@ -14,3 +14,6 @@ venv/
 .DS_Store
 Thumbs.db
 ~$*.xlsx
+
+# Bộ nhớ câu trả lời AI (riêng từng máy)
+.bo_nho_ai/

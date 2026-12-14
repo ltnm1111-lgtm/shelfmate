@@ -10,7 +10,7 @@ TODO bạn Bot Telegram: giao diện đẹp hơn, nút [Đúng][Sai] sau khi đ�
 import cau_hinh
 import luu_tru
 from agents import kiem_soat, lien_lac_ncc, thu_kho
-from goi_ai import hoi
+from goi_ai import LoiAI, hoi
 
 
 def _doi_trang_thai(ma_don, trang_thai):
@@ -45,7 +45,10 @@ def xu_ly_nut(ma: str) -> str:
 
 
 def xu_ly_anh(anh: bytes) -> str:
-    kq = thu_kho.doc_anh(anh)
+    try:
+        kq = thu_kho.doc_anh(anh)
+    except LoiAI:
+        return "Máy đọc hóa đơn đang bận, chị gửi lại ảnh sau ít phút nha."
     if kq.get("do_tin_cay", 0) < 0.7:
         return "Ảnh hơi mờ, chị chụp lại giúp em (đủ sáng, thẳng tờ hóa đơn) nha."
     thu_kho.nhap_kho(kq, ten_anh="telegram")
@@ -79,6 +82,9 @@ def xu_ly_chu(chu: str) -> str:
         luu_tru.ghi_bang("DonDeXuat", don)
         return f"Đã sửa {ma_nl} thành {so:g}. Bấm Duyệt ở tin trên để gửi."
     # TODO bạn Bot Telegram: 3 kịch bản hỏi đáp – Python lấy số, AI chỉ diễn đạt lại
-    return hoi(f"Bạn là trợ lý kho của tiệm bánh. Trả lời ngắn gọn: {chu}",
-               tra_json=False, mau_gia="(Bản giả) Em chưa học trả lời câu này.",
-               ai_goi="bot")
+    try:
+        return hoi(f"Bạn là trợ lý kho của tiệm bánh. Trả lời ngắn gọn: {chu}",
+                   tra_json=False, mau_gia="(Bản giả) Em chưa học trả lời câu này.",
+                   ai_goi="bot")
+    except LoiAI:
+        return "Trợ lý AI đang bận, chị hỏi lại sau ít phút nha. Duyệt / Sửa / Bỏ đơn vẫn dùng bình thường."

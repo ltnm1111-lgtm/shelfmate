@@ -35,6 +35,13 @@ THU_MUC_ANH_TEST = THU_MUC_GOC / "du_lieu" / "hoa_don_test"   # 8 ảnh hd01–h
 # ---- AI ----
 GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
 GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-flash-latest")
+# Model chính kẹt thì thử model phụ (nhẹ hơn, ít bị quá tải hơn)
+GEMINI_MODELS = [m.strip() for m in _env("GEMINI_MODELS", f"{GEMINI_MODEL},gemini-flash-lite-latest").split(",") if m.strip()]
+# Nhớ câu trả lời của AI để chạy lại không tốn lượt
+AI_NHO = _env("AI_NHO", "1") == "1"
+THU_MUC_NHO_AI = THU_MUC_GOC / ".bo_nho_ai"
+# Model dự phòng khi model chính quá tải (lỗi 503)
+GEMINI_MODEL_DU_PHONG = _env("GEMINI_MODEL_DU_PHONG", "gemini-flash-lite-latest")
 GROQ_API_KEY = _env("GROQ_API_KEY", "")
 GROQ_MODEL = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
 GROQ_MODEL_ANH = _env("GROQ_MODEL_ANH", "meta-llama/llama-4-scout-17b-16e-instruct")
