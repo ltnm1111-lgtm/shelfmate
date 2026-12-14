@@ -1,0 +1,75 @@
+"""Ổ cắm 1/4 – CẤU HÌNH. Mọi thứ phụ thuộc máy chạy đều đọc từ đây.
+
+Luật vàng: không file nào khác được tự đọc .env, tự ghi đường dẫn cứng,
+hay tự gọi datetime.now() / date.today(). Muốn biết "bây giờ" → cau_hinh.bay_gio().
+"""
+import os
+from datetime import datetime, date
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from dotenv import load_dotenv
+
+THU_MUC_GOC = Path(__file__).resolve().parent
+load_dotenv(THU_MUC_GOC / ".env")
+
+MUI_GIO = ZoneInfo("Asia/Ho_Chi_Minh")
+
+
+def _env(ten, mac_dinh=None):
+    gia_tri = os.getenv(ten, mac_dinh)
+    return gia_tri.strip() if isinstance(gia_tri, str) else gia_tri
+
+
+# ---- Chuyển local <-> server: chỉ đổi 2 dòng này trong .env ----
+LUU_TRU = _env("LUU_TRU", "excel")      # excel | sheet
+CHE_DO = _env("CHE_DO", "local")        # local | server
+
+# ---- Dữ liệu ----
+FILE_EXCEL = THU_MUC_GOC / _env("FILE_EXCEL", "du_lieu/ShelfMate_DuLieu_QuanAo.xlsx")
+GOOGLE_SHEET_ID = _env("GOOGLE_SHEET_ID", "")
+GOOGLE_SERVICE_ACCOUNT_JSON = _env("GOOGLE_SERVICE_ACCOUNT_JSON", "")
+THU_MUC_MO_HINH = THU_MUC_GOC / "mo_hinh"
+
+# ---- AI ----
+GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
+GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-flash-latest")
+GROQ_API_KEY = _env("GROQ_API_KEY", "")
+GROQ_MODEL = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL_ANH = _env("GROQ_MODEL_ANH", "meta-llama/llama-4-scout-17b-16e-instruct")
+# Không có khóa nào → AI trả lời giả để khung vẫn chạy được
+AI_GIA = _env("AI_GIA", "0") == "1" or not (GEMINI_API_KEY or GROQ_API_KEY)
+
+# ---- Telegram ----
+TELEGRAM_TOKEN = _env("TELEGRAM_TOKEN", "")
+TELEGRAM_CHAT_ID = _env("TELEGRAM_CHAT_ID", "")   # chat của chủ quán
+WEBHOOK_URL = _env("WEBHOOK_URL", "")             # chỉ dùng khi CHE_DO=server
+PORT = int(_env("PORT", "8080"))
+# Không có token → tin nhắn in ra màn hình (chế độ console)
+TELEGRAM_CONSOLE = not TELEGRAM_TOKEN
+
+# ---- Nghiệp vụ quán ----
+GIO_CHAY = _env("GIO_CHAY", "21:00")
+GIO_NHAC = _env("GIO_NHAC", "22:00")
+NGAN_SACH_TUAN_VND = int(_env("NGAN_SACH_TUAN_VND", "15000000"))
+TEN_QUAN = _env("TEN_QUAN", "Tiệm bánh Mây")
+NGAY_GIA_LAP = _env("NGAY_GIA_LAP", "2022-07-03")  # tối 3/7 = điểm bắt đầu 13 tuần test; trống = ngày thật
+
+
+def bay_gio() -> datetime:
+    """Giờ hiện tại theo giờ Việt Nam (server chạy UTC vẫn đúng)."""
+    return datetime.now(MUI_GIO)
+
+
+def hom_nay() -> date:
+    """'Hôm nay' của quán. Demo trên dữ liệu 2022 thì lấy NGAY_GIA_LAP."""
+    if NGAY_GIA_LAP:
+        return date.fromisoformat(NGAY_GIA_LAP)
+    return bay_gio().date()
+
+
+def tom_tat() -> str:
+    return (f"Lưu trữ: {LUU_TRU} | Chế độ: {CHE_DO} | "
+            f"AI: {'GIẢ' if AI_GIA else 'thật'} | "
+            f"Telegram: {'console' if TELEGRAM_CONSOLE else 'thật'} | "
+            f"Hôm nay của quán: {hom_nay()}")

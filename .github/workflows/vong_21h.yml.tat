@@ -1,0 +1,32 @@
+# ĐANG TẮT. Ngày 19/12 Mẫn đổi tên file bỏ đuôi ".tat" để bật.
+# Chạy vòng 21h mỗi tối trên máy của GitHub (repo private: free 2.000 phút/tháng, 1 vòng ~2 phút).
+# Cần trước: LUU_TRU=sheet (Google Sheet), vì máy GitHub xóa sạch sau mỗi lần chạy.
+name: Vong 21h
+on:
+  schedule:
+    - cron: "0 14 * * *"     # 14:00 UTC = 21:00 giờ Việt Nam
+  workflow_dispatch: {}      # nút "Run workflow" để chạy tay khi demo
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tao file khoa Google tu Secrets
+        run: echo '${{ secrets.GOOGLE_SERVICE_ACCOUNT }}' > service_account.json
+      - run: python vong_21h.py
+        env:
+          LUU_TRU: sheet
+          CHE_DO: server
+          NGAY_GIA_LAP: ""
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: service_account.json
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

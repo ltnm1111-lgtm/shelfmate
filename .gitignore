@@ -1,0 +1,16 @@
+# Khóa bí mật – KHÔNG BAO GIỜ đưa lên GitHub
+.env
+*.json.key
+service_account*.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Rác máy
+.DS_Store
+Thumbs.db
+~$*.xlsx
