@@ -6,7 +6,7 @@
 
 - Gemini chạy chính; lỗi / hết lượt free → tự chuyển sang Groq.
 - Không có khóa nào (hoặc AI_GIA=1) → trả `mau_gia` để khung vẫn chạy được.
-- Mỗi lần gọi ghi 1 dòng vào bảng NhatKy (Bạn 9 đếm số lần gọi AI).
+- Mỗi lần gọi ghi 1 dòng vào bảng NhatKy (bạn Số liệu đếm số lần gọi AI).
 - Nhớ luật: số do Python tính. AI chỉ đọc ảnh, hiểu tin nhắn, diễn đạt.
 """
 import base64

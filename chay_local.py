@@ -20,7 +20,7 @@ def thu():
     print(f"\nVòng thử xong: {len(don)} dòng đề xuất.")
     print(xu_ly_nut(f"duyet:D{cau_hinh.hom_nay():%Y%m%d}"))
     print(xu_ly_chu("Tuần này đặt bao nhiêu tiền rồi?"))
-    print("\n>>> CÀI ĐẶT OK. Code agent của bạn nằm trong agents/, đọc GIAO_KEO.md.")
+    print("\n>>> CÀI ĐẶT OK. Giờ mở phiếu việc của bạn trên Drive (thư mục 2_Phieu_viec).")
 
 
 if __name__ == "__main__":
