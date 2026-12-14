@@ -30,6 +30,7 @@ FILE_EXCEL = THU_MUC_GOC / _env("FILE_EXCEL", "du_lieu/ShelfMate_DuLieu_QuanAo.x
 GOOGLE_SHEET_ID = _env("GOOGLE_SHEET_ID", "")
 GOOGLE_SERVICE_ACCOUNT_JSON = _env("GOOGLE_SERVICE_ACCOUNT_JSON", "")
 THU_MUC_MO_HINH = THU_MUC_GOC / "mo_hinh"
+THU_MUC_ANH_TEST = THU_MUC_GOC / "du_lieu" / "hoa_don_test"   # 8 ảnh hd01–hd08, đáp án ở bảng BoTestHoaDon
 
 # ---- AI ----
 GEMINI_API_KEY = _env("GEMINI_API_KEY", "")
