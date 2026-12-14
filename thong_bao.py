@@ -66,7 +66,7 @@ def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
     xu_ly_anh(anh: bytes) -> str          : chủ quán gửi ảnh hóa đơn
     xu_ly_chu(chu: str) -> str            : chủ quán nhắn chữ
     viec_hen_gio: list (giờ "HH:MM", hàm không tham số) – chạy mỗi ngày theo giờ VN
-    Các hàm xử lý viết ở bot/xu_ly.py (Bạn 7), KHÔNG viết ở đây.
+    Các hàm xử lý viết ở bot/xu_ly.py (bạn Bot Telegram), KHÔNG viết ở đây.
     """
     from datetime import time as gio
     from telegram import Update

@@ -2,7 +2,7 @@
 
     python vong_21h.py                      # chạy cho "hôm nay" (NGAY_GIA_LAP hoặc ngày thật)
     python vong_21h.py --ngay 2022-07-10    # chạy cho 1 ngày bất kỳ
-    python vong_21h.py --tua 2022-07-03 2022-09-29   # Bạn 9: chạy liền nhiều ngày, tự duyệt, không gửi tin
+    python vong_21h.py --tua 2022-07-03 2022-09-29   # bạn Số liệu: chạy liền nhiều ngày, tự duyệt, không gửi tin
 
 File này chỉ GHÉP các agent lại. Logic nằm trong agents/. Mẫn phụ trách.
 Local: chay_local.py gọi chay_vong() lúc 21h. Server: GitHub Actions gọi `python vong_21h.py`.
@@ -22,7 +22,7 @@ NHAN_MUC = {"on": "", "canh_bao": " ⚠️", "chan": " ⛔"}
 
 def ton_kho_hien_tai(ngay: date) -> pd.DataFrame:
     """Tồn kho cuối ngày `ngay`. Cột: ma_nl, ton_hien_tai, dang_ve.
-    TODO Bạn 9: tồn hôm nay = tồn hôm qua + hàng nhập − hàng dùng − hàng hủy hết hạn
+    TODO bạn Số liệu: tồn hôm nay = tồn hôm qua + hàng nhập − hàng dùng − hàng hủy hết hạn
     (lấy ý từ tham_khao/mo_phong_ton_kho.py). Viết hàm vào mo_phong/ton_kho.py rồi gọi ở đây.
     Bản khung: lấy TonKhoBanDau (cuối ngày 3/7/2022)."""
     return luu_tru.doc_bang("TonKhoBanDau")[["ma_nl", "ton_hien_tai", "dang_ve"]]

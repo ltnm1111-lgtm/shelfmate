@@ -1,11 +1,11 @@
-"""BOT – các hàm xử lý khi chủ quán bấm nút / gửi ảnh / nhắn chữ. Bạn 7 phụ trách.
+"""BOT – các hàm xử lý khi chủ quán bấm nút / gửi ảnh / nhắn chữ. bạn Bot Telegram phụ trách.
 
 Ổ cắm thong_bao.py gọi 3 hàm này; ở đây chỉ lo "trả lời gì", không lo Telegram.
 Mã nút: "duyet:<ma_don>" | "sua:<ma_don>" | "bo:<ma_don>"
 Sửa đơn: chủ quán nhắn "sua NL01 50" (đặt bột 50kg) → chạy lại kiểm soát.
 
 Bản hiện tại: Duyệt / Bỏ / Sửa / ảnh / "chạy ngay" đã chạy được ở mức cơ bản.
-TODO Bạn 7: giao diện đẹp hơn, nút [Đúng][Sai] sau khi đọc ảnh, 3 kịch bản hỏi đáp.
+TODO bạn Bot Telegram: giao diện đẹp hơn, nút [Đúng][Sai] sau khi đọc ảnh, 3 kịch bản hỏi đáp.
 """
 import cau_hinh
 import luu_tru
@@ -78,7 +78,7 @@ def xu_ly_chu(chu: str) -> str:
             don.loc[m, ["muc", "ly_do_soat"]] = [d["muc"], d["ly_do_soat"]]
         luu_tru.ghi_bang("DonDeXuat", don)
         return f"Đã sửa {ma_nl} thành {so:g}. Bấm Duyệt ở tin trên để gửi."
-    # TODO Bạn 7: 3 kịch bản hỏi đáp – Python lấy số, AI chỉ diễn đạt lại
+    # TODO bạn Bot Telegram: 3 kịch bản hỏi đáp – Python lấy số, AI chỉ diễn đạt lại
     return hoi(f"Bạn là trợ lý kho của tiệm bánh. Trả lời ngắn gọn: {chu}",
                tra_json=False, mau_gia="(Bản giả) Em chưa học trả lời câu này.",
                ai_goi="bot")

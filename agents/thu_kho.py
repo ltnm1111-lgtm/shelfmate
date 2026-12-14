@@ -1,4 +1,4 @@
-"""AGENT THỦ KHO – Bạn 2 phụ trách.
+"""AGENT THỦ KHO – bạn Thủ kho phụ trách.
 
 Giao kèo (KHÔNG đổi tên hàm / tên trường; muốn đổi phải báo Mẫn):
     doc_anh(anh: bytes) -> dict
@@ -13,7 +13,7 @@ Giao kèo (KHÔNG đổi tên hàm / tên trường; muốn đổi phải báo M
         }
     nhap_kho(ket_qua: dict, ten_anh: str) -> None   # ghi vào bảng NhapKho
 
-Bản hiện tại là BẢN GIẢ: trả 1 hóa đơn mẫu cố định. Bạn 2 thay phần bên trong.
+Bản hiện tại là BẢN GIẢ: trả 1 hóa đơn mẫu cố định. bạn Thủ kho thay phần bên trong.
 """
 import cau_hinh
 import luu_tru
@@ -35,7 +35,7 @@ _MAU_GIA = {
 
 def doc_anh(anh: bytes) -> dict:
     tho = ai_doc_anh(anh, CAU_LENH, mau_gia=_MAU_GIA, ai_goi="thu_kho")
-    # TODO Bạn 2: dò ma_ncc từ bảng NhaCungCap, ma_nl từ bảng NguyenLieu (bằng Python),
+    # TODO bạn Thủ kho: dò ma_ncc từ bảng NhaCungCap, ma_nl từ bảng NguyenLieu (bằng Python),
     #             tự cộng tiền để kiểm, tính do_tin_cay thật.
     return {
         "ma_ncc": "NCC02",
@@ -43,7 +43,7 @@ def doc_anh(anh: bytes) -> dict:
         "dong": [{**d, "ma_nl": "NL02"} for d in tho.get("dong", [])],
         "tong_tien": tho.get("tong_tien"),
         "do_tin_cay": 0.9,
-        "ghi_chu": "BẢN GIẢ – Bạn 2 thay",
+        "ghi_chu": "BẢN GIẢ – bạn Thủ kho thay",
     }
 
 

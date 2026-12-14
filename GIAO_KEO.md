@@ -1,5 +1,7 @@
 # Giao kèo dữ liệu giữa các agent
 
+> Các bạn trong nhóm **không cần đọc file này**. Nó dành cho Mẫn và cho AI: câu lệnh trong phiếu việc đã bảo AI làm đúng theo đây.
+
 Bên trong làm sao tùy bạn. Nhưng **tên hàm, tham số, tên cột/trường trả về phải đúng như dưới**.
 `tests/test_giao_keo.py` kiểm tra tự động. Muốn đổi bất kỳ dòng nào → báo Mẫn trước.
 
@@ -17,7 +19,7 @@ du_bao.du_bao(ngay+1, 7) ──► mua_hang.lap_don(du_bao, ton_kho, ngay) ─�
 Chủ quán gửi ảnh hóa đơn ──► thu_kho.doc_anh(anh) ──► thu_kho.nhap_kho(kq) ──► bảng NhapKho
 ```
 
-## 1. Thủ kho (Bạn 2) – `agents/thu_kho.py`
+## 1. Thủ kho – `agents/thu_kho.py`
 
 `doc_anh(anh: bytes) -> dict`
 
@@ -34,7 +36,7 @@ Mỗi phần tử `dong`: `ma_nl` (str/None), `ten_tren_anh`, `so_luong` (float)
 
 `nhap_kho(ket_qua: dict, ten_anh: str) -> None` – ghi bảng `NhapKho`.
 
-## 2. Dự báo (Bạn 3) – `agents/du_bao.py`
+## 2. Dự báo – `agents/du_bao.py`
 
 `du_bao(ngay: date, so_ngay: int = 7) -> DataFrame`
 
@@ -47,7 +49,7 @@ Mỗi phần tử `dong`: `ma_nl` (str/None), `ten_tren_anh`, `so_luong` (float)
 
 Chỉ dùng dữ liệu bán **tới ngày `ngay - 1`**. Không gọi AI.
 
-## 3. Mua hàng (Bạn 4) – `agents/mua_hang.py`
+## 3. Mua hàng – `agents/mua_hang.py`
 
 `lap_don(du_bao: DataFrame, ton_kho: DataFrame, ngay: date) -> list[dict]`
 
@@ -68,7 +70,7 @@ Mỗi dòng trả về:
 
 Không cần đặt → không có dòng. Không gọi AI.
 
-## 4. Kiểm soát (Bạn 5) – `agents/kiem_soat.py`
+## 4. Kiểm soát – `agents/kiem_soat.py`
 
 `soat(don: list[dict]) -> list[dict]` – trả lại đúng các dòng + 2 trường:
 
@@ -77,13 +79,13 @@ Không cần đặt → không có dòng. Không gọi AI.
 | `muc` | `"on"` · `"canh_bao"` · `"chan"` |
 | `ly_do_soat` | câu tiếng Việt, `""` nếu ổn |
 
-## 5. Liên lạc NCC (Bạn 6) – `agents/lien_lac_ncc.py`
+## 5. Liên lạc NCC – `agents/lien_lac_ncc.py`
 
 - `soan_tin(ma_ncc: str, cac_dong: list[dict]) -> str` – mẫu câu cố định, không gọi AI.
 - `phan_loai(tin_nhan: str) -> {"loai": str, "chi_tiet": dict}`
   `loai` ∈ `xac_nhan, giao_thieu, het_hang, tang_gia, doi_ngay_giao, hoi_lai, tu_choi, khac`
 
-## 6. Bot (Bạn 7) – `bot/xu_ly.py`
+## 6. Bot Telegram – `bot/xu_ly.py`
 
 - `xu_ly_nut(ma: str) -> str` – mã `duyet:<ma_don>`, `sua:<ma_don>`, `bo:<ma_don>`
 - `xu_ly_anh(anh: bytes) -> str`
@@ -96,6 +98,6 @@ Không cần đặt → không có dòng. Không gọi AI.
 | `NhapKho` | Thủ kho | luc, anh, ma_ncc, ma_nl, so_luong, don_gia, do_tin_cay, trang_thai |
 | `DonDeXuat` | vòng 21h, bot | ma_don, ngay_lap, ma_nl, ma_ncc, so_luong, thanh_tien, muc, trang_thai |
 | `TinNhanNCC` | Liên lạc NCC, bot | luc, ma_don, ma_ncc, chieu (di/den), noi_dung, loai |
-| `NhatKy` | mọi ổ cắm | luc, ai, viec, chi_tiet (Bạn 9 đếm số lần gọi AI ở đây) |
+| `NhatKy` | mọi ổ cắm | luc, ai, viec, chi_tiet (bạn Số liệu đếm số lần gọi AI ở đây) |
 
 `trang_thai` của đơn: `cho_duyet` → `da_duyet` → `da_gui` (hoặc `da_bo`).

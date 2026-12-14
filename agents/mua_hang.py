@@ -1,4 +1,4 @@
-"""AGENT MUA HÀNG – Bạn 4 phụ trách. Thuần Python, không gọi AI.
+"""AGENT MUA HÀNG – bạn Mua hàng phụ trách. Thuần Python, không gọi AI.
 
 Giao kèo:
     lap_don(du_bao: pd.DataFrame, ton_kho: pd.DataFrame, ngay: date) -> list[dict]
@@ -11,7 +11,7 @@ Giao kèo:
 
 Bản hiện tại là BẢN GIẢ (đơn giản): nhu cầu 2 ngày tới - tồn - đang về, làm tròn gói,
 chọn NCC rẻ nhất. CHƯA tính: dự phòng theo độ lệch, hạn dùng, Phú Hưng nghỉ CN,
-đơn tối thiểu, chiết khấu 5%. Bạn 4 làm đủ theo tab phân công.
+đơn tối thiểu, chiết khấu 5%. bạn Mua hàng làm đủ theo tab phân công.
 """
 import math
 from datetime import date, timedelta
@@ -20,7 +20,7 @@ import pandas as pd
 
 import luu_tru
 
-SO_NGAY_PHU = 2   # TODO Bạn 4: thay bằng "tới lúc lô sau về" theo lịch NCC
+SO_NGAY_PHU = 2   # TODO bạn Mua hàng: thay bằng "tới lúc lô sau về" theo lịch NCC
 
 
 def lap_don(du_bao: pd.DataFrame, ton_kho: pd.DataFrame, ngay: date) -> list:

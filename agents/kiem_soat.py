@@ -1,4 +1,4 @@
-"""AGENT KIỂM SOÁT – Bạn 5 phụ trách. Thuần Python, không gọi AI.
+"""AGENT KIỂM SOÁT – bạn Kiểm soát phụ trách. Thuần Python, không gọi AI.
 
 Giao kèo:
     soat(don: list[dict]) -> list[dict]
@@ -9,7 +9,7 @@ Giao kèo:
             · dùng không kịp trước khi hết hạn (chặn) · giá tăng > 5% (cảnh báo)
     Dính nhiều luật → lấy mức nặng nhất.
 
-Bản hiện tại là BẢN GIẢ: cho qua hết. Bạn 5 thay.
+Bản hiện tại là BẢN GIẢ: cho qua hết. bạn Kiểm soát thay.
 """
 import cau_hinh  # noqa: F401  (NGAN_SACH_TUAN_VND nằm ở đây)
 

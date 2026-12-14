@@ -1,4 +1,4 @@
-"""AGENT LIÊN LẠC NHÀ CUNG CẤP – Bạn 6 phụ trách.
+"""AGENT LIÊN LẠC NHÀ CUNG CẤP – bạn Liên lạc NCC phụ trách.
 
 Giao kèo:
     soan_tin(ma_ncc: str, cac_dong: list[dict]) -> str
@@ -28,7 +28,7 @@ def soan_tin(ma_ncc: str, cac_dong: list) -> str:
 
 
 def phan_loai(tin_nhan: str) -> dict:
-    # TODO Bạn 6: viết câu lệnh tử tế + 10 tin "lạ" để thử
+    # TODO bạn Liên lạc NCC: viết câu lệnh tử tế + 10 tin "lạ" để thử
     cau_lenh = (f"Phân loại tin nhắn của nhà cung cấp vào 1 trong: {', '.join(LOAI)}.\n"
                 f"Tin: \"{tin_nhan}\"\nTrả JSON {{\"loai\": str, \"chi_tiet\": object}}")
     tu_khoa = "het_hang" if "hết" in tin_nhan.lower() else "xac_nhan"

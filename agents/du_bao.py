@@ -1,4 +1,4 @@
-"""AGENT DỰ BÁO – Bạn 3 phụ trách.
+"""AGENT DỰ BÁO – bạn Dự báo phụ trách.
 
 Giao kèo:
     du_bao(ngay: date, so_ngay: int = 7) -> pd.DataFrame
@@ -7,7 +7,7 @@ Giao kèo:
         CHỈ được dùng dữ liệu bán hàng TỚI ngày (ngay - 1). Không gọi AI.
 
 Bản hiện tại là BẢN GIẢ: lấy trung bình cùng thứ trong 4 tuần trước (cách "kinh nghiệm").
-Bạn 3 thay bằng LightGBM: train 1 lần → mo_hinh/du_bao.pkl, ở đây chỉ load & dự báo.
+bạn Dự báo thay bằng LightGBM: train 1 lần → mo_hinh/du_bao.pkl, ở đây chỉ load & dự báo.
 """
 from datetime import date, timedelta
 
