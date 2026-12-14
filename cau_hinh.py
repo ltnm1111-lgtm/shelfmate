@@ -43,10 +43,14 @@ THU_MUC_NHO_AI = THU_MUC_GOC / ".bo_nho_ai"
 # Model dự phòng khi model chính quá tải (lỗi 503)
 GEMINI_MODEL_DU_PHONG = _env("GEMINI_MODEL_DU_PHONG", "gemini-flash-lite-latest")
 GROQ_API_KEY = _env("GROQ_API_KEY", "")
+MISTRAL_API_KEY = _env("MISTRAL_API_KEY", "")
+MISTRAL_MODEL = _env("MISTRAL_MODEL", "mistral-small-latest")      # đọc được cả ảnh
+OPENROUTER_API_KEY = _env("OPENROUTER_API_KEY", "")
+OPENROUTER_MODEL = _env("OPENROUTER_MODEL", "openrouter/free")      # danh sách model free hay đổi
 GROQ_MODEL = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
 GROQ_MODEL_ANH = _env("GROQ_MODEL_ANH", "meta-llama/llama-4-scout-17b-16e-instruct")
 # Không có khóa nào → AI trả lời giả để khung vẫn chạy được
-AI_GIA = _env("AI_GIA", "0") == "1" or not (GEMINI_API_KEY or GROQ_API_KEY)
+AI_GIA = _env("AI_GIA", "0") == "1" or not (GEMINI_API_KEY or GROQ_API_KEY or MISTRAL_API_KEY or OPENROUTER_API_KEY)
 
 # ---- Telegram ----
 TELEGRAM_TOKEN = _env("TELEGRAM_TOKEN", "")

@@ -68,6 +68,37 @@ def _groq(cau_lenh, anh=None, mime="image/jpeg", tra_json=True):
     return r.choices[0].message.content
 
 
+# ------------------------------------------------------------------ Mistral, OpenRouter (dự phòng thêm)
+def _kieu_openai(url, khoa, model, model_anh, cau_lenh, anh, mime, tra_json):
+    """Mistral và OpenRouter nói chung 'ngôn ngữ' OpenAI → gọi thẳng bằng requests."""
+    import requests
+    if anh is None:
+        content, mdl = cau_lenh, model
+    else:
+        b64 = base64.b64encode(anh).decode()
+        content = [{"type": "text", "text": cau_lenh},
+                   {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}}]
+        mdl = model_anh
+    body = {"model": mdl, "temperature": 0, "messages": [{"role": "user", "content": content}]}
+    if tra_json:
+        body["response_format"] = {"type": "json_object"}
+    r = requests.post(url, json=body, timeout=60,
+                      headers={"Authorization": f"Bearer {khoa}"})
+    if r.status_code >= 400:
+        raise RuntimeError(f"{r.status_code} {r.text[:200]}")
+    return r.json()["choices"][0]["message"]["content"]
+
+
+def _mistral(cau_lenh, anh=None, mime="image/jpeg", tra_json=True):
+    return _kieu_openai("https://api.mistral.ai/v1/chat/completions", cau_hinh.MISTRAL_API_KEY,
+                        cau_hinh.MISTRAL_MODEL, cau_hinh.MISTRAL_MODEL, cau_lenh, anh, mime, tra_json)
+
+
+def _openrouter(cau_lenh, anh=None, mime="image/jpeg", tra_json=True):
+    return _kieu_openai("https://openrouter.ai/api/v1/chat/completions", cau_hinh.OPENROUTER_API_KEY,
+                        cau_hinh.OPENROUTER_MODEL, cau_hinh.OPENROUTER_MODEL, cau_lenh, anh, mime, tra_json)
+
+
 # ------------------------------------------------------------------ Bộ nhớ câu trả lời
 def _khoa_nho(cau_lenh, anh, tra_json):
     h = hashlib.sha256()
@@ -114,13 +145,18 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
             luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_NHO", cau_lenh[:80])
             return kq
 
-    # Danh sách cách gọi, thử lần lượt: từng model Gemini, rồi Groq
+    # Thang dự phòng, thử lần lượt: Gemini (các model) → Mistral → Groq → OpenRouter.
+    # Ai không có khóa của tầng nào thì tầng đó tự bỏ qua.
     cach_goi = []
     if cau_hinh.GEMINI_API_KEY:
         cach_goi += [(f"gemini:{m}", lambda m=m: _gemini(cau_lenh, anh, mime, tra_json, m))
                      for m in cau_hinh.GEMINI_MODELS]
+    if cau_hinh.MISTRAL_API_KEY:
+        cach_goi.append(("mistral", lambda: _mistral(cau_lenh, anh, mime, tra_json)))
     if cau_hinh.GROQ_API_KEY:
         cach_goi.append(("groq", lambda: _groq(cau_lenh, anh, mime, tra_json)))
+    if cau_hinh.OPENROUTER_API_KEY:
+        cach_goi.append(("openrouter", lambda: _openrouter(cau_lenh, anh, mime, tra_json)))
 
     loi = []
     for ten, ham in cach_goi:
