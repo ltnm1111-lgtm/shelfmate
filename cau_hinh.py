@@ -63,7 +63,8 @@ TELEGRAM_CONSOLE = not TELEGRAM_TOKEN
 # ---- Nghiệp vụ quán ----
 GIO_CHAY = _env("GIO_CHAY", "21:00")
 GIO_NHAC = _env("GIO_NHAC", "22:00")
-NGAN_SACH_TUAN_VND = int(_env("NGAN_SACH_TUAN_VND", "15000000"))
+NGAN_SACH_TUAN_VND = int(_env("NGAN_SACH_TUAN_VND", "15000000"))  # dự phòng khi chưa đủ dữ liệu doanh thu
+TY_LE_NGAN_SACH = float(_env("TY_LE_NGAN_SACH", "0.30"))  # ngân sách tuần = 30% doanh thu dự kiến (luật 2 Kiểm soát)
 TEN_QUAN = _env("TEN_QUAN", "Tiệm bánh Mây")
 NGAY_GIA_LAP = _env("NGAY_GIA_LAP", "2022-07-03")  # tối 3/7 = điểm bắt đầu 13 tuần test; trống = ngày thật
 

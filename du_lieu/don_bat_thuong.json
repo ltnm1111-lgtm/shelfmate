@@ -1,0 +1,20 @@
+[
+  {
+    "ma_nl": "NL01", "ten_nl": "Bột mì số 11", "ma_ncc": "NCC01",
+    "so_luong": 900.0, "don_vi": "kg", "don_gia": 21000, "thanh_tien": 18900000,
+    "ngay_giao": "2022-07-04",
+    "ly_do": "ĐƠN DEMO: cố ý đặt 900kg bột mì (18,9 triệu) để cả đơn vượt 130% ngân sách tuần"
+  },
+  {
+    "ma_nl": "NL04", "ten_nl": "Đường cát trắng", "ma_ncc": "NCC01",
+    "so_luong": 10.0, "don_vi": "kg", "don_gia": 22000, "thanh_tien": 220000,
+    "ngay_giao": "2022-07-04",
+    "ly_do": "ĐƠN DEMO: dòng bình thường, vẫn bị chặn theo vì cả đơn vượt ngân sách"
+  },
+  {
+    "ma_nl": "NL02", "ten_nl": "Bơ lạt", "ma_ncc": "NCC02",
+    "so_luong": 5.0, "don_vi": "kg", "don_gia": 250000, "thanh_tien": 1250000,
+    "ngay_giao": "2022-07-04",
+    "ly_do": "ĐƠN DEMO: giá 250.000đ so với giá thỏa thuận 210.000đ → thêm cảnh báo giá"
+  }
+]
