@@ -28,6 +28,7 @@ NUT_DAY = ["📋 Đơn tối nay", "💰 Tiền tuần này", "🚚 Mai giao gì
 _KHOA = RLock()
 _CHO_NHAP_SO = {}
 _CHO_XAC_NHAN = {}
+_DA_XAC_NHAN = {}      # mã hóa đơn -> True (đã ghi kho) / False (đã bỏ)
 _TOI_DA_CHO = 20
 _DA_DUYET = ("da_duyet", "da_gui")
 _MA = re.compile(r"(?:NCC|NL)\d+|D\d{8}(?:-\d+)*", re.I)
@@ -807,7 +808,13 @@ def xu_ly_anh(anh: bytes) -> str:
 def _xac_nhan_hoa_don(ma, dung):
     kq = _CHO_XAC_NHAN.pop(ma, None)
     if kq is None:
-        return _tin("Kết quả này đã xử lý hoặc hết hạn rồi ạ.")
+        if ma in _DA_XAC_NHAN:
+            return _tin("Hóa đơn này đã ghi vào kho rồi ạ, em không ghi lần nữa." if _DA_XAC_NHAN[ma]
+                        else "Hóa đơn này chị đã bấm Sai, em bỏ rồi ạ.")
+        # Kết quả chờ chỉ nằm trong bộ nhớ, tắt bật bot là mất.
+        return _tin("Em không còn giữ hóa đơn này vì bot vừa khởi động lại.",
+                    "Chưa ghi kho. Chị gửi lại ảnh giúp em nha.")
+    _DA_XAC_NHAN[ma] = dung
     if not dung:
         _nhat_ky("hoa_don_SAI", len(kq["dong"]))
         return _tin("Em đã bỏ kết quả, chưa ghi kho.", "Chị chụp lại rõ hơn giúp em nha.")

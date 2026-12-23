@@ -166,3 +166,20 @@ def test_ngan_sach_cong_khai():
     so, nguon = kiem_soat.ngan_sach_tuan(cau_hinh.date(2022, 7, 3))
     assert so == 14_794_227 and "30%" in nguon
     assert kiem_soat.da_chi_tuan(cau_hinh.date(2022, 7, 3)) == 0
+
+
+def test_hoa_don_dung_sai_bam_lai_va_bat_lai_bot(may):
+    def gui_anh():
+        assert xu_ly.xu_ly_anh(b"anh") == ""
+        return may.tin[-1][2].split("dung:")[1].split('"')[0]
+    ma = gui_anh()
+    assert "Đã ghi 1 dòng" in may.bam(CHU, f"dung:{ma}")[0][1]
+    assert "đã ghi vào kho rồi" in may.bam(CHU, f"sai:{ma}")[0][1]
+    assert len(luu_tru.doc_bang("NhapKho")) == 1
+    ma = gui_anh()
+    assert "chưa ghi kho" in may.bam(CHU, f"sai:{ma}")[0][1]
+    assert "đã bấm Sai" in may.bam(CHU, f"dung:{ma}")[0][1]
+    ma = gui_anh()
+    xu_ly._CHO_XAC_NHAN.clear()                           # như vừa tắt bật bot
+    assert "khởi động lại" in may.bam(CHU, f"dung:{ma}")[0][1]
+    assert len(luu_tru.doc_bang("NhapKho")) == 1
