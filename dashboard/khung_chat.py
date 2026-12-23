@@ -1,0 +1,117 @@
+"""KHUNG CHAT ghim góc phải: chủ quán nói chuyện với ShelfMate ngay trên web.
+
+Không có logic riêng: bấm nút / nhắn chữ / gửi ảnh đều gọi đúng 3 hàm trong bot/xu_ly.py như Telegram.
+Chỉ hiện khi chạy bằng chay_web.py (biến SHELFMATE_CHAT=1).
+"""
+import hmac
+import os
+
+import streamlit as st
+
+import cau_hinh
+import chung
+import thong_bao
+from bot import xu_ly
+from chung import MAU, esc
+
+CSS = f"""<style>
+.st-key-chat_mo {{ position: fixed; right: 24px; bottom: 24px; z-index: 1000; width: auto !important; }}
+.st-key-chat_mo button {{ background: {MAU["caramel"]}; color: {MAU["socola"]}; font-size: 17px; font-weight: 600; padding: 12px 24px;
+  box-shadow: 0 8px 24px rgba(74,44,33,0.28); }}
+.st-key-chat_khung {{ position: fixed; right: 24px; bottom: 24px; z-index: 1000; width: 390px !important; max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 48px); overflow: auto; background: {MAU["the"]}; border: 1px solid {MAU["vien"]}; border-radius: 22px;
+  padding: 14px 16px; box-shadow: 0 16px 48px rgba(74,44,33,0.30); gap: 10px; }}
+.chat-ten {{ font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 700; color: {MAU["socola"]}; }}
+.bong {{ font-size: 15px; line-height: 1.5; padding: 9px 13px; border-radius: 16px; width: fit-content; max-width: 92%; overflow-wrap: anywhere; }}
+.bong-bot {{ background: {MAU["kem"]}; border: 1px solid {MAU["vien"]}; color: {MAU["chu"]}; border-bottom-left-radius: 4px; }}
+.bong-chu {{ background: {MAU["socola"]}; color: {MAU["kem"]}; margin-left: auto; border-bottom-right-radius: 4px; }}
+.st-key-chat_khung .stButton {{ margin-top: 0; }}
+.st-key-chat_khung .stButton > button {{ font-size: 14px; padding: 4px 10px; width: 100%; min-height: 34px; }}
+.st-key-chat_khung [class*="st-key-nhanh_"] button {{ background: {MAU["bot"]}; color: {MAU["socola"]}; }}
+@media (max-width: 560px) {{ .st-key-chat_khung {{ right: 8px; bottom: 8px; width: calc(100vw - 16px) !important; }}
+  .st-key-chat_mo {{ right: 12px; bottom: 12px; }} }}
+</style>"""
+
+
+def _xong(tra_loi):
+    if tra_loi:                                  # "" = hàm xử lý đã tự gửi tin kèm nút rồi
+        thong_bao.vao_hop_thu("bot", tra_loi)
+    chung.doc.clear()                            # Dashboard phía sau thấy đơn mới ngay
+
+
+def _bam(chu, ma):
+    thong_bao.vao_hop_thu("chu", esc(chu))
+    _xong(xu_ly.xu_ly_nut(ma))
+
+
+def _nhan(chu):
+    thong_bao.vao_hop_thu("chu", esc(chu))
+    _xong(xu_ly.xu_ly_chu(chu))
+
+
+def _mo(gia_tri):
+    st.session_state["chat_dang_mo"] = gia_tri
+
+
+def _dung_ma() -> bool:
+    if not cau_hinh.MA_WEB or st.session_state.get("chat_da_vao"):
+        return True
+    nhap = st.text_input("Mã chủ quán", type="password", key="chat_ma")
+    if nhap and hmac.compare_digest(nhap.encode(), cau_hinh.MA_WEB.encode()):
+        st.session_state["chat_da_vao"] = True
+        return True
+    if nhap:
+        st.caption("Mã chưa đúng, chị thử lại nha.")
+    return False
+
+
+@st.fragment(run_every=2)
+def _tin_nhan():
+    """Tự làm mới 2 giây/lần để thấy tin nhà cung cấp vừa báo."""
+    thu = list(thong_bao.HOP_THU)
+    if len(thu) != st.session_state.get("chat_so_tin", len(thu)):
+        st.session_state["chat_so_tin"] = len(thu)
+        chung.doc.clear()
+        st.rerun(scope="app")
+    st.session_state["chat_so_tin"] = len(thu)
+    cuoi_co_nut = max((i for i, t in enumerate(thu) if t["nut"]), default=-1)
+    with st.container(height=380, border=False, autoscroll=True):
+        if not thu:
+            st.markdown(f'<div class="bong bong-bot">Chào chị, em là ShelfMate của {esc(cau_hinh.TEN_QUAN)}. '
+                        'Chị nhắn “chạy ngay” để em lập đơn, hoặc bấm nút bên dưới nha.</div>', unsafe_allow_html=True)
+        for i, t in enumerate(thu):
+            st.markdown(f'<div class="bong bong-{t["ai"]}">' + t["tin"].replace("\n", "<br>") + "</div>", unsafe_allow_html=True)
+            if t["nut"] and i >= cuoi_co_nut - 2:           # nút cũ quá thì ẩn cho gọn
+                for h, hang in enumerate(t["nut"]):
+                    for c, (cot, (chu, ma)) in enumerate(zip(st.columns(len(hang), gap="small"), hang)):
+                        cot.button(chu, key=f"nut_{i}_{h}_{c}_{ma}", on_click=_bam, args=(chu, ma))
+
+
+def hien():
+    if os.getenv("SHELFMATE_CHAT") != "1":
+        return
+    st.markdown(CSS, unsafe_allow_html=True)
+    if not st.session_state.get("chat_dang_mo"):
+        with st.container(key="chat_mo"):
+            st.button("💬 Nhắn ShelfMate", on_click=_mo, args=(True,))
+        return
+    with st.container(key="chat_khung"):
+        a, b = st.columns([4, 1.3], vertical_alignment="center")
+        a.markdown('<div class="chat-ten">Trợ lý ShelfMate</div>', unsafe_allow_html=True)
+        b.button("Thu nhỏ", key="nhanh_dong", on_click=_mo, args=(False,))
+        if not _dung_ma():
+            return
+        _tin_nhan()
+        for r in range(0, len(xu_ly.NUT_DAY), 2):
+            for cot, chu in zip(st.columns(2, gap="small"), xu_ly.NUT_DAY[r:r + 2]):
+                cot.button(chu, key=f"nhanh_{chu}", on_click=_nhan, args=(chu,))
+        nhap = st.chat_input("Nhắn hoặc gửi ảnh hóa đơn", key="chat_nhap", accept_file=True, file_type=["jpg", "jpeg", "png"])
+        if nhap:
+            if nhap.files:
+                thong_bao.vao_hop_thu("chu", f"📷 {esc(nhap.files[0].name)}")
+                with st.spinner("Đang đọc hóa đơn..."):
+                    _xong(xu_ly.xu_ly_anh(nhap.files[0].getvalue()))
+            if nhap.text.strip():
+                _nhan(nhap.text)
+            st.session_state["chat_so_tin"] = len(thong_bao.HOP_THU)
+            st.rerun()

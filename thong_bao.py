@@ -15,6 +15,7 @@ Không có TELEGRAM_TOKEN → mọi tin in ra màn hình (chế độ console) �
 import asyncio
 import json
 import re
+import threading
 
 import requests
 
@@ -31,8 +32,21 @@ def _ban_phim(nut):
                                 for hang in nut]}
 
 
+# Chủ quán chat trên web (chay_web.py): tin cho chủ quán vào HOP_THU thay vì Telegram.
+CHU_TREN_WEB = False
+HOP_THU = []           # [{"ai": "bot" | "chu", "tin": HTML, "nut": [[(chữ, mã)]] | None}]
+
+
+def vao_hop_thu(ai: str, tin: str, nut=None) -> None:
+    HOP_THU.append({"ai": ai, "tin": tin, "nut": nut})
+    del HOP_THU[:-200]
+
+
 def gui(tin: str, nut=None, chat_id: str = None) -> None:
     """Gửi 1 tin nhắn (kèm nút nếu có) cho chủ quán."""
+    if CHU_TREN_WEB and not chat_id:
+        vao_hop_thu("bot", tin, nut)
+        return
     chat_id = chat_id or cau_hinh.TELEGRAM_CHAT_ID
     if cau_hinh.TELEGRAM_CONSOLE or not chat_id:
         print("\n" + "=" * 60 + "\n[TIN GỬI CHỦ QUÁN]\n" + tin)
@@ -151,6 +165,12 @@ def vai(chat_id) -> str:
 def nhan_tin_ncc(chat_id, chu: str, tra_loi_tin=None) -> None:
     """Tin từ máy NCC → Liên lạc NCC đọc hiểu và báo chủ quán (kèm nút)."""
     from agents import lien_lac_ncc
+    from bot.xu_ly import _KHOA
+    with _KHOA:                            # chủ quán có thể đang bấm nút trên web cùng lúc
+        _nhan_tin_ncc(lien_lac_ncc, chat_id, chu, tra_loi_tin)
+
+
+def _nhan_tin_ncc(lien_lac_ncc, chat_id, chu, tra_loi_tin):
     ma_ncc = doan_ncc(str(chat_id), chu, tra_loi_tin)
     vt = _tim_ten_ncc(ma_ncc, chu)
     if vt:                                 # bỏ tên tự xưng, chỉ giữ phần nội dung
@@ -187,6 +207,9 @@ def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
     async def _start(update: Update, _):
         chat_id = update.effective_chat.id
         ai = vai(chat_id)
+        if ai == "chu" and CHU_TREN_WEB:
+            await update.message.reply_text(f"Chat ID của máy này: {chat_id}\nChủ quán đang dùng khung chat trên web.")
+            return
         if ai == "ncc":
             await update.message.reply_text("Máy này đóng vai nhà cung cấp. Có đơn em sẽ nhắn ở đây.",
                                             reply_markup=ReplyKeyboardRemove())
@@ -202,11 +225,11 @@ def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
     async def _nut(update: Update, _):
         q = update.callback_query
         await q.answer()
-        if vai(q.message.chat.id) == "chu":
+        if vai(q.message.chat.id) == "chu" and not CHU_TREN_WEB:
             await _tra_loi(q.message, xu_ly_nut(q.data))
 
     async def _anh(update: Update, _):
-        if vai(update.effective_chat.id) != "chu":
+        if vai(update.effective_chat.id) != "chu" or CHU_TREN_WEB:
             return
         f = await update.message.photo[-1].get_file()
         anh = bytes(await f.download_as_bytearray())
@@ -215,6 +238,9 @@ def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
 
     async def _chu(update: Update, _):
         tn, ai = update.message, vai(update.effective_chat.id)
+        if ai == "chu" and CHU_TREN_WEB:
+            await tn.reply_text("Chủ quán đang dùng khung chat trên web, chị nhắn ở đó giúp em nha.")
+            return
         if ai == "chu":
             await _tra_loi(tn, xu_ly_chu(tn.text))
         elif ai == "ncc":
@@ -244,8 +270,10 @@ def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
                                 time=gio(h, m, tzinfo=cau_hinh.MUI_GIO))
 
     asyncio.set_event_loop(asyncio.new_event_loop())   # Python 3.14 không tự tạo vòng lặp nữa
-    if cau_hinh.CHE_DO == "server":
+    # Chạy ở luồng phụ (chay_web.py): cổng mạng dành cho web, nên bot tự hỏi Telegram, và không đụng tới Ctrl+C
+    phu = threading.current_thread() is not threading.main_thread()
+    if cau_hinh.CHE_DO == "server" and not phu:
         app.run_webhook(listen="0.0.0.0", port=cau_hinh.PORT, url_path="telegram",
                         webhook_url=f"{cau_hinh.WEBHOOK_URL.rstrip('/')}/telegram")
     else:
-        app.run_polling()
+        app.run_polling(**({"stop_signals": None} if phu else {}))

@@ -234,3 +234,6 @@ except TypeError:      # Streamlit cũ chưa có position="top": vẫn chạy đ
     dieu_huong = st.navigation(TRANG)
     st.sidebar.caption("Để thanh điều hướng nằm trên cùng, chạy: pip install --upgrade streamlit")
 dieu_huong.run()
+
+import khung_chat  # noqa: E402
+khung_chat.hien()

@@ -61,6 +61,7 @@ for _cap in (_env("TELEGRAM_NCC_CHAT_IDS", "") or "").split(","):
     _ma, _, _so_chat = _cap.partition(":")
     if _ma.strip() and _so_chat.strip():
         TELEGRAM_NCC_CHAT_IDS[_ma.strip().upper()] = _so_chat.strip()
+MA_WEB = _env("MA_WEB", "")                       # mã chủ quán nhập để mở khung chat trên web
 WEBHOOK_URL = _env("WEBHOOK_URL", "")             # chỉ dùng khi CHE_DO=server
 PORT = int(_env("PORT", "8080"))
 # Không có token → tin nhắn in ra màn hình (chế độ console)

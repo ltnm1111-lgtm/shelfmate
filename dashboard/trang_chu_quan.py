@@ -3,6 +3,7 @@
 Thứ tự: kết luận (nên duyệt hay không) → vì sao (kho → dự báo → đề xuất → ngân sách) → chi tiết từng phần.
 Chỉ ĐỌC dữ liệu (qua chung.doc → luu_tru.doc_bang). Số liệu do Python tính, không gọi AI.
 """
+import os
 from collections import Counter
 from datetime import timedelta
 
@@ -41,6 +42,18 @@ def don_cho_duyet() -> pd.DataFrame:
     if "trang_thai" not in don.columns:
         return don.iloc[0:0].copy()
     return don[don["trang_thai"] == "cho_duyet"].copy()
+
+
+def da_gui_ncc(hom_nay) -> set:
+    """Mã nguyên liệu đã đặt, đang chờ giao (đơn đã duyệt/đã gửi, ngày giao sau hôm nay)."""
+    don = doc("DonDeXuat")
+    if don.empty or not {"trang_thai", "ngay_giao", "ma_nl"} <= set(don.columns):
+        return set()
+    giao = pd.to_datetime(don["ngay_giao"], errors="coerce")
+    return set(don.loc[don["trang_thai"].isin(["da_duyet", "da_gui"]) & (giao > pd.Timestamp(hom_nay)), "ma_nl"])
+
+
+KENH = "khung chat góc phải" if os.getenv("SHELFMATE_CHAT") == "1" else "Telegram"
 
 
 def phan_tich_don(cho: pd.DataFrame, ncc: dict):
@@ -129,12 +142,13 @@ def khoi_hero(hom_nay):
         st.rerun()
 
 
-def khoi_quyet_dinh(don, kho, tt):
+def khoi_quyet_dinh(don, kho, tt, da_gui=frozenset()):
     """Kết luận lớn: nên duyệt, nên sửa, hay chưa có việc. Có đơn thì kèm số tiền, ngân sách, ngày giao và việc cần làm."""
     chua_dat = []
     if kho is not None:
         het = kho[kho["tinh_trang"] == "het"]
         da_dat = set(kho.loc[num(kho["dang_ve"]).fillna(0) > 0, "ma_nl"])
+        da_dat |= set(da_gui)
         if don is not None:
             da_dat |= set(don["ma_nl_set"])
         chua_dat = [r["ten_nl"] for _, r in het.iterrows() if r["ma_nl"] not in da_dat]
@@ -143,11 +157,14 @@ def khoi_quyet_dinh(don, kho, tt):
         pct_sau = (tt["da_chi"] + don["tong"]) / tt["ngan_sach"]
 
     if don is None:
-        if chua_dat:
+        if da_gui:
+            muc, tieu_de = "on", f"Đã gửi đơn {len(da_gui)} món cho nhà cung cấp"
+        elif chua_dat:
             muc, tieu_de = "de_y", f"Chưa có đơn, nhưng {len(chua_dat)} món sắp hết chưa được đặt"
         else:
             muc, tieu_de = "on", "Tối nay chưa có việc gì cần quyết định"
-        phu = "Hệ thống sẽ lập đơn đề xuất vào 21h; khi đó anh/chị duyệt hoặc sửa qua Telegram."
+        phu = ("Hàng đang chờ giao. Có gì thay đổi em sẽ báo anh/chị." if da_gui else
+               f"Hệ thống sẽ lập đơn đề xuất vào 21h; khi đó anh/chị duyệt hoặc sửa qua {KENH}.")
     elif don["n_chan"]:
         muc, tieu_de = "can_sua", "Chưa nên duyệt đơn này"
         phu = f"Kiểm soát chặn {don['n_chan']} món. Anh/chị sửa đơn rồi hãy duyệt."
@@ -173,7 +190,7 @@ def khoi_quyet_dinh(don, kho, tt):
     for m, ten, cau in cac:
         viec += (f'<div class="viec"><span class="cham" style="background:{mau_cham[m]}"></span>'
                  f'<div class="noi-dung"><span class="dam">{esc(ten)}:</span> {esc(cau)}</div></div>')
-    cta = '<div class="cta">Mở Telegram để Duyệt / Sửa / Bỏ</div>' if don else ""
+    cta = '<div class="cta">Mở ' + KENH + ' để Duyệt / Sửa / Bỏ</div>' if don else ""
     loai = {"chan": "can_sua", "canh_bao": "de_y"}.get(muc, muc)
     ve(f'<div class="qd qd-{loai}"><div class="tieu-the">Quyết định tối nay</div>{nhan(loai, MUC_NHAN[loai])}'
        f'<div class="qd-tieu-de">{esc(tieu_de)}</div><div class="noi-dung">{esc(phu)}</div>'
@@ -316,11 +333,13 @@ def hien_thi():
     tt = lay("Tiền tuần này", tien_tuan, hom_nay)
     db = lay("Dự báo 7 ngày", du_bao_tuan, hom_nay)
 
+    da_gui = lay("Đơn đã gửi", da_gui_ncc, hom_nay) or set()
+
     khoi_hero(hom_nay)
-    pct_sau = khoi_quyet_dinh(don, kho, tt)
+    pct_sau = khoi_quyet_dinh(don, kho, tt, da_gui)
     khoi_chuoi_logic(don, kho, tt, db, pct_sau)
     if kho is not None:
-        dat_bu = set(kho.loc[num(kho["dang_ve"]).fillna(0) > 0, "ma_nl"]) | (don["ma_nl_set"] if don else set())
+        dat_bu = set(kho.loc[num(kho["dang_ve"]).fillna(0) > 0, "ma_nl"]) | da_gui | (don["ma_nl_set"] if don else set())
         khoi_kho(kho, hom_nay, dat_bu)
     if tt:
         khoi_tien(tt, don)
