@@ -8,7 +8,10 @@ Chạy local: đọc/ghi file Excel trong du_lieu/.
 Chạy server: đổi LUU_TRU=sheet trong .env → đọc/ghi Google Sheet (Mẫn làm 19/12).
 Tên bảng = tên sheet. Agent KHÔNG được tự mở Excel.
 """
-from threading import Lock
+import atexit
+import time
+from io import BytesIO
+from threading import Event, Lock, Thread
 
 import pandas as pd
 
@@ -28,19 +31,104 @@ _khoa = Lock()
 
 
 # ------------------------------------------------------------------ Excel
+# Mỗi lần ghi Excel mất hơn 1 giây. Khi bot chạy (bat_ghi_nen), bảng được nhớ trong RAM và
+# một luồng nền ghi xuống Excel sau → bot trả lời ngay. Script thường vẫn ghi thẳng như cũ.
+_GHI_NEN = False
+_nho = {}               # (đường dẫn, tên bảng) -> DataFrame
+_cho_ghi = {}           # đường dẫn -> {tên bảng: DataFrame} chưa xuống đĩa
+_mtime = {}             # đường dẫn -> lần sửa file mà ta biết
+_dang_ghi = False
+_khoa_dia = Lock()
+_co_viec = Event()
+
+
+def _ghi_dia(duong_dan, bang: dict):
+    with pd.ExcelWriter(duong_dan, engine="openpyxl", mode="a", if_sheet_exists="replace") as w:
+        for ten, df in bang.items():
+            df.to_excel(w, sheet_name=ten, index=False)
+
+
+def _nhu_doc_tu_excel(df):
+    """Cho qua Excel trong RAM để kiểu dữ liệu y hệt lúc đọc file thật."""
+    b = BytesIO()
+    df.to_excel(b, index=False, engine="openpyxl")
+    b.seek(0)
+    return pd.read_excel(b)
+
+
 def _excel_doc(ten):
+    p = cau_hinh.FILE_EXCEL
+    if _GHI_NEN:
+        if not _dang_ghi and not _cho_ghi.get(p) and p in _mtime and p.stat().st_mtime_ns != _mtime[p]:
+            for k in [k for k in _nho if k[0] == p]:      # ai đó vừa sửa file → đọc lại
+                del _nho[k]
+            del _mtime[p]
+        if (p, ten) in _nho:
+            return _nho[p, ten].copy()
     try:
-        return pd.read_excel(cau_hinh.FILE_EXCEL, sheet_name=ten)
+        with _khoa_dia:
+            if _GHI_NEN:
+                _mtime[p] = p.stat().st_mtime_ns
+            df = pd.read_excel(p, sheet_name=ten)
     except ValueError:
-        if ten in BANG_MOI:
-            return pd.DataFrame(columns=BANG_MOI[ten])
-        raise KeyError(f"Không có bảng '{ten}' trong {cau_hinh.FILE_EXCEL.name}")
+        if ten not in BANG_MOI:
+            raise KeyError(f"Không có bảng '{ten}' trong {p.name}")
+        df = pd.DataFrame(columns=BANG_MOI[ten])
+    if _GHI_NEN:
+        _nho[p, ten] = df.copy()
+    return df
 
 
 def _excel_ghi(ten, df):
-    with pd.ExcelWriter(cau_hinh.FILE_EXCEL, engine="openpyxl", mode="a",
-                        if_sheet_exists="replace") as w:
-        df.to_excel(w, sheet_name=ten, index=False)
+    p = cau_hinh.FILE_EXCEL
+    if not _GHI_NEN:
+        _ghi_dia(p, {ten: df})
+        return
+    _nho[p, ten] = _nhu_doc_tu_excel(df)
+    _cho_ghi.setdefault(p, {})[ten] = df.copy()
+    _co_viec.set()
+
+
+def ghi_het() -> bool:
+    """Đẩy hết bảng đang chờ xuống Excel. False = chưa ghi được (file đang mở), sẽ thử lại."""
+    global _dang_ghi
+    with _khoa:
+        viec = {p: dict(b) for p, b in _cho_ghi.items() if b}
+        _cho_ghi.clear()
+        _dang_ghi = bool(viec)
+    on = True
+    for p, bang in viec.items():
+        try:
+            with _khoa_dia:
+                _ghi_dia(p, bang)
+                _mtime[p] = p.stat().st_mtime_ns
+        except Exception as loi:
+            on = False
+            print(f"⚠️ Chưa ghi được {p.name}: {loi}. Nếu đang mở bằng Excel thì đóng lại nha.")
+            with _khoa:
+                _cho_ghi[p] = {**bang, **_cho_ghi.get(p, {})}
+    with _khoa:
+        _dang_ghi = False
+    return on
+
+
+def bat_ghi_nen() -> None:
+    """Gọi 1 lần khi bật bot."""
+    global _GHI_NEN
+    if _GHI_NEN or cau_hinh.LUU_TRU == "sheet":
+        return
+    _GHI_NEN = True
+
+    def chay():
+        while True:
+            _co_viec.wait()
+            time.sleep(0.5)                 # gom nhiều lần ghi sát nhau thành 1
+            _co_viec.clear()
+            if not ghi_het():
+                time.sleep(3)
+                _co_viec.set()
+    Thread(target=chay, daemon=True).start()
+    atexit.register(ghi_het)
 
 
 # ------------------------------------------------------------------ Google Sheet

@@ -90,9 +90,20 @@ def _gui_ncc(ma_ncc: str, tin: str) -> bool:
 gui_ncc = _gui_ncc if cau_hinh.TELEGRAM_NCC_CHAT_IDS else None
 
 
+def _tim_ten_ncc(ma_ncc: str, chu: str):
+    """Vị trí (đầu, cuối) của tên NCC trong tin, không kể dấu/hoa thường. Không có → None."""
+    from agents.lien_lac_ncc import _bang_ten, _bo_dau, _ten_rut
+    ten = _bo_dau(_ten_rut(_bang_ten().get(ma_ncc, ""))).split()
+    tu = list(re.finditer(r"\w+", chu))
+    for i in range(len(tu) - len(ten) + 1):
+        if ten and [_bo_dau(x.group()) for x in tu[i:i + len(ten)]] == ten:
+            return tu[i].start(), tu[i + len(ten) - 1].end()
+    return None
+
+
 def doan_ncc(chat_id: str, chu: str, tra_loi_tin=None):
     """1 máy đóng nhiều NCC → đoán NCC nào đang nhắn. Lần lượt:
-    trả lời thẳng 1 tin → có nhắc tên món trong đơn đã gửi → NCC được gửi tin gần nhất."""
+    trả lời thẳng 1 tin → có ghi tên NCC ("Phú Hưng xác nhận") → có nhắc tên món trong đơn đã gửi → NCC được gửi tin gần nhất."""
     cua_may = [m for m, c in cau_hinh.TELEGRAM_NCC_CHAT_IDS.items() if c == chat_id]
     if len(cua_may) <= 1:
         return cua_may[0] if cua_may else None
@@ -100,6 +111,9 @@ def doan_ncc(chat_id: str, chu: str, tra_loi_tin=None):
         return _TIN_NCC[(chat_id, tra_loi_tin)]
 
     from agents.lien_lac_ncc import _bo_dau
+    neu_ten = [m for m in cua_may if _tim_ten_ncc(m, chu)]      # "Phú Hưng xác nhận"
+    if len(neu_ten) == 1:
+        return neu_ten[0]
     don = luu_tru.doc_bang("DonDeXuat")
     don = don[don["ma_ncc"].isin(cua_may) & (don["trang_thai"] == "da_gui")]
     if not don.empty:
@@ -138,6 +152,11 @@ def nhan_tin_ncc(chat_id, chu: str, tra_loi_tin=None) -> None:
     """Tin từ máy NCC → Liên lạc NCC đọc hiểu và báo chủ quán (kèm nút)."""
     from agents import lien_lac_ncc
     ma_ncc = doan_ncc(str(chat_id), chu, tra_loi_tin)
+    vt = _tim_ten_ncc(ma_ncc, chu)
+    if vt:                                 # bỏ tên tự xưng, chỉ giữ phần nội dung
+        chu = (chu[:vt[0]] + chu[vt[1]:]).strip(" :,.-–") or chu
+    if lien_lac_ncc._tu_khoa(chu) is None and not cau_hinh.AI_GIA:
+        gui("💬 Nhà cung cấp vừa nhắn, em đang đọc…")      # phải hỏi AI, có thể mất vài giây
     lien_lac_ncc.xu_ly_tra_loi(None, ma_ncc, chu)
 
 
@@ -158,6 +177,8 @@ def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
     from bot.xu_ly import NUT_DAY
     ban_phim = ReplyKeyboardMarkup([NUT_DAY[i:i + 2] for i in range(0, len(NUT_DAY), 2)],
                                    resize_keyboard=True, is_persistent=True)
+
+    luu_tru.bat_ghi_nen()
 
     async def _tra_loi(tin_nhan, chu):
         if chu:                    # "" = hàm xử lý đã tự gửi tin kèm nút rồi

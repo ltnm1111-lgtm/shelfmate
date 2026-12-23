@@ -209,11 +209,23 @@ def soan_tin(ma_ncc: str, cac_dong: list) -> str:
 
 
 # ====================================================================== 2. PHÂN LOẠI
+def _mon_het(t: str):
+    """Nguyên liệu DUY NHẤT được nhắc trong tin (đã bỏ dấu). Không rõ → None, để AI đọc."""
+    tu = t.split()
+    ten = [_s(r.get("ten_nl")) for r in _doc("NguyenLieu")]
+    khop = [x for x in ten if x and _bo_dau(x).split()[0] in tu]
+    return khop[0] if len(khop) == 1 else None
+
+
 def _tu_khoa(tin: str):
     """Bước 1: từ khóa nhanh cho tin rõ ràng. Không chắc -> None (sang AI)."""
     t = _bo_dau(tin)
     if re.search(r"\b(het hang|het roi|khong con)\b", t):
         return {"loai": "het_hang", "chi_tiet": dict(_CHI_TIET_TRONG)}
+    if re.search(r"\bhet\b", t) and not re.search(r"\d|\?|\b(giao|chua|khong|ko|k|sap|gan)\b", t):
+        mon = _mon_het(t)                             # "hết bơ lạt rồi", "bơ hết rồi chị"
+        if mon:
+            return {"loai": "het_hang", "chi_tiet": {**_CHI_TIET_TRONG, "mat_hang": mon}}
     if re.search(r"\b(tang gia|len gia)\b", t) or re.search(r"\blen\s*\d+(?:[.,]\d+)?\s*k\b", t):
         m = re.search(r"(\d+(?:[.,]\d+)?)\s*k\b", t)
         gia = _gia_tu(m.group(0)) if m else None
@@ -224,7 +236,7 @@ def _tu_khoa(tin: str):
     # Có bất kỳ từ lạ nào ("không", "mốt", "20kg"...) thì để AI đọc.
     tu = re.findall(r"[a-z0-9]+", t)
     dong_y = {"ok", "oke", "oki", "okie", "dc", "duoc", "da", "vang"}
-    dem = {"a", "nha", "nhe", "chi", "c", "em", "e", "anh", "ban", "xac", "nhan", "don", "roi", "giao", "mai", "sang"}
+    dem = {"a", "nha", "nhe", "chi", "c", "em", "e", "anh", "ban", "xac", "nhan", "don", "roi", "giao", "mai", "sang", "ben"}
     if 1 <= len(tu) <= 8 and set(tu) <= dong_y | dem and (set(tu) & dong_y or "xac nhan" in t):
         return {"loai": "xac_nhan", "chi_tiet": dict(_CHI_TIET_TRONG)}
     return None

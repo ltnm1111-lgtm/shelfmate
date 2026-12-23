@@ -204,3 +204,58 @@ def test_ncc_xac_nhan_khong_can_ai_va_thieu_may(may, monkeypatch):
     monkeypatch.undo()
     for tin in ("em không xác nhận được", "ok nhưng mốt mới giao", "ok chị, chỉ còn 20kg", "giao mai", "đơn nào chị"):
         assert lien_lac_ncc._tu_khoa(tin) is None, tin
+
+
+def test_1_acc_dong_2_ncc_ghi_ten(may, monkeypatch):
+    """Đúng tình huống Mẫn gặp 24/12: 1 acc nhắn thay cho 2 NCC, không được gọi AI."""
+    from agents import lien_lac_ncc
+    may.nhan(CHU, "chạy ngay")
+    may.bam(CHU, "suamot:D20220703:NL01")
+    may.nhan(CHU, "300")
+    may.bam(CHU, "duyet:D20220703")
+
+    def cam(*_a, **_k):
+        raise AssertionError("không được gọi AI")
+    monkeypatch.setattr(lien_lac_ncc.goi_ai, "hoi", cam)
+    assert "Phú Hưng xác nhận giao sáng 04/07" in may.nhan(NCC, "Phú Hưng xác nhận")[0][1]
+    ra = may.nhan(NCC, "Minh Anh hết bơ lạt rồi")
+    assert "Minh Anh báo HẾT bơ lạt" in ra[0][1] and "Đại Phát" in ra[0][1]
+    assert "Phú Hưng báo HẾT bột mì" in may.nhan(NCC, "phu hung: het bot mi roi chi")[0][1]
+    for tin in ("sắp hết bơ rồi", "hết bơ, còn 2kg thôi", "em giao hết bơ rồi nha", "hết bơ với sữa rồi"):
+        assert lien_lac_ncc._tu_khoa(tin) is None, tin
+
+
+def test_ghi_nen_xuong_dung_file(may):
+    may.nhan(CHU, "chạy ngay")
+    may.bam(CHU, "bo:D20220703")
+    luu_tru.ghi_het()
+    import pandas as pd
+    dia = pd.read_excel(cau_hinh.FILE_EXCEL, sheet_name="DonDeXuat")
+    assert len(dia) == 3 and set(dia["trang_thai"]) == {"da_bo"}
+    dia["trang_thai"] = "cho_duyet"                       # sửa tay file khi bot đang chạy
+    import time
+    time.sleep(0.6)
+    luu_tru.ghi_het()
+    luu_tru._ghi_dia(cau_hinh.FILE_EXCEL, {"DonDeXuat": dia})
+    assert set(_don()["trang_thai"]) == {"cho_duyet"}
+
+
+def test_ai_treo_thi_bo_qua(monkeypatch, tmp_path):
+    import goi_ai
+    dong_ho = [0.0]
+    from types import SimpleNamespace                     # đồng hồ giả chỉ cho goi_ai
+    monkeypatch.setattr(goi_ai, "time", SimpleNamespace(
+        time=lambda: dong_ho[0], sleep=lambda s: dong_ho.__setitem__(0, dong_ho[0] + s)))
+    for k, v in {"AI_GIA": False, "AI_NHO": False, "GEMINI_API_KEY": "x", "MISTRAL_API_KEY": "", "GROQ_API_KEY": "",
+                 "OPENROUTER_API_KEY": "", "GEMINI_MODELS": ["flash", "flash-lite"]}.items():
+        monkeypatch.setattr(cau_hinh, k, v)
+    goi = []
+
+    def treo(_c, _a, _m, _t, model):
+        goi.append(model)
+        dong_ho[0] += 12
+        raise RuntimeError("503 UNAVAILABLE")
+    monkeypatch.setattr(goi_ai, "_gemini", treo)
+    with pytest.raises(goi_ai.LoiAI):
+        goi_ai.hoi("x")
+    assert goi[0] == "flash-lite" and dong_ho[0] <= 35
