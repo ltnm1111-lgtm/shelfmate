@@ -358,8 +358,10 @@ def _duyet(ma_don, *, thay_ncc=False):
         # Không bấm gửi lại cả đơn khi một nơi có thể đã nhận được tin.
         luu_tru.ghi_bang("DonDeXuat", don)
         _nhat_ky("gui_ncc_LOI", f"{ma_don}: {loi}")
+        chua = [ten.get(ma, "Nhà cung cấp") for ma, _, _ in ds[len(xong):]]
         return _tin("⚠️ Đã duyệt, em chưa xác nhận được hết các tin.",
                     "Đã gửi: " + ", ".join(xong) + "." if xong else None,
+                    "Chưa gửi được: " + ", ".join(chua) + "." if chua else None,
                     "Chị kiểm tra với nhà cung cấp giúp em để tránh đặt trùng nha.")
     luu_tru.ghi_bang("DonDeXuat", don)
     if callable(gui_ncc):

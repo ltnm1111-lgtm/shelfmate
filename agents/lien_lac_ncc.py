@@ -220,8 +220,12 @@ def _tu_khoa(tin: str):
         if gia:                                   # có giá mới rõ ràng mới tin từ khóa
             return {"loai": "tang_gia", "chi_tiet": {**_CHI_TIET_TRONG, "gia_moi": gia}}
         return None
+    # Câu đồng ý ngắn ("ok chị", "xác nhận", "dạ em xác nhận đơn nha") → khỏi chờ AI.
+    # Có bất kỳ từ lạ nào ("không", "mốt", "20kg"...) thì để AI đọc.
     tu = re.findall(r"[a-z0-9]+", t)
-    if 1 <= len(tu) <= 3 and all(x in {"ok", "oke", "oki", "dc", "duoc", "da", "a", "nha"} for x in tu):
+    dong_y = {"ok", "oke", "oki", "okie", "dc", "duoc", "da", "vang"}
+    dem = {"a", "nha", "nhe", "chi", "c", "em", "e", "anh", "ban", "xac", "nhan", "don", "roi", "giao", "mai", "sang"}
+    if 1 <= len(tu) <= 8 and set(tu) <= dong_y | dem and (set(tu) & dong_y or "xac nhan" in t):
         return {"loai": "xac_nhan", "chi_tiet": dict(_CHI_TIET_TRONG)}
     return None
 

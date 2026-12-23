@@ -183,3 +183,24 @@ def test_hoa_don_dung_sai_bam_lai_va_bat_lai_bot(may):
     xu_ly._CHO_XAC_NHAN.clear()                           # như vừa tắt bật bot
     assert "khởi động lại" in may.bam(CHU, f"dung:{ma}")[0][1]
     assert len(luu_tru.doc_bang("NhapKho")) == 1
+
+
+def test_ncc_xac_nhan_khong_can_ai_va_thieu_may(may, monkeypatch):
+    from agents import lien_lac_ncc
+
+    def cam(*_a, **_k):
+        raise AssertionError("câu đồng ý ngắn không được gọi AI")
+    monkeypatch.setitem(cau_hinh.TELEGRAM_NCC_CHAT_IDS, "NCC02", "")      # Minh Anh chưa có máy
+    may.nhan(CHU, "chạy ngay")
+    may.bam(CHU, "suamot:D20220703:NL01")
+    may.nhan(CHU, "300")
+    ra = may.bam(CHU, "duyet:D20220703")
+    assert "Đã gửi: Phú Hưng (2 món)" in ra[-1][1] and "Chưa gửi được: Bơ Sữa Minh Anh" in ra[-1][1]
+    monkeypatch.setattr(lien_lac_ncc.goi_ai, "hoi", cam)
+    ra = may.nhan(NCC, "xác nhận")
+    assert ra == [(CHU, "<b>✅ Phú Hưng xác nhận giao sáng 04/07.</b>", "")]
+    for tin in ("ok chị", "dạ em xác nhận đơn nha chị", "Ok mai em giao nha", "vâng ạ"):
+        assert lien_lac_ncc.phan_loai(tin)["loai"] == "xac_nhan", tin
+    monkeypatch.undo()
+    for tin in ("em không xác nhận được", "ok nhưng mốt mới giao", "ok chị, chỉ còn 20kg", "giao mai", "đơn nào chị"):
+        assert lien_lac_ncc._tu_khoa(tin) is None, tin
