@@ -1,0 +1,8 @@
+# 4 màu CHÍNH của cả dashboard. Sửa mã #RRGGBB ở đây, rồi dừng (Ctrl+C) và chạy lại streamlit.
+# Màu PHỤ và màu trang trí (viền, vàng "Để ý", đỏ "Cần sửa", socola, caramel...) nằm trong dashboard/chung.py, bảng MAU.
+[theme]
+base = "light"
+primaryColor = "#5E8047"            # ô-liu: màu nhấn ShelfMate + trạng thái "Ổn"
+backgroundColor = "#FBF4E9"         # nền kem
+secondaryBackgroundColor = "#FFFDF9"  # nền thẻ
+textColor = "#3E2A21"               # chữ socola

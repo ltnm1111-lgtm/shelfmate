@@ -1,252 +1,236 @@
-"""DASHBOARD 1 TRANG – ShelfMate. Chạy: streamlit run dashboard/app.py
+"""DASHBOARD SHELFMATE – 1 web, 2 mục. Chạy: python -m streamlit run dashboard/app.py
 
-4 ô: (1) Tồn kho hôm nay · (2) Đơn chờ duyệt · (3) Dự báo 7 ngày · (4) Agent vs Kinh nghiệm.
-Chỉ ĐỌC dữ liệu (qua luu_tru.doc_bang), không ghi gì. Số liệu do Python tính, không gọi AI.
+Trang 1 "Chủ quán": giúp chủ quán quyết định duyệt đơn tối nay. Trang 2 "Kết quả & đội agent": cho thầy cô xem kết quả thử nghiệm.
+Chỉ ĐỌC dữ liệu; không ghi gì; không gọi AI.
 """
 import sys
-from datetime import timedelta
 from pathlib import Path
 
-import pandas as pd
-import streamlit as st
-
-# Streamlit chạy file này từ thư mục dashboard/ → thêm thư mục gốc để import được cau_hinh, luu_tru
+# Streamlit chạy file từ thư mục dashboard/ → thêm thư mục gốc để import cau_hinh, luu_tru, agents
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import cau_hinh  # noqa: E402
-import luu_tru   # noqa: E402
+import streamlit as st  # noqa: E402
 
-MAU_AGENT = "#3B8C88"      # xanh ngọc dịu
-MAU_KINH_NGHIEM = "#D9A05B"  # cam đất dịu
-SO_NGAY_SAP_HET = 2        # đủ dùng ≤ 2 ngày → "sắp hết"
-NHAN_MUC = {"on": "✅ Ổn", "canh_bao": "⚠️ Cảnh báo", "chan": "⛔ Chặn"}
+st.set_page_config(page_title="ShelfMate", layout="wide")
 
-st.set_page_config(page_title="ShelfMate", page_icon="🥐", layout="wide")
-st.markdown("""
+CSS = """
 <style>
-html, body, [class*="css"] { font-size: 18px; }
-.stApp { background: #F6F4EE; }
-.stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp li { color: #33413F; }
-div[data-testid="stMetricValue"] { font-size: 2.8rem; color: #2F6F6B; }
-div[data-testid="stMetricLabel"] p { font-size: 1.05rem; color: #5B6B69; }
-div[data-testid="stVerticalBlockBorderWrapper"] { background: #FFFFFF; border-radius: 16px; }
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap');
+html, body, .stApp, .stMarkdown, p, li, label, h1, h2, h3, h4, button, input, select, textarea, td, th, summary {
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+.stApp { background: radial-gradient(900px 420px at 90% -80px, @BOT@ 0%, rgba(246,220,196,0) 70%), @NEN@; color: @CHU@;
+         font-variant-numeric: lining-nums tabular-nums; }
+header[data-testid="stHeader"] { background: transparent; }
+.block-container { padding-top: 2.2rem; padding-bottom: 0; }
+.stMarkdown p { margin: 0; }
+[data-testid="stHorizontalBlock"] { gap: 24px; }
+.serif { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
+
+/* ---------- đầu trang ---------- */
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; overflow: hidden;
+        background: linear-gradient(120deg, @KEM@ 0%, @BOT@ 100%); border: 1px solid @VIEN@; border-radius: 28px; padding: 26px 30px; }
+.hero-chu { min-width: 0; }
+.mat-nho { font-size: 13px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: @CARAMEL@; }
+.hero-tieu-de { font-family: 'Playfair Display', Georgia, serif; font-size: 40px; font-weight: 700; line-height: 1.1; color: @SOCOLA@; margin: 6px 0 8px; }
+.hero-phu { font-size: 16px; line-height: 1.5; color: @CHU@; }
+.hero-hinh { display: flex; align-items: flex-end; gap: 10px; flex: none; }
+.vom { width: 86px; display: flex; align-items: center; justify-content: center; background: rgba(255,241,223,0.85);
+       border: 1px solid @VIEN@; border-radius: 44px 44px 14px 14px; }
+
+/* ---------- tiêu đề phần ---------- */
+.muc-tieu { display: flex; align-items: baseline; gap: 12px; margin: 34px 0 14px; }
+.muc-so { font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: @CARAMEL@; }
+.muc-ten { font-family: 'Playfair Display', Georgia, serif; font-size: 25px; font-weight: 600; color: @SOCOLA@; line-height: 1.2; }
+.muc-dong { flex: 1; height: 1px; background: @VIEN@; align-self: center; min-width: 20px; }
+.muc-phu { font-size: 13px; color: @PHU@; }
+
+/* ---------- chữ ---------- */
+.tieu-the { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: @PHU@; }
+.noi-dung { font-size: 16px; line-height: 1.5; color: @CHU@; }
+.chu-thich { font-size: 13px; line-height: 1.5; color: @PHU@; }
+.so { font-family: 'Playfair Display', Georgia, serif; font-size: 44px; font-weight: 700; line-height: 1.05; color: @SOCOLA@; }
+.so-nho { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 700; line-height: 1.1; color: @SOCOLA@; }
+.so-nhan { color: @NHAN@; }
+.dam { font-weight: 600; }
+.dong-dau { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- nhãn trạng thái ---------- */
+.nhan { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.nhan-on { background: @ON_NEN@; color: @NHAN@; }
+.nhan-de_y { background: @DE_Y_NEN@; color: @DE_Y@; }
+.nhan-can_sua { background: @CAN_SUA_NEN@; color: @CAN_SUA@; }
+.nhan-trung { background: @LUOI@; color: @PHU@; }
+.qd .nhan { background: rgba(255,253,249,0.92); }
+.stButton { margin-top: 12px; }
+
+/* ---------- thẻ ---------- */
+.the { background: @THE@; border: 1px solid @VIEN@; border-radius: 20px; padding: 20px 22px; }
+.the > * + * { margin-top: 10px; }
+[class*="st-key-the_"] { background: @THE@; border: 1px solid @VIEN@; border-radius: 20px; padding: 20px 22px; margin-bottom: 8px; }
+.luoi-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.luoi-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.o-icon { display: flex; align-items: center; justify-content: center; border-radius: 16px; flex: none; }
+.t-bot { background: @BOT@; } .t-hat_de { background: @HAT_DE@; } .t-hong { background: @HONG@; } .t-kem { background: @KEM@; }
+.kpi { display: flex; gap: 14px; align-items: flex-start; }
+.kpi-than { min-width: 0; flex: 1; }
+.kpi .so { font-size: 36px; }
+.kpi-than > * + * { margin-top: 6px; }
+
+/* ---------- quyết định ---------- */
+.qd { border-radius: 24px; padding: 24px 26px; border: 1px solid @VIEN@; border-left-width: 8px; }
+.qd-on { background: @ON_NEN@; border-left-color: @NHAN@; }
+.qd-de_y { background: @DE_Y_NEN@; border-left-color: @DE_Y@; }
+.qd-can_sua { background: @CAN_SUA_NEN@; border-left-color: @CAN_SUA@; }
+.qd-tieu-de { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 700; line-height: 1.2; color: @SOCOLA@; margin: 10px 0 6px; }
+.qd-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.chip-so { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,253,249,0.85); border: 1px solid @VIEN@;
+           border-radius: 999px; padding: 5px 14px 5px 6px; font-size: 14px; color: @CHU@; }
+.chip-so .o-icon { border-radius: 999px; }
+.viec { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; }
+.viec .cham { width: 8px; height: 8px; border-radius: 999px; margin-top: 9px; flex: none; }
+.cta { display: inline-block; margin-top: 14px; padding: 8px 18px; border-radius: 999px; background: @SOCOLA@; color: @KEM@; font-size: 15px; font-weight: 500; }
+
+/* ---------- chuỗi logic ---------- */
+.chuoi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.buoc { position: relative; }
+.buoc > * + * { margin-top: 8px; }
+.buoc:not(:last-child)::after { content: "›"; position: absolute; right: -17px; top: 44px; font-size: 26px; color: @DON_GIAN@; }
+.buoc-so { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: @CARAMEL@; }
+
+/* ---------- hàng nguyên liệu, thanh ---------- */
+.hang { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid @LUOI@; }
+.hang:last-child { border-bottom: none; }
+.hang-than { flex: 1; min-width: 0; }
+.hang-than > * + * { margin-top: 5px; }
+.hang-ten { font-size: 16px; font-weight: 600; color: @CHU@; }
+.thanh { height: 8px; background: @LUOI@; border-radius: 999px; overflow: hidden; }
+.thanh > div { height: 100%; border-radius: 999px; }
+
+/* ---------- thước ngân sách ---------- */
+.thuoc-khung { position: relative; margin-top: 34px; }
+.thuoc-khung > .chu-thich { margin: 10px 0 5px; color: @CHU@; font-size: 14px; }
+.thuoc { position: relative; height: 16px; border-radius: 999px; overflow: hidden; display: flex; }
+.vung-ok { background: @ON_NEN@; } .vung-de_y { background: @DE_Y_NEN@; } .vung-can_sua { background: @CAN_SUA_NEN@; }
+.thuoc-da { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; }
+.moc { position: absolute; top: -30px; transform: translateX(-50%); font-size: 13px; font-weight: 600; white-space: nowrap; line-height: 1.2; }
+.vach { position: absolute; top: -8px; bottom: 0; width: 2px; background: currentColor; opacity: 0.4; z-index: 2; }
+.thuoc-chu { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 14px; color: @CHU@; margin-top: 14px; }
+
+/* ---------- bán 7 ngày + vòm món ---------- */
+.cot-7 { display: flex; align-items: flex-end; gap: 10px; height: 150px; }
+.cot { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; min-width: 0; }
+.cot-gt { font-size: 13px; color: @PHU@; }
+.cot-thanh { width: 100%; border-radius: 10px 10px 4px 4px; background: @BOT@; }
+.cot-max .cot-thanh { background: @CARAMEL@; }
+.cot-max .cot-gt, .cot-max .cot-nhan { color: @SOCOLA@; font-weight: 600; }
+.cot-nhan { font-size: 13px; color: @PHU@; }
+.dac-biet { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.vom-mon { background: @KEM@; border: 1px solid @VIEN@; border-radius: 60px 60px 16px 16px; padding: 20px 8px 14px; text-align: center; }
+.vom-mon > * + * { margin-top: 6px; }
+.vom-mon .ico { display: flex; justify-content: center; }
+.vom-ten { font-size: 14px; font-weight: 600; line-height: 1.3; color: @CHU@; overflow-wrap: anywhere; }
+.vom-so { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 700; color: @CARAMEL@; }
+
+/* ---------- bảng gập ---------- */
+details.gap { margin-top: 12px; border-top: 1px solid @VIEN@; padding-top: 10px; }
+details.gap summary { cursor: pointer; font-size: 15px; font-weight: 600; color: @NHAN@; list-style: none; }
+details.gap summary::-webkit-details-marker { display: none; }
+details.gap summary::before { content: "＋ "; }
+details.gap[open] summary::before { content: "－ "; }
+.bang { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.bang th { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: @PHU@; text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid @VIEN@; }
+.bang td { font-size: 16px; text-align: left; vertical-align: top; padding: 9px 8px 9px 0; border-bottom: 1px solid @LUOI@; overflow-wrap: anywhere; }
+.bang tr.nhom td { font-size: 13px; font-weight: 600; color: @CARAMEL@; letter-spacing: 0.06em; text-transform: uppercase; padding-top: 16px; border-bottom: 1px solid @VIEN@; }
+.bang td .chu-thich { margin-top: 2px; }
+
+/* ---------- phương trình kết luận (trang 2) ---------- */
+.pt { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+.pt-o { background: rgba(255,253,249,0.9); border: 1px solid @VIEN@; border-radius: 18px; padding: 12px 18px; }
+.pt-o .so-nho { margin-top: 2px; }
+.pt-toan { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; color: @PHU@; }
+.kpi-dau { background: @ON_NEN@; border-color: @NHAN@; }
+
+/* ---------- sơ đồ đội agent ---------- */
+.so-do { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr 18px 1fr; grid-template-rows: auto 26px auto; align-items: stretch; }
+.nut { border-radius: 18px; box-sizing: border-box; min-width: 0; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.nut-dang { background: @ON_NEN@; border: 2px solid @NHAN@; padding: 11px 9px; }
+.nut-xong { background: @THE@; border: 1px solid @VIEN@; }
+.nut-chua { background: @KEM@; border: 1px solid @VIEN@; opacity: 0.55; }
+.nut-ten { font-size: 13px; font-weight: 600; line-height: 1.35; color: @CHU@; overflow-wrap: anywhere; }
+.mui-ten { text-align: center; align-self: center; color: @DON_GIAN@; font-size: 18px; }
+
+/* ---------- chân trang ---------- */
+.chan-tr { margin: 44px 0 0; }
+.chan-chu { background: @SOCOLA@; color: @KEM@; padding: 6px 28px 34px; font-size: 15px; display: flex; flex-direction: column; gap: 6px; border-radius: 0 0 28px 28px; }
+.chan-tieu-de { font-family: 'Playfair Display', Georgia, serif; font-size: 24px; font-weight: 700; color: @BOT@; }
+
+/* ---------- nút, ô chọn, mục gập của Streamlit ---------- */
+.stButton > button { background: @SOCOLA@; border: none; border-radius: 999px; color: @KEM@; font-size: 15px; padding: 6px 20px; }
+.stButton > button:hover { background: @CARAMEL@; color: @SOCOLA@; }
+.stButton > button p { color: inherit; }
+[data-testid="stExpander"] details { border: 1px solid @VIEN@; border-radius: 16px; background: @THE@; }
+[class*="st-key-the_"] [data-testid="stExpander"] details { border: none; border-top: 1px solid @VIEN@; border-radius: 0; background: transparent; }
+[data-testid="stExpander"] summary p { font-size: 16px; }
+
+/* ---------- màn hình hẹp (điện thoại) ---------- */
+@media (max-width: 900px) {
+  .luoi-4 { grid-template-columns: repeat(2, 1fr); }
+  .chuoi { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
+  .buoc:nth-child(2)::after, .buoc:nth-child(4)::after { display: none; }
+  .buoc:nth-child(1)::after, .buoc:nth-child(3)::after { right: -15px; }
+  .dac-biet { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 560px) {
+  .hero { padding: 20px 18px; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .hero-tieu-de { font-size: 32px; }
+  .hero-hinh { gap: 8px; align-items: flex-end; }
+  .vom { width: 58px; height: 74px !important; border-radius: 29px 29px 12px 12px; }
+  .vom svg { width: 36px; height: 36px; }
+  .qd { padding: 20px 18px; }
+  .qd-tieu-de { font-size: 25px; }
+  .so { font-size: 36px; }
+  .luoi-2 { grid-template-columns: 1fr; }
+  .dac-biet { grid-template-columns: repeat(2, 1fr); }
+  .cot-7 { gap: 5px; }
+  .cot-gt { font-size: 11px; }
+  .muc-ten { font-size: 21px; }
+  .luoi-4 { grid-template-columns: 1fr; }
+  .luoi-4 > * { min-width: 0; }
+  .so-do { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 10px; }
+  .so-do .nut { grid-column: auto !important; grid-row: auto !important; }
+  .so-do .mui-ten { display: none; }
+  .hang { flex-wrap: wrap; }
+  .hang > div:last-child { flex-basis: 100%; padding-left: 70px; }
+  .muc-tieu { flex-wrap: wrap; row-gap: 2px; }
+  .muc-dong { display: none; }
+  .muc-phu { width: 100%; }
+  .chan-tr { margin: 36px 0 0; }
+}
 </style>
-""", unsafe_allow_html=True)
+"""
 
+# Mỗi mã @TÊN@ trong CSS lấy từ bảng màu chung (chung.MAU); 4 màu chính của bảng này đọc từ .streamlit/config.toml
+import chung  # noqa: E402
 
-# ------------------------------------------------------------------ đọc dữ liệu (nhớ 60 giây cho nhanh)
-@st.cache_data(ttl=60, show_spinner=False)
-def doc(ten: str) -> pd.DataFrame:
-    return luu_tru.doc_bang(ten)
+for _tu, _khoa in {"@NEN@": "nen", "@CHU@": "chu", "@PHU@": "phu", "@NHAN@": "shelf", "@ON_NEN@": "on_nen",
+                   "@DE_Y_NEN@": "de_y_nen", "@DE_Y@": "de_y", "@CAN_SUA_NEN@": "can_sua_nen", "@CAN_SUA@": "can_sua",
+                   "@THE@": "the", "@VIEN@": "vien", "@LUOI@": "luoi", "@DON_GIAN@": "don_gian", "@SOCOLA@": "socola",
+                   "@CARAMEL@": "caramel", "@BOT@": "bot", "@HONG@": "hong", "@HAT_DE@": "hat_de", "@KEM@": "kem"}.items():
+    CSS = CSS.replace(_tu, chung.MAU[_khoa])
+st.markdown(CSS, unsafe_allow_html=True)
 
+import trang_chu_quan  # noqa: E402
+import trang_ket_qua   # noqa: E402
 
-@st.cache_data(ttl=300, show_spinner=False)
-def doc_du_bao(ngay):
-    from agents.du_bao import du_bao      # import trong hàm: agent chưa xong thì chỉ ô 3 báo, trang vẫn mở
-    return du_bao(ngay)
-
-
-def vnd(x) -> str:
-    return f"{int(round(float(x))):,}".replace(",", ".") + "đ"
-
-
-def so(x, le=1) -> str:
-    return f"{float(x):,.{le}f}".replace(",", " ").rstrip("0").rstrip(".") if le else f"{float(x):.0f}"
-
-
-def num(chuoi) -> pd.Series:
-    return pd.to_numeric(chuoi, errors="coerce")
-
-
-def an_toan(ten_o: str, ham, *args):
-    """Ô nào lỗi thì báo nhẹ nhàng (vàng), không làm sập cả trang."""
-    try:
-        ham(*args)
-    except Exception as e:
-        st.warning(f"Chưa hiển thị được ô “{ten_o}”: {e}")
-
-
-# ------------------------------------------------------------------ Ô 1: tồn kho hôm nay
-def o_ton_kho(hom_nay):
-    st.subheader("📦 Tồn kho hôm nay")
-    d = doc("TonKhoBanDau").copy()
-    han = doc("NguyenLieu")[["ma_nl", "han_dung_ngay"]]
-    d = d.merge(han, on="ma_nl", how="left")
-
-    # Nếu bảng TonKhoTheoNgay đã có ngày mới hơn thì lấy tồn cuối ngày đó (chính sách Agent)
-    tk = doc("TonKhoTheoNgay")
-    if {"ngay", "chinh_sach", "ma_nl", "ton_cuoi_ngay"} <= set(tk.columns):
-        ngay_tk = pd.to_datetime(tk["ngay"], errors="coerce")
-        t = tk[(tk["chinh_sach"] == "Agent") & (ngay_tk <= pd.Timestamp(hom_nay))]
-        if not t.empty:
-            ngay_cuoi = pd.to_datetime(t["ngay"]).max()
-            moi = t[pd.to_datetime(t["ngay"]) == ngay_cuoi].set_index("ma_nl")["ton_cuoi_ngay"]
-            d["ton_hien_tai"] = d["ma_nl"].map(moi).fillna(d["ton_hien_tai"])
-
-    dung = num(d["dung_tb_ngay_theo_don_vi_mua"])
-    d["du_ngay"] = num(d["ton_hien_tai"]) / dung.where(dung > 0)     # đủ dùng bao nhiêu ngày
-
-    def tinh_trang(r):
-        if pd.notna(r["du_ngay"]) and r["du_ngay"] <= SO_NGAY_SAP_HET:
-            return "🔴 Sắp hết"
-        if pd.notna(r["du_ngay"]) and pd.notna(r["han_dung_ngay"]) and r["du_ngay"] > r["han_dung_ngay"]:
-            return "🟡 Nguy cơ hết hạn"        # tồn nhiều hơn mức dùng hết trong hạn dùng
-        return "🟢 Ổn"
-
-    d["tinh_trang"] = d.apply(tinh_trang, axis=1)
-    d = d.sort_values("du_ngay", na_position="last")
-    n_het = int((d["tinh_trang"] == "🔴 Sắp hết").sum())
-    n_han = int((d["tinh_trang"] == "🟡 Nguy cơ hết hạn").sum())
-
-    c1, c2 = st.columns(2)
-    c1.metric(f"Sắp hết (đủ dùng ≤ {SO_NGAY_SAP_HET} ngày)", f"{n_het} nguyên liệu")
-    c2.metric("Nguy cơ hết hạn", f"{n_han} nguyên liệu")
-
-    bang = pd.DataFrame({
-        "Nguyên liệu": d["ten_nl"],
-        "Còn lại": [f"{so(t)} {u}" for t, u in zip(d["ton_hien_tai"], d["don_vi_mua"])],
-        "Đủ dùng": [("—" if pd.isna(x) else f"{x:.1f} ngày") for x in d["du_ngay"]],
-        "Đang về": [so(x) if num(pd.Series([x])).iloc[0] else "—" for x in d["dang_ve"]],
-        "Hạn dùng": [("—" if pd.isna(h) else f"{int(h)} ngày") for h in d["han_dung_ngay"]],
-        "Tình trạng": d["tinh_trang"],
-    })
-    st.dataframe(bang, hide_index=True)
-    st.caption(f"Tồn cuối ngày {hom_nay:%d/%m/%Y}. “Nguy cơ hết hạn” = tồn nhiều hơn lượng dùng hết trong hạn dùng "
-               "(chưa có dữ liệu hạn theo từng lô).")
-
-
-# ------------------------------------------------------------------ Ô 2: đơn chờ duyệt
-def o_don_cho_duyet():
-    st.subheader("📝 Đơn chờ duyệt")
-    don = doc("DonDeXuat")
-    if "trang_thai" in don.columns:
-        cho = don[don["trang_thai"] == "cho_duyet"].copy()
-    else:
-        cho = don.iloc[0:0].copy()
-
-    tong = num(cho["thanh_tien"]).fillna(0).sum() if "thanh_tien" in cho.columns else 0
-    so_don = cho["ma_don"].nunique() if "ma_don" in cho.columns else 0
-    c1, c2 = st.columns(2)
-    c1.metric("Tổng tiền chờ duyệt", vnd(tong))
-    c2.metric("Số đơn", f"{so_don} đơn · {len(cho)} dòng")
-
-    if cho.empty:
-        st.success("Không có đơn nào đang chờ duyệt.")
-        return
-    ncc = doc("NhaCungCap")[["ma_ncc", "ten_ncc"]].drop_duplicates("ma_ncc").set_index("ma_ncc")["ten_ncc"]
-    bang = pd.DataFrame({
-        "Mã đơn": cho["ma_don"],
-        "Nhà cung cấp": [ncc.get(m, m) for m in cho["ma_ncc"]],
-        "Nguyên liệu": cho["ten_nl"],
-        "Số lượng": [f"{so(s)} {u}" for s, u in zip(cho["so_luong"], cho["don_vi"])],
-        "Thành tiền": [vnd(t) for t in num(cho["thanh_tien"]).fillna(0)],
-        "Kiểm soát": [NHAN_MUC.get(m, m) for m in cho.get("muc", pd.Series([""] * len(cho), index=cho.index))],
-    })
-    st.dataframe(bang, hide_index=True)
-    if "muc" in cho.columns and "ly_do_soat" in cho.columns:
-        vande = cho[cho["muc"].isin(["canh_bao", "chan"])]
-        if not vande.empty:
-            with st.expander(f"Xem lý do cảnh báo / chặn ({len(vande)} dòng)"):
-                for _, r in vande.iterrows():
-                    st.write(f"{NHAN_MUC.get(r['muc'], r['muc'])} — {r['ly_do_soat']}")
-    st.caption("Chủ quán duyệt / sửa / bỏ qua Telegram.")
-
-
-# ------------------------------------------------------------------ Ô 3: dự báo 7 ngày
-def o_du_bao(hom_nay):
-    st.subheader("📈 Dự báo bán 7 ngày tới")
-    ngay_dau = hom_nay + timedelta(days=1)
-    df = doc_du_bao(ngay_dau)
-    ten = doc("DanhMucMon").set_index("ma_mon")["ten_mon"]
-
-    tong_mon = df.groupby("ma_mon")["du_bao"].sum().sort_values(ascending=False)
-    st.metric(f"Tổng dự kiến {ngay_dau:%d/%m} – {ngay_dau + timedelta(days=6):%d/%m}", f"{so(tong_mon.sum(), 0)} cái")
-
-    bieu_do = pd.DataFrame({"Dự báo 7 ngày (cái)": tong_mon.round(0).values},
-                           index=[ten.get(m, m) for m in tong_mon.index])
-    st.bar_chart(bieu_do, color=MAU_AGENT)
-
-    with st.expander("Xem chi tiết theo ngày"):
-        ct = df.pivot_table(index="ngay", columns="ma_mon", values="du_bao", aggfunc="sum").round(0)
-        ct.columns = [ten.get(m, m) for m in ct.columns]
-        ct.index = [pd.Timestamp(i).strftime("%d/%m (%a)") for i in ct.index]
-        st.dataframe(ct)
-
-
-# ------------------------------------------------------------------ Ô 4: Agent vs Kinh nghiệm
-def chuan_hoa_ket_qua(kq: pd.DataFrame) -> pd.DataFrame:
-    """KetQuaMoPhong có vài dòng trống phía trên → tìm dòng tiêu đề (có chữ chinh_sach) rồi lấy từ đó."""
-    if "chinh_sach" in kq.columns:
-        return kq
-    for i in range(len(kq)):
-        hang = [str(x).strip() for x in kq.iloc[i].tolist()]
-        if "chinh_sach" in hang:
-            moi = kq.iloc[i + 1:].copy()
-            moi.columns = hang
-            return moi.dropna(subset=["chinh_sach"]).reset_index(drop=True)
-    return pd.DataFrame()
-
-
-def tien_mo_phong() -> pd.DataFrame:
-    """Tiền mua / tiền hủy / giá trị tồn TB mỗi ngày của từng chính sách, tính từ TonKhoTheoNgay × BangGia."""
-    tk = doc("TonKhoTheoNgay").copy()
-    bg = doc("BangGia")
-    gia = bg.set_index(["ma_nl", "ma_ncc"])["don_gia_vnd"]
-    tk["gia"] = [gia.get((a, b), 0) for a, b in zip(tk["ma_nl"], tk["ma_ncc"])]
-    dong = []
-    for cs, g in tk.groupby("chinh_sach"):
-        ton_tb = (num(g["ton_cuoi_ngay"]) * g["gia"]).groupby(g["ngay"]).sum().mean()
-        dong.append({"Chính sách": cs,
-                     "Tiền mua hàng": vnd((num(g["dat_hang_toi_nay"]) * g["gia"]).sum()),
-                     "Tiền hàng hủy": vnd((num(g["huy_het_han"]) * g["gia"]).sum()),
-                     "Tồn kho TB/ngày": vnd(ton_tb)})
-    return pd.DataFrame(dong)
-
-
-def o_so_sanh():
-    st.subheader("⚖️ Agent so với cách đặt hàng theo kinh nghiệm")
-    kq = chuan_hoa_ket_qua(doc("KetQuaMoPhong"))
-    if kq.empty:
-        st.info("Chưa có kết quả mô phỏng.")
-        return
-    kq["ngay_thieu"] = num(kq["ngay_thieu"]).fillna(0)
-    tong = kq.groupby("chinh_sach")["ngay_thieu"].sum()
-    a, k = int(tong.get("Agent", 0)), int(tong.get("Kinh nghiệm", 0))
-    st.metric("Ngày thiếu nguyên liệu của Agent (13 tuần)", f"{a} ngày",
-              delta=f"{a - k:+d} ngày so với Kinh nghiệm ({k} ngày)", delta_color="inverse")
-
-    pv = kq.pivot_table(index="ten_nl", columns="chinh_sach", values="ngay_thieu", aggfunc="sum")
-    pv = pv[[c for c in ["Agent", "Kinh nghiệm"] if c in pv.columns]]
-    mau = [MAU_AGENT if c == "Agent" else MAU_KINH_NGHIEM for c in pv.columns]
-    try:
-        st.bar_chart(pv, color=mau, stack=False)       # cột đứng cạnh nhau
-    except TypeError:                                  # Streamlit bản cũ chưa có stack=
-        st.bar_chart(pv, color=mau)
-    st.caption("Số ngày thiếu nguyên liệu theo từng loại: cột thấp hơn là tốt hơn.")
-
-    try:
-        st.dataframe(tien_mo_phong(), hide_index=True)
-    except Exception as e:
-        st.caption(f"Chưa tính được bảng tiền: {e}")
-
-
-# ------------------------------------------------------------------ Khung trang
-hom_nay = cau_hinh.hom_nay()
-tieu_de, nut = st.columns([6, 1])
-tieu_de.title(f"🥐 {cau_hinh.TEN_QUAN} – tình hình hôm nay")
-tieu_de.caption(f"Ngày của quán: {hom_nay:%d/%m/%Y} · cập nhật lúc {cau_hinh.bay_gio():%H:%M:%S}")
-if nut.button("🔄 Làm mới"):
-    st.cache_data.clear()
-    st.rerun()
-
-hang1 = st.columns(2, gap="large")
-with hang1[0].container(border=True):
-    an_toan("Tồn kho", o_ton_kho, hom_nay)
-with hang1[1].container(border=True):
-    an_toan("Đơn chờ duyệt", o_don_cho_duyet)
-
-hang2 = st.columns(2, gap="large")
-with hang2[0].container(border=True):
-    an_toan("Dự báo 7 ngày", o_du_bao, hom_nay)
-with hang2[1].container(border=True):
-    an_toan("So sánh", o_so_sanh)
+TRANG = [
+    st.Page(trang_chu_quan.hien_thi, title="Chủ quán", url_path="chu-quan", default=True),
+    st.Page(trang_ket_qua.hien_thi, title="Kết quả & đội agent", url_path="ket-qua"),
+]
+try:
+    dieu_huong = st.navigation(TRANG, position="top")
+except TypeError:      # Streamlit cũ chưa có position="top": vẫn chạy được (thanh bên) – nâng cấp để có thanh trên cùng
+    dieu_huong = st.navigation(TRANG)
+    st.sidebar.caption("Để thanh điều hướng nằm trên cùng, chạy: pip install --upgrade streamlit")
+dieu_huong.run()
