@@ -12,6 +12,7 @@ NHẬN (bot lắng nghe chủ quán – chạy trong chay_local.py hoặc trên 
 Không có TELEGRAM_TOKEN → mọi tin in ra màn hình (chế độ console) để test.
 `nut` = list các hàng, mỗi hàng là list (chữ hiện, mã gửi về). Mã ≤ 64 ký tự.
 """
+import asyncio
 import json
 import re
 
@@ -221,6 +222,7 @@ def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
         app.job_queue.run_daily(_viec(ham),
                                 time=gio(h, m, tzinfo=cau_hinh.MUI_GIO))
 
+    asyncio.set_event_loop(asyncio.new_event_loop())   # Python 3.14 không tự tạo vòng lặp nữa
     if cau_hinh.CHE_DO == "server":
         app.run_webhook(listen="0.0.0.0", port=cau_hinh.PORT, url_path="telegram",
                         webhook_url=f"{cau_hinh.WEBHOOK_URL.rstrip('/')}/telegram")
