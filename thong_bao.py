@@ -13,6 +13,7 @@ Không có TELEGRAM_TOKEN → mọi tin in ra màn hình (chế độ console) �
 `nut` = list các hàng, mỗi hàng là list (chữ hiện, mã gửi về). Mã ≤ 64 ký tự.
 """
 import json
+import re
 
 import requests
 
@@ -59,6 +60,86 @@ def gui_anh(duong_dan_anh, chu_thich: str = "", chat_id: str = None) -> None:
                       files={"photo": f}, timeout=60).raise_for_status()
 
 
+# ------------------------------------------------------------------ Máy nhà cung cấp
+_TIN_NCC = {}          # (chat_id, message_id) -> ma_ncc, để biết NCC đang trả lời tin nào
+_NCC_GAN_NHAT = {}     # chat_id -> ma_ncc được gửi tin gần nhất
+
+
+def _gui_ncc(ma_ncc: str, tin: str) -> bool:
+    """Gửi tin đặt hàng sang máy đóng vai NCC. False = NCC này chưa có máy."""
+    chat_id = cau_hinh.TELEGRAM_NCC_CHAT_IDS.get(ma_ncc)
+    if not chat_id:
+        luu_tru.ghi_nhat_ky("thong_bao", "gui_ncc_THIEU_MAY", ma_ncc)
+        return False
+    if cau_hinh.TELEGRAM_CONSOLE:
+        print(f"\n[TIN GỬI {ma_ncc}]\n{tin}")
+        _NCC_GAN_NHAT[chat_id] = ma_ncc
+        return True
+    r = requests.post(_API.format(token=cau_hinh.TELEGRAM_TOKEN, ham="sendMessage"),
+                      data={"chat_id": chat_id, "text": tin}, timeout=20)
+    if not r.ok:
+        luu_tru.ghi_nhat_ky("thong_bao", "gui_ncc_LOI", r.text)
+        return False
+    _TIN_NCC[(chat_id, r.json()["result"]["message_id"])] = ma_ncc
+    _NCC_GAN_NHAT[chat_id] = ma_ncc
+    return True
+
+
+# Chưa khai máy NCC nào → None, bot sẽ nói thật là "mới ghi sổ, chưa gửi qua điện thoại".
+gui_ncc = _gui_ncc if cau_hinh.TELEGRAM_NCC_CHAT_IDS else None
+
+
+def doan_ncc(chat_id: str, chu: str, tra_loi_tin=None):
+    """1 máy đóng nhiều NCC → đoán NCC nào đang nhắn. Lần lượt:
+    trả lời thẳng 1 tin → có nhắc tên món trong đơn đã gửi → NCC được gửi tin gần nhất."""
+    cua_may = [m for m, c in cau_hinh.TELEGRAM_NCC_CHAT_IDS.items() if c == chat_id]
+    if len(cua_may) <= 1:
+        return cua_may[0] if cua_may else None
+    if (chat_id, tra_loi_tin) in _TIN_NCC:
+        return _TIN_NCC[(chat_id, tra_loi_tin)]
+
+    from agents.lien_lac_ncc import _bo_dau
+    don = luu_tru.doc_bang("DonDeXuat")
+    don = don[don["ma_ncc"].isin(cua_may) & (don["trang_thai"] == "da_gui")]
+    if not don.empty:
+        don = don[don["ngay_lap"].astype(str) == don["ngay_lap"].astype(str).max()]
+        # So từng từ CÒN DẤU (để "bơ" không lẫn "bỏ"); nhắn không dấu thì so không dấu
+        def tu(s):
+            return re.findall(r"\w+", str(s).lower())
+        trong_tin = tu(chu)
+        if _bo_dau(chu) == " ".join(str(chu).lower().split()):
+            def tu(s):
+                return re.findall(r"\w+", _bo_dau(s))
+        diem = {}
+        for d in don.to_dict("records"):
+            ten = tu(re.sub(r"\(.*?\)", " ", str(d["ten_nl"])))
+            if ten and ten[0] in trong_tin:
+                diem[d["ma_ncc"]] = max(diem.get(d["ma_ncc"], 0), sum(t in trong_tin for t in ten))
+        cao = [m for m, x in diem.items() if x == max(diem.values())]
+        if len(cao) == 1:
+            return cao[0]
+    if chat_id in _NCC_GAN_NHAT:
+        return _NCC_GAN_NHAT[chat_id]
+    tin = luu_tru.doc_bang("TinNhanNCC")               # bot vừa khởi động lại: đọc sổ
+    tin = tin[(tin["chieu"] == "di") & tin["ma_ncc"].isin(cua_may)]
+    return tin.iloc[-1]["ma_ncc"] if not tin.empty else cua_may[0]
+
+
+def vai(chat_id) -> str:
+    """Ai đang nhắn: 'chu' | 'ncc' | 'la'. Chỉ chủ quán mới được bấm Duyệt."""
+    chat_id = str(chat_id)
+    if not cau_hinh.TELEGRAM_CHAT_ID or chat_id == cau_hinh.TELEGRAM_CHAT_ID:
+        return "chu"                                    # chưa điền Chat ID = đang cài đặt
+    return "ncc" if chat_id in cau_hinh.TELEGRAM_NCC_CHAT_IDS.values() else "la"
+
+
+def nhan_tin_ncc(chat_id, chu: str, tra_loi_tin=None) -> None:
+    """Tin từ máy NCC → Liên lạc NCC đọc hiểu và báo chủ quán (kèm nút)."""
+    from agents import lien_lac_ncc
+    ma_ncc = doan_ncc(str(chat_id), chu, tra_loi_tin)
+    lien_lac_ncc.xu_ly_tra_loi(None, ma_ncc, chu)
+
+
 def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
     """Bật bot lắng nghe chủ quán.
 
@@ -69,41 +150,75 @@ def chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu, viec_hen_gio=()):
     Các hàm xử lý viết ở bot/xu_ly.py (bạn Bot Telegram), KHÔNG viết ở đây.
     """
     from datetime import time as gio
-    from telegram import Update
+    from telegram import ReplyKeyboardMarkup, ReplyKeyboardRemove, Update
     from telegram.ext import (Application, CallbackQueryHandler, CommandHandler,
                               MessageHandler, filters)
 
+    from bot.xu_ly import NUT_DAY
+    ban_phim = ReplyKeyboardMarkup([NUT_DAY[i:i + 2] for i in range(0, len(NUT_DAY), 2)],
+                                   resize_keyboard=True, is_persistent=True)
+
+    async def _tra_loi(tin_nhan, chu):
+        if chu:                    # "" = hàm xử lý đã tự gửi tin kèm nút rồi
+            await tin_nhan.reply_text(chu, parse_mode="HTML")
+
     async def _start(update: Update, _):
-        await update.message.reply_text(
-            f"ShelfMate sẵn sàng cho {cau_hinh.TEN_QUAN}.\n"
-            f"Chat ID của bạn: {update.effective_chat.id}\n"
-            "(Dán số này vào TELEGRAM_CHAT_ID trong .env)")
+        chat_id = update.effective_chat.id
+        ai = vai(chat_id)
+        if ai == "ncc":
+            await update.message.reply_text("Máy này đóng vai nhà cung cấp. Có đơn em sẽ nhắn ở đây.",
+                                            reply_markup=ReplyKeyboardRemove())
+        elif ai == "la":
+            await update.message.reply_text(f"Chat ID của máy này: {chat_id}\n"
+                                            "Muốn đóng vai NCC thì gửi số này cho Mẫn.")
+        else:
+            await update.message.reply_text(
+                f"ShelfMate sẵn sàng cho {cau_hinh.TEN_QUAN}.\nChat ID của bạn: {chat_id}"
+                + ("" if cau_hinh.TELEGRAM_CHAT_ID else "\n(Dán số này vào TELEGRAM_CHAT_ID trong .env)"),
+                reply_markup=ban_phim)
 
     async def _nut(update: Update, _):
         q = update.callback_query
         await q.answer()
-        tra_loi = xu_ly_nut(q.data)
-        if tra_loi:
-            await q.message.reply_text(tra_loi, parse_mode="HTML")
+        if vai(q.message.chat.id) == "chu":
+            await _tra_loi(q.message, xu_ly_nut(q.data))
 
     async def _anh(update: Update, _):
+        if vai(update.effective_chat.id) != "chu":
+            return
         f = await update.message.photo[-1].get_file()
         anh = bytes(await f.download_as_bytearray())
         await update.message.reply_text("Đang đọc hóa đơn...")
-        await update.message.reply_text(xu_ly_anh(anh), parse_mode="HTML")
+        await _tra_loi(update.message, xu_ly_anh(anh))
 
     async def _chu(update: Update, _):
-        await update.message.reply_text(xu_ly_chu(update.message.text), parse_mode="HTML")
+        tn, ai = update.message, vai(update.effective_chat.id)
+        if ai == "chu":
+            await _tra_loi(tn, xu_ly_chu(tn.text))
+        elif ai == "ncc":
+            goc = tn.reply_to_message
+            nhan_tin_ncc(tn.chat.id, tn.text, goc.message_id if goc else None)
+        else:
+            await tn.reply_text("Bot này chỉ phục vụ chủ quán.")
+
+    def _viec(ham):
+        async def chay(_ctx):
+            ham()
+        return chay
+
+    thieu = set(luu_tru.doc_bang("NhaCungCap")["ma_ncc"]) - set(cau_hinh.TELEGRAM_NCC_CHAT_IDS)
+    if cau_hinh.TELEGRAM_NCC_CHAT_IDS and thieu:
+        print("⚠️ Chưa có máy cho:", ", ".join(sorted(thieu)), "→ điền thêm vào TELEGRAM_NCC_CHAT_IDS")
 
     app = Application.builder().token(cau_hinh.TELEGRAM_TOKEN).build()
     app.add_handler(CommandHandler("start", _start))
     app.add_handler(CallbackQueryHandler(_nut))
     app.add_handler(MessageHandler(filters.PHOTO, _anh))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, _chu))
+    app.add_handler(MessageHandler(filters.UpdateType.MESSAGE & filters.TEXT & ~filters.COMMAND, _chu))
 
     for chuoi_gio, ham in viec_hen_gio:
         h, m = map(int, chuoi_gio.split(":"))
-        app.job_queue.run_daily(lambda _ctx, ham=ham: ham(),
+        app.job_queue.run_daily(_viec(ham),
                                 time=gio(h, m, tzinfo=cau_hinh.MUI_GIO))
 
     if cau_hinh.CHE_DO == "server":

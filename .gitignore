@@ -17,3 +17,6 @@ Thumbs.db
 
 # Bộ nhớ câu trả lời AI (riêng từng máy)
 .bo_nho_ai/
+
+# Kết quả đo tự sinh ra (chạy python mo_phong/do_ket_qua.py)
+mo_phong/ket_qua/

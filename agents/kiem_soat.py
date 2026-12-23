@@ -216,6 +216,16 @@ def _ngan_sach_tuan(hom_nay, ban_hang, danh_muc):
     return int(round(du_kien * ty)), f"{ty * 100:g}% {nguon}"
 
 
+def ngan_sach_tuan(hom_nay):
+    """Cho Bot / Dashboard dùng: (ngân sách tuần, cụm giải thích nguồn con số)."""
+    return _ngan_sach_tuan(hom_nay, _doc("BanHang"), _doc("DanhMucMon"))
+
+
+def da_chi_tuan(hom_nay) -> float:
+    """Cho Bot / Dashboard dùng: tổng tiền đơn đã duyệt/đã gửi từ thứ Hai tới hôm nay."""
+    return _da_duyet_trong_tuan(hom_nay, _doc("DonDeXuat"))
+
+
 # ------------------------------------------------------------------ luật 3: hạn dùng + đơn tối thiểu của NCC
 def _min_dat(ma_nl, ma_ncc, bang_gia):
     """Số lượng đặt tối thiểu của đúng NCC cho nguyên liệu. None nếu BangGia không có."""

@@ -5,9 +5,19 @@ Mỗi bạn viết thêm test riêng: tests/test_<ten_agent>.py
 from datetime import date
 
 import pandas as pd
+import pytest
 
 from agents import du_bao, kiem_soat, lien_lac_ncc, mua_hang, thu_kho
+import cau_hinh
 import luu_tru
+
+
+
+@pytest.fixture(autouse=True)
+def ai_gia(monkeypatch):
+    """Chỉ kiểm giao kèo, không tốn lượt AI ("anh-gia" không phải ảnh thật)."""
+    monkeypatch.setattr(cau_hinh, "AI_GIA", True)
+
 
 NGAY = date(2022, 7, 3)
 COT_DON = {"ma_nl", "ten_nl", "ma_ncc", "so_luong", "don_vi", "don_gia",

@@ -55,6 +55,12 @@ AI_GIA = _env("AI_GIA", "0") == "1" or not (GEMINI_API_KEY or GROQ_API_KEY or MI
 # ---- Telegram ----
 TELEGRAM_TOKEN = _env("TELEGRAM_TOKEN", "")
 TELEGRAM_CHAT_ID = _env("TELEGRAM_CHAT_ID", "")   # chat của chủ quán
+# Máy đóng vai nhà cung cấp, vd "NCC01:123,NCC02:123,NCC03:456" (1 máy đóng nhiều NCC cũng được)
+TELEGRAM_NCC_CHAT_IDS = {}
+for _cap in (_env("TELEGRAM_NCC_CHAT_IDS", "") or "").split(","):
+    _ma, _, _so_chat = _cap.partition(":")
+    if _ma.strip() and _so_chat.strip():
+        TELEGRAM_NCC_CHAT_IDS[_ma.strip().upper()] = _so_chat.strip()
 WEBHOOK_URL = _env("WEBHOOK_URL", "")             # chỉ dùng khi CHE_DO=server
 PORT = int(_env("PORT", "8080"))
 # Không có token → tin nhắn in ra màn hình (chế độ console)

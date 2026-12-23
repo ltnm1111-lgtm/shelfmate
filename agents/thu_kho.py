@@ -13,37 +13,235 @@ Giao kèo (KHÔNG đổi tên hàm / tên trường; muốn đổi phải báo M
         }
     nhap_kho(ket_qua: dict, ten_anh: str) -> None   # ghi vào bảng NhapKho
 
-Bản hiện tại là BẢN GIẢ: trả 1 hóa đơn mẫu cố định. bạn Thủ kho thay phần bên trong.
+Cách chia việc: AI chỉ CHÉP chữ trên ảnh. Đổi số, dò mã, cộng tiền, chấm độ tin cậy
+đều do Python làm.
 """
+import re
+import unicodedata
+from datetime import date
+from difflib import SequenceMatcher
+
+import pandas as pd
+
 import cau_hinh
 import luu_tru
+from goi_ai import LoiAI
 from goi_ai import doc_anh as ai_doc_anh
 
 CAU_LENH = """Bạn đọc ảnh hóa đơn/phiếu giao hàng nguyên liệu làm bánh.
-Chỉ CHÉP lại đúng chữ và số trên ảnh, không tự tính, không đoán.
-Trả JSON: {"ten_ncc": str, "ngay": "YYYY-MM-DD", "dong": [{"ten_tren_anh": str,
-"so_luong": number, "don_vi": str, "don_gia": number, "thanh_tien": number}],
-"tong_tien": number, "doc_ro": true/false}"""
+Nhiệm vụ duy nhất là CHÉP LẠI chữ và số đúng như in/viết trên ảnh.
+- Không tự tính, không cộng, không làm tròn, không đổi đơn vị, không đoán.
+- Số chép thành chuỗi, giữ nguyên dấu chấm, dấu phẩy. Ví dụ "1.544.000", "1,5".
+- Ô nào trống hoặc không đọc được thì để "".
+- Mỗi mặt hàng là 1 phần tử trong "dong", đủ từ trên xuống dưới.
+  Không đưa dòng tiêu đề hay dòng tổng cộng vào "dong".
+- "ten_ncc" là tên bên BÁN. "ngay" viết lại dạng YYYY-MM-DD (ngày in trên hóa đơn
+  Việt Nam theo thứ tự ngày/tháng/năm).
+- "doc_ro" là false nếu ảnh mờ, lóa, bị cắt mất phần nào, hoặc có chữ/số không chắc.
+Chỉ trả JSON:
+{"ten_ncc": "", "ngay": "", "dong": [{"ten_tren_anh": "", "so_luong": "",
+"don_vi": "", "don_gia": "", "thanh_tien": ""}], "tong_tien": "", "doc_ro": true}"""
 
+# Chỉ dùng khi không có khóa AI (AI_GIA)
 _MAU_GIA = {
     "ten_ncc": "Bơ Sữa Minh Anh", "ngay": "2026-12-05",
-    "dong": [{"ten_tren_anh": "Bơ lạt", "so_luong": 1, "don_vi": "kg",
-              "don_gia": 210000, "thanh_tien": 210000}],
-    "tong_tien": 210000, "doc_ro": True,
+    "dong": [{"ten_tren_anh": "Bơ lạt", "so_luong": "1", "don_vi": "kg",
+              "don_gia": "210.000", "thanh_tien": "210.000"}],
+    "tong_tien": "210.000", "doc_ro": True,
 }
+
+NGUONG_KHOP = 0.8      # tên giống nhau dưới mức này thì coi như không khớp
+
+
+# ------------------------------------------------------------------ Đổi chữ → số
+def _doc_tien(chu):
+    """'1.544.000đ' → 1544000, '210k' → 210000. Không đọc được → None."""
+    if isinstance(chu, (int, float)):
+        return int(round(chu))
+    s = str(chu or "").lower().replace(" ", "")
+    s = re.sub(r"(vnđ|vnd|đồng|đ|d)$", "", s)
+    nghin = s.endswith("k")
+    if nghin:
+        s = s[:-1].replace(",", ".")
+        try:
+            return int(round(float(s) * 1000))
+        except ValueError:
+            return None
+    s = re.sub(r"[.,]\d{1,2}$", "", s)          # bỏ phần lẻ kiểu ',00'
+    so = re.sub(r"\D", "", s)
+    return int(so) if so else None
+
+
+def _doc_so_luong(chu, don_gia=None, thanh_tien=None):
+    """'1,5' → 1.5. Kiểu '1.000' hiểu được 2 cách → chọn cách khớp với tiền trên dòng."""
+    if isinstance(chu, (int, float)):
+        return float(chu)
+    m = re.search(r"\d+(?:[.,]\d+)*", str(chu or ""))
+    if not m:
+        return None
+    s = m.group(0)
+    cach_doc = []
+    if re.fullmatch(r"\d{1,3}([.,]\d{3})+", s):          # có thể là hàng nghìn
+        cach_doc.append(float(re.sub(r"[.,]", "", s)))
+    if s.count(".") + s.count(",") <= 1:                 # có thể là số lẻ
+        cach_doc.append(float(s.replace(",", ".")))
+    if not cach_doc:
+        return None
+    if don_gia and thanh_tien:
+        return min(cach_doc, key=lambda x: abs(x * don_gia - thanh_tien))
+    return cach_doc[-1]
+
+
+# ------------------------------------------------------------------ So khớp tên
+def _chuan_hoa(chu):
+    """Chữ thường, bỏ dấu, bỏ quy cách gói (25kg, 1l) và ký tự lạ."""
+    s = unicodedata.normalize("NFD", str(chu or "").lower().replace("đ", "d"))
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    s = re.sub(r"\d+(?:[.,]\d+)?\s*(kg|gr|g|ml|lit|l)\b", " ", s)
+    return " ".join(re.findall(r"[a-z0-9]+", s))
+
+
+def _diem_giong(ten_anh, ten_bang):
+    a, b = _chuan_hoa(ten_anh), _chuan_hoa(ten_bang)
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    # 'Bột mì số 8' không được khớp với 'Bột mì số 11'
+    if not set(re.findall(r"\d+", b)) <= set(re.findall(r"\d+", a)):
+        return 0.0
+    if f" {b} " in f" {a} ":                  # trên ảnh ghi thêm hãng, loại...
+        return 0.9 + 0.09 * len(b) / len(a)   # tên trong bảng càng dài càng được ưu tiên
+    return SequenceMatcher(None, a, b).ratio()
+
+
+def _tim_ma(ten, bang, cot_ma, cot_ten):
+    """Trả mã giống nhất. Không đủ giống, hoặc 2 mã ngang nhau → None."""
+    if bang.empty:
+        return None
+    diem = {}
+    for ma, ten_bang in zip(bang[cot_ma], bang[cot_ten]):
+        if pd.isna(ma) or pd.isna(ten_bang):
+            continue
+        # thử cả tên đầy đủ lẫn tên bỏ phần trong ngoặc
+        ngan = re.sub(r"\(.*?\)", " ", str(ten_bang))
+        d = max(_diem_giong(ten, ten_bang), _diem_giong(ten, ngan))
+        ma = str(ma).strip()
+        diem[ma] = max(d, diem.get(ma, 0))
+    xep = sorted(diem.items(), key=lambda x: x[1], reverse=True)
+    if not xep or xep[0][1] < NGUONG_KHOP:
+        return None
+    if len(xep) > 1 and xep[0][1] - xep[1][1] < 0.02:
+        return None
+    return xep[0][0]
+
+
+# ------------------------------------------------------------------ Hàm chính
+def _ket_qua_loi(ghi_chu):
+    return {"ma_ncc": None, "ngay": "", "dong": [], "tong_tien": 0,
+            "do_tin_cay": 0.0, "ghi_chu": ghi_chu}
+
+
+def _tien_vn(so):
+    return f"{so:,}".replace(",", ".") + "đ"
 
 
 def doc_anh(anh: bytes) -> dict:
-    tho = ai_doc_anh(anh, CAU_LENH, mau_gia=_MAU_GIA, ai_goi="thu_kho")
-    # TODO bạn Thủ kho: dò ma_ncc từ bảng NhaCungCap, ma_nl từ bảng NguyenLieu (bằng Python),
-    #             tự cộng tiền để kiểm, tính do_tin_cay thật.
+    mime = "image/png" if anh[:4] == b"\x89PNG" else "image/jpeg"
+    try:
+        tho = ai_doc_anh(anh, CAU_LENH, mime=mime, mau_gia=_MAU_GIA, ai_goi="thu_kho")
+    except LoiAI:
+        return _ket_qua_loi("AI đang bận hoặc lỗi, gửi lại ảnh sau ít phút")
+    if not isinstance(tho, dict):
+        return _ket_qua_loi("AI trả sai định dạng, chụp lại giúp mình")
+
+    nguyen_lieu = luu_tru.doc_bang("NguyenLieu")
+    nha_cung_cap = luu_tru.doc_bang("NhaCungCap")
+
+    ghi_chu = []
+    dong = []
+    thieu = 0          # số dòng đọc không đủ
+    lech_dong = 0      # số dòng mà số lượng × đơn giá ≠ thành tiền
+    for d in tho.get("dong") or []:
+        if not isinstance(d, dict):
+            thieu += 1
+            continue
+        ten = str(d.get("ten_tren_anh") or "").strip()
+        don_gia = _doc_tien(d.get("don_gia"))
+        thanh_tien = _doc_tien(d.get("thanh_tien"))
+        so_luong = _doc_so_luong(d.get("so_luong"), don_gia, thanh_tien)
+        if not ten or not so_luong or thanh_tien is None:
+            thieu += 1
+        if so_luong and don_gia and thanh_tien is not None:
+            if abs(so_luong * don_gia - thanh_tien) > 1000:
+                lech_dong += 1
+                ghi_chu.append(f"Dòng '{ten}': số lượng × đơn giá không bằng thành tiền")
+        dong.append({
+            "ma_nl": _tim_ma(ten, nguyen_lieu, "ma_nl", "ten_nl"),
+            "ten_tren_anh": ten,
+            "so_luong": so_luong or 0.0,
+            "don_vi": str(d.get("don_vi") or "").strip(),
+            "don_gia": don_gia or 0,
+            "thanh_tien": thanh_tien or 0,
+        })
+
+    ma_ncc = _tim_ma(tho.get("ten_ncc"), nha_cung_cap, "ma_ncc", "ten_ncc")
+
+    ngay = str(tho.get("ngay") or "").strip()
+    try:
+        ngay = date.fromisoformat(ngay).isoformat()
+    except ValueError:
+        ngay = ""
+
+    tong_cong = sum(d["thanh_tien"] for d in dong)
+    tong_tien = _doc_tien(tho.get("tong_tien"))
+
+    # --- Chấm độ tin cậy: trừ nhẹ cho lỗi nhỏ, chặn trần cho lỗi nặng ---
+    do_tin_cay = 1.0
+    tran = 1.0
+
+    if ma_ncc is None:
+        do_tin_cay -= 0.05
+        ghi_chu.append("Chưa nhận ra nhà cung cấp")
+    chua_khop = [d["ten_tren_anh"] for d in dong if d["ma_nl"] is None]
+    if chua_khop:
+        do_tin_cay -= 0.05
+        ghi_chu.append("Chưa có mã nguyên liệu: " + ", ".join(chua_khop))
+    if not ngay:
+        do_tin_cay -= 0.1
+        ghi_chu.append("Không đọc được ngày")
+    if lech_dong:
+        do_tin_cay -= 0.15
+
+    if tong_tien is None:
+        tran = min(tran, 0.6)
+        ghi_chu.append("Không đọc được tổng tiền")
+    elif tong_tien != tong_cong:
+        lech = abs(tong_tien - tong_cong)
+        ghi_chu.append(f"Tổng tiền lệch {_tien_vn(lech)} so với cộng dòng")
+        if lech <= 0.01 * tong_tien:
+            do_tin_cay -= 0.15
+        else:                                   # lệch nhiều: có thể sót dòng
+            tran = min(tran, 0.6)
+    if thieu:
+        tran = min(tran, 0.6)
+        ghi_chu.append(f"{thieu} dòng đọc không đủ")
+    if tho.get("doc_ro") not in (True, "true"):
+        tran = min(tran, 0.5)
+        ghi_chu.append("Ảnh mờ hoặc bị cắt")
+    if not dong:
+        tran = 0.0
+        ghi_chu.append("Không đọc được dòng hàng nào")
+    if cau_hinh.AI_GIA:
+        ghi_chu.append("AI GIẢ: đây là hóa đơn mẫu, không phải ảnh thật")
+
     return {
-        "ma_ncc": "NCC02",
-        "ngay": tho.get("ngay"),
-        "dong": [{**d, "ma_nl": "NL02"} for d in tho.get("dong", [])],
-        "tong_tien": tho.get("tong_tien"),
-        "do_tin_cay": 0.9,
-        "ghi_chu": "BẢN GIẢ – bạn Thủ kho thay",
+        "ma_ncc": ma_ncc,
+        "ngay": ngay,
+        "dong": dong,
+        "tong_tien": tong_tien or 0,
+        "do_tin_cay": round(max(0.0, min(do_tin_cay, tran)), 2),
+        "ghi_chu": "; ".join(ghi_chu),
     }
 
 
@@ -56,3 +254,5 @@ def nhap_kho(ket_qua: dict, ten_anh: str = "") -> None:
         "don_vi": d.get("don_vi"), "don_gia": d.get("don_gia"),
         "thanh_tien": d.get("thanh_tien"), "do_tin_cay": ket_qua.get("do_tin_cay"),
         "trang_thai": "cho_xac_nhan"} for d in ket_qua.get("dong", [])])
+    luu_tru.ghi_nhat_ky("thu_kho", "nhap_kho",
+                        f"{ten_anh}: {len(ket_qua.get('dong', []))} dòng")

@@ -8,6 +8,7 @@ File này chỉ GHÉP các agent lại. Logic nằm trong agents/. Mẫn phụ t
 Local: chay_local.py gọi chay_vong() lúc 21h. Server: GitHub Actions gọi `python vong_21h.py`.
 """
 import argparse
+import json
 from datetime import date, timedelta
 
 import pandas as pd
@@ -17,42 +18,32 @@ import luu_tru
 from agents import du_bao, kiem_soat, mua_hang
 from thong_bao import gui
 
-NHAN_MUC = {"on": "", "canh_bao": " ⚠️", "chan": " ⛔"}
+DON_DEMO = False     # chay_local.py --demo bật lên: dùng đơn 900kg bột dựng sẵn thay cho đơn agent lập
 
 
 def ton_kho_hien_tai(ngay: date) -> pd.DataFrame:
-    """Tồn kho cuối ngày `ngay`. Cột: ma_nl, ton_hien_tai, dang_ve.
-    TODO bạn Số liệu: tồn hôm nay = tồn hôm qua + hàng nhập − hàng dùng − hàng hủy hết hạn
-    (lấy ý từ tham_khao/mo_phong_ton_kho.py). Viết hàm vào mo_phong/ton_kho.py rồi gọi ở đây.
-    Bản khung: lấy TonKhoBanDau (cuối ngày 3/7/2022)."""
-    return luu_tru.doc_bang("TonKhoBanDau")[["ma_nl", "ton_hien_tai", "dang_ve"]]
-
-
-def _tin_duyet(ma_don: str, ngay: date, don: list) -> str:
-    if not don:
-        return f"<b>{cau_hinh.TEN_QUAN} – {ngay:%d/%m}</b>\nTồn kho đủ, tối nay không cần đặt gì."
-    ncc = luu_tru.doc_bang("NhaCungCap").set_index("ma_ncc")["ten_ncc"]
-    dong = [f"<b>{cau_hinh.TEN_QUAN} – đơn đề xuất tối {ngay:%d/%m}</b> ({ma_don})"]
-    for ma_ncc, nhom in pd.DataFrame(don).groupby("ma_ncc"):
-        dong.append(f"\n<b>{ncc.get(ma_ncc, ma_ncc)}</b>")
-        for _, d in nhom.iterrows():
-            dong.append(f"• {d['ten_nl']}: {d['so_luong']:g} {d['don_vi']} – "
-                        f"{d['thanh_tien']:,.0f}đ{NHAN_MUC.get(d['muc'], '')}")
-            if d["ly_do_soat"]:
-                dong.append(f"   ↳ {d['ly_do_soat']}")
-    tong = sum(d["thanh_tien"] for d in don)
-    dong.append(f"\nTổng: <b>{tong:,.0f}đ</b>")
-    if any(d["muc"] == "chan" for d in don):
-        dong.append("Có dòng bị CHẶN – bấm Sửa để chỉnh trước khi duyệt.")
-    return "\n".join(dong)
+    """Trả kho cuối ngày, trước khi lập đơn tối nay (Phiếu 08)."""
+    from mo_phong.ton_kho import doc_ton_kho
+    return doc_ton_kho(ngay)
 
 
 def chay_vong(ngay: date = None, tu_duyet: bool = False) -> list:
     ngay = ngay or cau_hinh.hom_nay()
     ma_don = f"D{ngay:%Y%m%d}"
 
-    bang_du_bao = du_bao.du_bao(ngay + timedelta(days=1), so_ngay=7)
-    don = mua_hang.lap_don(bang_du_bao, ton_kho_hien_tai(ngay), ngay)
+    if not tu_duyet:                       # đơn tối nay đã gửi NCC rồi thì không lập đè, tránh đặt trùng
+        cu = luu_tru.doc_bang("DonDeXuat")
+        da_gui = cu[(cu["ma_don"] == ma_don) & cu["trang_thai"].isin(["da_duyet", "da_gui"])]
+        if not da_gui.empty:
+            gui(f"Đơn tối {ngay:%d/%m} chị đã duyệt rồi, em không lập lại nha.")
+            return da_gui.to_dict("records")
+
+    if DON_DEMO and not tu_duyet:
+        mau = cau_hinh.THU_MUC_GOC / "du_lieu" / "don_bat_thuong.json"
+        don = json.loads(mau.read_text(encoding="utf-8"))
+    else:
+        bang_du_bao = du_bao.du_bao(ngay + timedelta(days=1), so_ngay=7)
+        don = mua_hang.lap_don(bang_du_bao, ton_kho_hien_tai(ngay), ngay)
     don = kiem_soat.soat(don)
 
     trang_thai = "da_duyet" if tu_duyet else "cho_duyet"
@@ -65,9 +56,12 @@ def chay_vong(ngay: date = None, tu_duyet: bool = False) -> list:
     luu_tru.ghi_nhat_ky("vong_21h", "lap_don", f"{ma_don}: {len(don)} dòng")
 
     if not tu_duyet:
-        nut = [[("✅ Duyệt", f"duyet:{ma_don}"), ("✏️ Sửa", f"sua:{ma_don}"),
-                ("❌ Bỏ", f"bo:{ma_don}")]] if don else None
-        gui(_tin_duyet(ma_don, ngay, don), nut=nut)
+        if don:
+            from bot.xu_ly import dinh_dang_don      # 1 mẫu tin chung với bot
+            tin, nut = dinh_dang_don(ma_don)
+            gui(tin, nut=nut)
+        else:
+            gui(f"<b>{cau_hinh.TEN_QUAN} · {ngay:%d/%m}</b>\nTồn kho đủ, tối nay không cần đặt gì.")
     return don
 
 
@@ -76,7 +70,7 @@ def nhac_chua_duyet() -> None:
     ma_don = f"D{cau_hinh.hom_nay():%Y%m%d}"
     don = luu_tru.doc_bang("DonDeXuat")
     if not don.empty and ((don["ma_don"] == ma_don) & (don["trang_thai"] == "cho_duyet")).any():
-        gui(f"⏰ Đơn {ma_don} vẫn chờ chị duyệt. Chưa duyệt thì ShelfMate KHÔNG gửi cho NCC.",
+        gui(f"⏰ Đơn tối {cau_hinh.hom_nay():%d/%m} vẫn chờ chị duyệt. Chưa duyệt thì ShelfMate KHÔNG gửi cho NCC.",
             nut=[[("✅ Duyệt", f"duyet:{ma_don}"), ("❌ Bỏ", f"bo:{ma_don}")]])
 
 
