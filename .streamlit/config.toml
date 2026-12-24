@@ -6,3 +6,6 @@ primaryColor = "#5E8047"            # ô-liu: màu nhấn ShelfMate + trạng th
 backgroundColor = "#FBF4E9"         # nền kem
 secondaryBackgroundColor = "#FFFDF9"  # nền thẻ
 textColor = "#3E2A21"               # chữ socola
+
+[client]
+toolbarMode = "viewer"      # ẩn nút Deploy khi trình chiếu

@@ -24,10 +24,54 @@ import {trang}
     return re.sub(r"<[^>]+>", " ", " ".join(m.value for m in a.markdown))
 
 
-def test_trang_ket_qua():
-    chu = _mo("trang_ket_qua")
-    assert "5 vs 14" in chu and "44,6 triệu" in chu and "8,5 triệu" in chu
-    assert "50" not in re.findall(r"(\d+) vs", chu)          # không còn số mô phỏng cũ
+def _mo_man(man):
+    pytest.importorskip("plotly")
+    from streamlit.testing.v1 import AppTest
+    ma = f"""
+import sys
+sys.path.insert(0, {str(cau_hinh.THU_MUC_GOC / "dashboard")!r})
+import streamlit as st
+import trang_ket_qua
+trang_ket_qua.hien_thi()
+"""
+    a = AppTest.from_string(ma, default_timeout=120)
+    a.session_state["man"] = man
+    a.run()
+    assert not a.exception and not a.warning and not a.error, [x.value for x in a.warning]
+    return a
+
+
+def _chu(a):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", " ".join(m.value for m in a.markdown)))
+
+
+@pytest.mark.parametrize("man, phai_co", [
+    (1, ["51,6 triệu", "31,5 triệu"]),
+    (2, ["770 cái", "AI học máy", "Bấm Duyệt", "Chụp hóa đơn"]),
+    (3, ["89 đêm: 84 đêm không hụt", "Đêm T4 13/07"]),
+    (4, ["5 lượt", "72 lượt", "6,9 triệu", "44,6 triệu", "36,2 triệu", "Nói thẳng"]),
+    (5, ["19,0%", "30,1%", "Đơn sai bị chặn", "Kaggle", "17 so với 63"]),
+])
+def test_trang_ket_qua(man, phai_co):
+    chu = _chu(_mo_man(man))
+    for c in phai_co:
+        assert c in chu, (man, c)
+
+
+def test_bam_tiep_di_tung_man_mot():
+    """Từng lỗi: bấm Tiếp ở màn 4 nhảy qua luôn màn 5 vì hai nút trùng khóa."""
+    a = _mo_man(1)
+    for man in (2, 3, 4, 5):
+        a.button(key="man_sau").click().run()
+        assert a.session_state["man"] == man and not a.exception
+    assert "Cái gì thật, cái gì giả định" in _chu(a)
+
+
+def test_dem_bi_hut_ke_tiep():
+    a = _mo_man(3)
+    next(b for b in a.button if "hụt kế tiếp" in b.label).click().run()
+    chu = _chu(a)
+    assert "Đêm T3 06/09" in chu and "Trái cây tươi" in chu
 
 
 def test_trang_chu_quan_co_don_bi_chan(monkeypatch):
@@ -81,3 +125,27 @@ def test_khung_chat_web(monkeypatch):
     assert "20,4 triệu" in thong_bao.HOP_THU[-1]["tin"]
     next(b for b in a.button if b.label == "✅ Duyệt").click().run()
     assert "chưa duyệt được" in thong_bao.HOP_THU[-1]["tin"]
+
+
+def test_nut_toi_21h(monkeypatch):
+    """Demo: chưa chạy tối nay thì nút đầu là "Tới 21h"; bấm xong có đơn và nút đổi thành "Sang ngày mai"."""
+    pytest.importorskip("plotly")
+    import luu_tru
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+    monkeypatch.setattr(cau_hinh, "DANG_DEMO", True)
+    monkeypatch.setattr(cau_hinh, "MA_WEB", "")
+    monkeypatch.setenv("SHELFMATE_CHAT", "1")
+    luu_tru.ghi_bang("DonDeXuat", luu_tru.doc_bang("DonDeXuat").iloc[0:0])
+    luu_tru.ghi_bang("NhatKy", luu_tru.doc_bang("NhatKy").iloc[0:0])
+    st.cache_data.clear()
+    a = AppTest.from_string(f"""
+import sys
+sys.path.insert(0, {str(cau_hinh.THU_MUC_GOC / "dashboard")!r})
+import trang_chu_quan
+trang_chu_quan.hien_thi()
+""", default_timeout=120).run()
+    assert "Bấm “Tới 21h”" in _chu(a)
+    a.button(key="toi_21h").click().run()
+    assert not a.exception and len(luu_tru.doc_bang("DonDeXuat")) > 3
+    assert any("Sang ngày mai" in b.label for b in a.button)

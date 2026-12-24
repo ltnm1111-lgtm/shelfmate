@@ -55,6 +55,7 @@ MAU = {
     "socola": "#4A2C21", "caramel": "#D98A3D", "bot": "#F6DCC4", "hong": "#F4C9C2", "hat_de": "#DCE5C0", "kem": "#FFF1DF",
 }
 FONT = "Be Vietnam Pro, sans-serif"
+TRANG_CHU_QUAN = None      # app.py gán, để màn cuối trang Kết quả có nút sang trang chủ quán
 TEN_SHELF = "ShelfMate"
 TEN_DON_GIAN = "Đặt đơn giản (tuần trước +10%)"
 TEN_DON_GIAN_NGAN = "Đặt đơn giản"
@@ -308,33 +309,6 @@ def mo_phong() -> dict:
 def nhat_ky_89_dem() -> list:
     """89 đêm agent đã chạy thật (mo_phong/xuat_dashboard.py ghi ra), kèm chuyện xảy ra hôm sau."""
     return json.loads((cau_hinh.THU_MUC_GOC / "mo_phong" / "nhat_ky_89_dem.json").read_text(encoding="utf-8"))
-
-
-def su_kien_da_chay(r: dict) -> list:
-    """1 đêm trong 89 đêm → các bước theo đúng thứ tự, lấy từ kết quả agent, không viết sẵn."""
-    toi, mai = pd.Timestamp(r["ngay"]), pd.Timestamp(r["ngay"]) + pd.Timedelta(days=1)
-    ke = lambda ds, n=4: ", ".join(f"{d['ten']} {so_gon(d['sl'])} {d['dv']}" for d in ds[:n]) + (f" và {len(ds) - n} món nữa" if len(ds) > n else "")
-    don = sorted(r["don"], key=lambda d: -d["thanh_tien"])
-    dem, sang, het = f"21h {ngay_ngan(toi)}", f"Sáng {ngay_ngan(mai)}", f"Hết ngày {ngay_ngan(mai)}"
-    ra = [{"gio": dem, "agent": "du_bao", "viec": f"Đoán ngày mai bán {so_vn(r['du_bao'])} cái", "ket_qua": "Chỉ nhìn số bán tới tối nay"}]
-    if not don:
-        ra.append({"gio": dem, "agent": "mua_hang", "viec": "Không đặt gì", "ket_qua": "Kho còn đủ"})
-    else:
-        ten = doc("NhaCungCap").set_index("ma_ncc")["ten_ncc"].str.replace(r"\s*\(.*\)", "", regex=True).to_dict()
-        ra.append({"gio": dem, "agent": "mua_hang", "viec": f"Lập đơn {len(don)} món, {tien(sum(d['thanh_tien'] for d in don))}",
-                   "ket_qua": ke([{"ten": d["ten_nl"], "sl": d["so_luong"], "dv": d["don_vi"]} for d in don])})
-        luu_y = [d for d in don if d["muc"] != "on"]
-        ra.append({"gio": dem, "agent": "kiem_soat", "viec": f"Soát 4 luật: {len(luu_y)} món cần để ý" if luu_y else "Soát 4 luật: ổn",
-                   "ket_qua": ", ".join(d["ten_nl"] for d in luu_y) or "Không có cảnh báo"})
-        ra.append({"gio": dem, "agent": "chu_quan", "viec": "Duyệt đơn", "ket_qua": "Giả định: chủ quán duyệt mọi đơn"})
-        ra.append({"gio": dem, "agent": "lien_lac_ncc", "viec": f"Soạn tin cho {len(r['tin'])} nhà cung cấp", "ket_qua": ", ".join(ten.get(m, m) for m in r["tin"])})
-    if r["nhan"]:
-        ra.append({"gio": sang, "agent": "nha_cung_cap", "viec": f"Giao {len(r['nhan'])} món", "ket_qua": "Giả định: giao đủ, đúng hẹn"})
-    kq = "Hụt " + ke(r["thieu"]) if r["thieu"] else "Không hụt món nào"
-    if r["huy"]:
-        kq += " · hết hạn phải bỏ " + ke(r["huy"])
-    ra.append({"gio": het, "agent": "thu_kho", "viec": f"Chốt kho: bán thật {so_vn(r['ban_that'])} cái", "ket_qua": kq})
-    return ra
 
 
 _TU_KHOA_VAI = [  # (từ khóa trong cột ai/viec, vai) – xét từ trên xuống

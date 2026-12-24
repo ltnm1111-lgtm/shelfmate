@@ -203,6 +203,12 @@ def khoi_hero(hom_nay):
         st.rerun()
 
 
+def _da_chay_toi_nay(hom_nay) -> bool:
+    """Đội agent đã chạy tối nay chưa (kể cả tối kho đủ, không có đơn nào)."""
+    nk = doc("NhatKy")
+    return bool(len(nk)) and bool(((nk["ai"] == "kiem_soat") & nk["luc"].astype(str).str.startswith(str(hom_nay))).any())
+
+
 def may_thoi_gian(hom_nay):
     """Chỉ hiện khi --demo: cho quán sống tiếp từng ngày trên số bán thật, agent tự lập đơn mỗi tối."""
     if cau_hinh.MA_WEB and not st.session_state.get("chat_da_vao"):
@@ -214,7 +220,13 @@ def may_thoi_gian(hom_nay):
     with st.container(key="tua_ngay"):
         a, b, c, d = st.columns([1.25, 1, 0.65, 1.3], vertical_alignment="bottom", gap="small")
         het = hom_nay >= dong_ho.NGAY_CUOI
-        if a.button("☀️ Sang ngày mai", disabled=het):
+        if not _da_chay_toi_nay(hom_nay):
+            if a.button("🌙 Tới 21h", key="toi_21h"):
+                with st.spinner("Đội agent đang soạn đơn..."):
+                    dong_ho.vong_21h.chay_vong(hom_nay)
+                st.session_state["chat_dang_mo"] = True      # mở sẵn khung chat: tin đơn kèm nút Duyệt nằm ở đó
+                loi = ""
+        elif a.button("☀️ Sang ngày mai", disabled=het):
             with st.spinner("Đội agent đang làm..."):
                 loi = dong_ho.sang_ngay_moi()
         dich = b.date_input("Tua tới", value=min(hom_nay + timedelta(days=7), dong_ho.NGAY_CUOI), min_value=hom_nay,
@@ -256,6 +268,8 @@ def khoi_quyet_dinh(don, kho, tt, da_gui=frozenset(), ket=0):
         else:
             muc, tieu_de = "on", "Tối nay chưa có việc gì cần quyết định"
         phu = (f"Tin chưa tới nhà cung cấp. Lý do nằm trong {KENH}." if ket else "Hàng đang chờ giao. Có gì thay đổi em sẽ báo anh/chị." if da_gui else
+               "Bấm “Tới 21h” ở trên để đội agent soạn đơn tối nay." if cau_hinh.DANG_DEMO and not xem_thu() and not _da_chay_toi_nay(cau_hinh.hom_nay()) else
+               "Tồn kho đủ, đội agent xem rồi, tối nay không cần đặt." if cau_hinh.DANG_DEMO and not xem_thu() else
                f"Hệ thống sẽ lập đơn đề xuất vào 21h; khi đó anh/chị duyệt hoặc sửa qua {KENH}.")
     elif don["n_chan"]:
         muc, tieu_de = "can_sua", "Chưa nên duyệt đơn này"
@@ -458,4 +472,4 @@ def hien_thi():
         khoi_tien(tt, don)
     if db:
         khoi_du_bao(db)
-    ve(chan_trang("Python tính mọi con số · AI chỉ đọc, hiểu, diễn đạt."))
+    ve(chan_trang("AI đoán số bán, đọc ảnh, hiểu tin nhắn. Tiền và số lượng đơn do Python tính."))

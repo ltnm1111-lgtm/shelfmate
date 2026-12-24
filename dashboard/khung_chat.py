@@ -141,6 +141,8 @@ def hien():
         with st.container(key="chat_mo"):
             st.button("💬 Nhắn ShelfMate", on_click=_mo, args=(True,))
         return
+    # màn rộng: đẩy trang sang trái để khung chat không che đơn
+    st.markdown("<style>@media (min-width:1200px){.block-container{margin-left:max(0px,calc((100vw - 1240px)/2)) !important}}</style>", unsafe_allow_html=True)
     if st.session_state.get("chat_xem_anh"):
         _xem_anh(st.session_state.pop("chat_xem_anh"))
     with st.container(key="chat_khung"):

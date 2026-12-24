@@ -3,6 +3,7 @@
 Trang 1 "Chủ quán": giúp chủ quán quyết định duyệt đơn tối nay. Trang 2 "Kết quả & đội agent": cho thầy cô xem kết quả thử nghiệm.
 Chỉ ĐỌC dữ liệu; không ghi gì; không gọi AI.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -164,14 +165,47 @@ details.gap[open] summary::before { content: "－ "; }
 .pt-toan { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; color: @PHU@; }
 .kpi-dau { background: @ON_NEN@; border-color: @NHAN@; }
 
-/* ---------- sơ đồ đội agent ---------- */
-.so-do { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr 18px 1fr; grid-template-rows: auto 26px auto; align-items: stretch; }
-.nut { border-radius: 18px; box-sizing: border-box; min-width: 0; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-.nut-dang { background: @ON_NEN@; border: 2px solid @NHAN@; padding: 11px 9px; }
-.nut-xong { background: @THE@; border: 1px solid @VIEN@; }
-.nut-chua { background: @KEM@; border: 1px solid @VIEN@; opacity: 0.55; }
-.nut-ten { font-size: 13px; font-weight: 600; line-height: 1.35; color: @CHU@; overflow-wrap: anywhere; }
-.mui-ten { text-align: center; align-self: center; color: @DON_GIAN@; font-size: 18px; }
+/* ---------- trang Kết quả: 5 màn thuyết trình ---------- */
+.loi { font-family: 'Playfair Display', Georgia, serif; font-size: 42px; font-weight: 700; line-height: 1.18; color: @SOCOLA@; text-align: center; max-width: 900px; margin: 26px auto 0; text-wrap: balance; }
+.loi-phu { font-size: 18px; line-height: 1.5; color: @PHU@; text-align: center; max-width: 720px; margin: 12px auto 0; text-wrap: balance; }
+.can-giua { text-align: center; margin: 14px 0; }
+.hai-ve { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+.ve-the { display: flex; gap: 20px; align-items: center; border-radius: 24px; padding: 26px 28px; background: @BOT@; }
+.ve-ten { font-size: 17px; font-weight: 600; color: @CHU@; margin-bottom: 8px; }
+.ba-o { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 18px 0; }
+.nhac { background: @KEM@; border-radius: 18px; padding: 18px 22px; font-size: 16px; line-height: 1.6; color: @CHU@; margin: 16px 0; }
+.nhan-chu { background: @SOCOLA@; color: @KEM@; }
+.dong-ho { margin-top: 28px; padding: 10px 24px; }
+.dong-ho > * + * { margin-top: 0; }
+.dh { display: grid; grid-template-columns: 76px 46px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 13px 12px; border-bottom: 1px solid @LUOI@; }
+.dh:last-child { border-bottom: none; }
+.dh-chu { background: @KEM@; border-radius: 14px; border-bottom-color: transparent; }
+.dh-gio { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 700; color: @CARAMEL@; }
+.lich-89 { display: grid; grid-template-columns: 26px repeat(14, minmax(0, 28px)); grid-auto-rows: 22px; gap: 4px; margin-top: 26px; justify-content: center; }
+.lo { border-radius: 5px; } .lo-on { background: @NHAN@; opacity: 0.75; } .lo-hut { background: @CAN_SUA@; } .lo-nghi { background: @DON_GIAN@; opacity: 0.5; }
+.lo-chon { opacity: 1; outline: 3px solid @SOCOLA@; outline-offset: 1px; }
+.lo-chu { font-size: 12px; color: @PHU@; line-height: 22px; white-space: nowrap; }
+.lo-chu-thich { text-align: center; margin-top: 12px; } .lo-chu-thich .lo { display: inline-block; width: 13px; height: 13px; margin: 0 4px 0 14px; vertical-align: -2px; }
+.nam-o { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 12px 0 18px; }
+.bo { background: @THE@; border: 1px solid @VIEN@; border-radius: 18px; padding: 16px; transition: opacity .3s; min-width: 0; }
+.bo > * + * { margin-top: 8px; }
+.bo-so { font-family: 'Playfair Display', Georgia, serif; font-size: 25px; font-weight: 700; line-height: 1.15; color: @SOCOLA@; }
+.bo-on { background: @ON_NEN@; border-color: @NHAN@; } .bo-hut { background: @CAN_SUA_NEN@; border-color: @CAN_SUA@; } .bo-mo { opacity: 0.18; }
+.ss { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: center; padding: 16px 0; border-bottom: 1px solid @LUOI@; }
+.the > .ss:last-child { border-bottom: none; } .the > .ss + .ss { margin-top: 0; }
+.ss-hang { display: grid; grid-template-columns: 112px minmax(0, 1fr) 104px; gap: 12px; align-items: center; margin: 5px 0; }
+.ss-ai { font-size: 14px; color: @PHU@; } .ss-ray { height: 20px; }
+.ss-thanh { height: 100%; border-radius: 6px; } .ss-sf { background: @NHAN@; } .ss-dg { background: @DON_GIAN@; }
+.ss-so { font-size: 17px; font-weight: 600; white-space: nowrap; } .ss-sf-chu { color: @NHAN@; } .ss-dg-chu { color: @PHU@; }
+.that { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid @LUOI@; } .that:last-child { border-bottom: none; } .the > .that + .that { margin-top: 0; }
+.st-key-thanh_man { align-items: center; }
+.st-key-chuyen_man { margin-top: 26px; }
+.cach { margin-top: 28px; }
+.cach-nho { margin-top: 14px; }
+.st-key-dau_dem { margin-top: 20px; }
+.st-key-man_sau .stButton > button, .st-key-sang_chu_quan .stButton > button { font-size: 18px; padding: 10px 28px; }
+.st-key-man_truoc .stButton > button, .st-key-nut_phu .stButton > button { background: transparent; color: @CHU@; border: 1px solid @DON_GIAN@; }
+.st-key-man_truoc .stButton > button:hover, .st-key-nut_phu .stButton > button:hover { background: @BOT@; color: @SOCOLA@; }
 
 /* ---------- chân trang ---------- */
 .chan-tr { margin: 44px 0 0; }
@@ -210,9 +244,15 @@ details.gap[open] summary::before { content: "－ "; }
   .muc-ten { font-size: 21px; }
   .luoi-4 { grid-template-columns: 1fr; }
   .luoi-4 > * { min-width: 0; }
-  .so-do { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 10px; }
-  .so-do .nut { grid-column: auto !important; grid-row: auto !important; }
-  .so-do .mui-ten { display: none; }
+  .loi { font-size: 29px; margin-top: 16px; } .loi-phu { font-size: 16px; }
+  .hai-ve, .ba-o { grid-template-columns: 1fr; }
+  .nam-o { grid-template-columns: 1fr 1fr; }
+  .ve-the { padding: 20px; }
+  .ss { grid-template-columns: 1fr; gap: 6px; } .ss-hang { grid-template-columns: 92px minmax(0, 1fr) 84px; gap: 8px; } .ss-so { font-size: 15px; }
+  .dong-ho { padding: 6px 12px; }
+  .dh { grid-template-columns: 46px minmax(0, 1fr); gap: 4px 12px; padding: 12px 8px; } .dh-gio, .dh-nhan { grid-column: 2; } .dh-gio:empty { display: none; }
+  .dh-cham { grid-column: 1; grid-row: 1 / span 3; }
+  .lich-89 { gap: 3px; grid-template-columns: 22px repeat(14, minmax(0, 1fr)); grid-auto-rows: 18px; }
   .hang { flex-wrap: wrap; }
   .st-key-tua_ngay [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
   .dong-don { grid-template-columns: minmax(0, 1fr) auto; } .dong-don .o-ngay { grid-column: 1 / -1; }
@@ -238,10 +278,14 @@ st.markdown(CSS, unsafe_allow_html=True)
 import trang_chu_quan  # noqa: E402
 import trang_ket_qua   # noqa: E402
 
+CO_CHAT = os.getenv("SHELFMATE_CHAT") == "1"
 TRANG = [
-    st.Page(trang_chu_quan.hien_thi, title="Chủ quán", url_path="chu-quan", default=True),
-    st.Page(trang_ket_qua.hien_thi, title="Kết quả & đội agent", url_path="ket-qua"),
+    st.Page(trang_chu_quan.hien_thi, title="Chủ quán", url_path="chu-quan", default=CO_CHAT),
+    st.Page(trang_ket_qua.hien_thi, title="Kết quả & đội agent", url_path="ket-qua", default=not CO_CHAT),
 ]
+chung.TRANG_CHU_QUAN = TRANG[0]
+if not CO_CHAT:            # web công khai: người lạ xem câu chuyện trước, trang của chủ quán sau
+    TRANG.reverse()
 try:
     dieu_huong = st.navigation(TRANG, position="top")
 except TypeError:      # Streamlit cũ chưa có position="top": vẫn chạy được (thanh bên) – nâng cấp để có thanh trên cùng
