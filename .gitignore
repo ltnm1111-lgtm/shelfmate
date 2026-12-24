@@ -20,3 +20,6 @@ Thumbs.db
 
 # Kết quả đo tự sinh ra (chạy python mo_phong/do_ket_qua.py)
 mo_phong/ket_qua/
+
+# Danh bạ Zalo của nhà cung cấp (thông tin riêng)
+zalo_ncc.json

@@ -3,7 +3,7 @@
     python chay_web.py           # dữ liệu thật
     python chay_web.py --demo    # đơn 900kg bột dựng sẵn, chạy trên bản sao Excel
 
-Chủ quán chat ngay trên web. Nhà cung cấp vẫn nhắn qua Telegram (nếu đã điền TELEGRAM_TOKEN).
+Chủ quán chat ngay trên web. Nhà cung cấp nhắn qua Zalo (ZALO_BOT_TOKEN) hoặc Telegram (TELEGRAM_TOKEN).
 Đừng chạy cùng lúc với chay_local.py: hai chương trình dùng chung một bot sẽ đá nhau.
 """
 import os
@@ -15,6 +15,7 @@ import chay_local
 import luu_tru
 import thong_bao
 import vong_21h
+import zalo
 from bot.xu_ly import xu_ly_anh, xu_ly_chu, xu_ly_nut
 
 
@@ -52,6 +53,8 @@ def main():
     else:
         threading.Thread(target=thong_bao.chay_bot, args=(xu_ly_nut, xu_ly_anh, xu_ly_chu), daemon=True, kwargs={
             "viec_hen_gio": [(cau_hinh.GIO_CHAY, vong_21h.chay_vong), (cau_hinh.GIO_NHAC, vong_21h.nhac_chua_duyet)]}).start()
+
+    zalo.bat_nghe()
 
     from streamlit.web import bootstrap
     tuy_chon = {"server_fileWatcherType": "none", "browser_gatherUsageStats": False,

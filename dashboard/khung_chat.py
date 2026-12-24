@@ -11,6 +11,7 @@ import streamlit as st
 import cau_hinh
 import chung
 import thong_bao
+import zalo
 from bot import xu_ly
 from chung import MAU, esc
 
@@ -26,7 +27,7 @@ CSS = f"""<style>
 .bong-bot {{ background: {MAU["kem"]}; border: 1px solid {MAU["vien"]}; color: {MAU["chu"]}; border-bottom-left-radius: 4px; }}
 .bong-chu {{ background: {MAU["socola"]}; color: {MAU["kem"]}; margin-left: auto; border-bottom-right-radius: 4px; }}
 .st-key-chat_tin, .st-key-chat_khung [data-testid="stLayoutWrapper"]:has(> .st-key-chat_tin) {{
-  height: auto !important; flex: none !important; min-height: 0 !important; max-height: min(380px, calc(100vh - 270px)) !important; }}
+  height: auto !important; flex: none !important; min-height: 0 !important; max-height: min(380px, calc(100vh - {310 if zalo.bat() else 270}px)) !important; }}
 .st-key-chat_khung .stButton {{ margin-top: 0; }}
 .st-key-chat_khung .stButton > button {{ font-size: 13.5px; padding: 4px 9px; width: auto; min-height: 32px; white-space: nowrap; }}
 .st-key-chat_khung .stButton > button * {{ overflow: visible; text-overflow: clip; }}
@@ -50,6 +51,19 @@ def _bam(chu, ma):
 def _nhan(chu):
     thong_bao.vao_hop_thu("chu", esc(chu))
     _xong(xu_ly.xu_ly_chu(chu))
+
+
+def _moi():
+    """Lời mời kết nối Zalo cho từng nhà cung cấp chưa quen bot."""
+    thong_bao.vao_hop_thu("chu", "🤝 Mời nhà cung cấp")
+    moi = zalo.loi_moi()
+    if not moi:
+        thong_bao.vao_hop_thu("bot", "✅ Mọi nhà cung cấp đều đã kết nối Zalo rồi ạ.")
+        return
+    thong_bao.vao_hop_thu("bot", f"<b>Còn {len(moi)} nhà cung cấp chưa kết nối.</b>\n"
+                          "Chị chép từng lời mời dưới đây, gửi cho họ bằng Zalo của chị nha.")
+    for ten, loi in moi:
+        thong_bao.vao_hop_thu("bot", f"<b>{esc(ten)}</b>\n{esc(loi)}")
 
 
 def _mo(gia_tri):
@@ -108,6 +122,8 @@ def hien():
         for r in range(0, len(xu_ly.NUT_DAY), 2):
             for cot, chu in zip(st.columns(2, gap="small"), xu_ly.NUT_DAY[r:r + 2]):
                 cot.button(chu, key=f"nhanh_{chu}", on_click=_nhan, args=(chu,))
+        if zalo.bat():
+            st.button("🤝 Mời nhà cung cấp kết nối Zalo", key="nhanh_moi", on_click=_moi)
         nhap = st.chat_input("Nhắn hoặc gửi ảnh hóa đơn", key="chat_nhap", accept_file=True, file_type=["jpg", "jpeg", "png"])
         if nhap:
             if nhap.files:

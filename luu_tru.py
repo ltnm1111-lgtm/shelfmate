@@ -9,6 +9,8 @@ Chạy server: đổi LUU_TRU=sheet trong .env → đọc/ghi Google Sheet (Mẫ
 Tên bảng = tên sheet. Agent KHÔNG được tự mở Excel.
 """
 import atexit
+import os
+import shutil
 import time
 from io import BytesIO
 from threading import Event, Lock, Thread
@@ -43,9 +45,16 @@ _co_viec = Event()
 
 
 def _ghi_dia(duong_dan, bang: dict):
-    with pd.ExcelWriter(duong_dan, engine="openpyxl", mode="a", if_sheet_exists="replace") as w:
-        for ten, df in bang.items():
-            df.to_excel(w, sheet_name=ten, index=False)
+    """Ghi ra file nháp rồi mới tráo vào, để tắt máy giữa chừng cũng không hỏng file Excel."""
+    nhap = duong_dan.with_name(f"~nhap_{os.getpid()}_{duong_dan.name}")
+    try:
+        shutil.copyfile(duong_dan, nhap)
+        with pd.ExcelWriter(nhap, engine="openpyxl", mode="a", if_sheet_exists="replace") as w:
+            for ten, df in bang.items():
+                df.to_excel(w, sheet_name=ten, index=False)
+        os.replace(nhap, duong_dan)
+    finally:
+        nhap.unlink(missing_ok=True)
 
 
 def _nhu_doc_tu_excel(df):

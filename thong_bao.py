@@ -106,7 +106,19 @@ def _gui_ncc(ma_ncc: str, tin: str) -> bool:
     """Gửi tin đặt hàng sang máy đóng vai NCC. False = chưa gửi được, lý do nằm ở LY_DO_NCC."""
     global LY_DO_NCC
     LY_DO_NCC = ""
+    import zalo
     chat_id = cau_hinh.TELEGRAM_NCC_CHAT_IDS.get(ma_ncc)
+    if zalo.bat():                                 # Zalo trước; ai chưa kết nối Zalo thì dùng Telegram nếu có
+        z = zalo.danh_ba().get(ma_ncc)
+        if z:
+            ly_do = zalo.gui(z["chat_id"], tin)
+            if ly_do:
+                return _hong(ma_ncc, "gui_ncc_LOI", "zalo", ly_do)
+            _NCC_GAN_NHAT["zalo:" + z["chat_id"]] = ma_ncc
+            return True
+        if not chat_id:
+            return _hong(ma_ncc, "gui_ncc_THIEU_MAY", "chưa kết nối Zalo",
+                         "nhà cung cấp này chưa kết nối Zalo, chị bấm Mời nhà cung cấp giúp em")
     if not chat_id:
         return _hong(ma_ncc, "gui_ncc_THIEU_MAY", "chưa khai máy",
                      "chưa khai số máy của nhà cung cấp này trong file .env")
@@ -127,7 +139,7 @@ def _gui_ncc(ma_ncc: str, tin: str) -> bool:
 
 
 # Chưa khai máy NCC nào → None, bot sẽ nói thật là "mới ghi sổ, chưa gửi qua điện thoại".
-gui_ncc = _gui_ncc if cau_hinh.TELEGRAM_NCC_CHAT_IDS else None
+gui_ncc = _gui_ncc if cau_hinh.TELEGRAM_NCC_CHAT_IDS or cau_hinh.ZALO_BOT_TOKEN else None
 
 
 def _tim_ten_ncc(ma_ncc: str, chu: str):
@@ -144,7 +156,11 @@ def _tim_ten_ncc(ma_ncc: str, chu: str):
 def doan_ncc(chat_id: str, chu: str, tra_loi_tin=None):
     """1 máy đóng nhiều NCC → đoán NCC nào đang nhắn. Lần lượt:
     trả lời thẳng 1 tin → có ghi tên NCC ("Phú Hưng xác nhận") → có nhắc tên món trong đơn đã gửi → NCC được gửi tin gần nhất."""
-    cua_may = [m for m, c in cau_hinh.TELEGRAM_NCC_CHAT_IDS.items() if c == chat_id]
+    if chat_id.startswith("zalo:"):
+        import zalo
+        cua_may = [m for m, z in zalo.danh_ba().items() if "zalo:" + z["chat_id"] == chat_id]
+    else:
+        cua_may = [m for m, c in cau_hinh.TELEGRAM_NCC_CHAT_IDS.items() if c == chat_id]
     if len(cua_may) <= 1:
         return cua_may[0] if cua_may else None
     if (chat_id, tra_loi_tin) in _TIN_NCC:
