@@ -329,6 +329,42 @@ def du_dung_may_ngay(du_bao: pd.DataFrame, ton_kho: pd.DataFrame) -> dict:
     return ket_qua
 
 
+def o_ngay(du_bao: pd.DataFrame, ton_kho: pd.DataFrame, don: list, ngay: date, so_ngay: int = 5) -> dict:
+    """Duyệt đơn này thì từng món đủ dùng tới hôm nào? {ma_nl: [(ngày, "du" | "sau" | "thieu"), ...]} kể từ ngày mai.
+
+    du    = kho + hàng trong đơn đủ dùng ngày đó
+    sau   = chưa đủ, nhưng đơn các tối sau vẫn kịp về trước ngày đó
+    thieu = chưa đủ và không đơn nào sau tối nay về kịp
+    """
+    ncc = _doc_ncc()
+    nhu_cau = _nhu_cau_theo_nl(du_bao, luu_tru.doc_bang("DinhLuong"), luu_tru.doc_bang("NguyenLieu").set_index("ma_nl"))
+    ton = _doc_ton(ton_kho)
+    gia = luu_tru.doc_bang("BangGia")
+    mai = ngay + timedelta(days=1)
+    ket_qua = {}
+    for ma_nl, ngay_dung in nhu_cau.items():
+        con, dang_ve = ton.get(ma_nl, (0.0, 0.0))
+        con += dang_ve                                    # NCC đang dùng đều giao sáng hôm sau
+        ve = {}
+        for d in don:
+            if d["ma_nl"] == ma_nl:
+                n = pd.Timestamp(d["ngay_giao"]).date()
+                ve[n] = ve.get(n, 0.0) + float(d["so_luong"])
+        ban = [m for m in gia.loc[gia["ma_nl"] == ma_nl, "ma_ncc"] if m in ncc]
+        kip = min((_ngay_ve(mai, ncc[m]) for m in ban), default=mai + timedelta(days=1))   # đặt tối mai thì về ngày này
+        tb = sum(v[0] for v in ngay_dung.values()) / len(ngay_dung)
+        o, het = [], False
+        for k in range(so_ngay):
+            n = mai + timedelta(days=k)
+            con += ve.get(n, 0.0)
+            can = ngay_dung[n][0] if n in ngay_dung else tb
+            het = het or con < can - SAI_SO
+            con -= can
+            o.append((n, "du" if not het else "sau" if n >= kip else "thieu"))
+        ket_qua[ma_nl] = o
+    return ket_qua
+
+
 # ------------------------------------------------------------------ Hàm chính
 def lap_don(du_bao: pd.DataFrame, ton_kho: pd.DataFrame, ngay: date) -> list:
     nguyen_lieu = luu_tru.doc_bang("NguyenLieu").set_index("ma_nl")

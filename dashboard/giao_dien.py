@@ -241,6 +241,16 @@ def thanh(pct: float, mau: str) -> str:
     return f'<div class="thanh"><div style="width:{max(0.0, min(pct, 1.0)) * 100:.1f}%;background:{mau}"></div></div>'
 
 
+TEN_THU = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
+CHU_O_NGAY = ('<div class="chu-o"><span class="on-du">T2</span> đủ dùng <span class="on-sau">T2</span> đơn tối sau sẽ lo '
+              '<span class="on-thieu">T2</span> thiếu, không kịp hàng</div>')
+
+
+def o_ngay(ds) -> str:
+    """Dãy ô thứ trong tuần: xanh = đủ, nhạt = đơn các tối sau vẫn kịp, đỏ = thiếu thật. ds = [(ngày, trạng thái)]."""
+    return '<span class="o-ngay">' + "".join(f'<span class="on-{t}">{TEN_THU[n.weekday()]}</span>' for n, t in ds) + "</span>"
+
+
 def hero(mat_nho: str, tieu_de: str, dong_phu: str, hinh: list) -> str:
     """Tiêu đề đầu trang: chữ bên trái, 2-3 vòm cửa chứa icon bánh bên phải (như trang Hitchin)."""
     vom = "".join(f'<div class="vom" style="height:{cao}px">{ic(ten, kich)}</div>' for ten, cao, kich in hinh)

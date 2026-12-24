@@ -827,6 +827,11 @@ def _xac_nhan_hoa_don(ma, dung):
         _nhat_ky("hoa_don_SAI", len(kq["dong"]))
         return _tin("Em đã bỏ kết quả, chưa ghi kho.", "Chị chụp lại rõ hơn giúp em nha.")
     try:
+        lech = thu_kho.so_voi_don(kq)
+    except Exception as loi:
+        _nhat_ky("so_voi_don_LOI", loi)
+        lech = {}
+    try:
         ra = thu_kho.nhap_kho(kq, ten_anh="telegram")
         if ra is False:
             raise RuntimeError("Thủ kho chưa xác nhận")
@@ -845,7 +850,46 @@ def _xac_nhan_hoa_don(ma, dung):
         cau.append("⚠️ Em đã lưu hóa đơn nhưng chưa tính lại được tồn kho.")
     if ra.get("da_tinh_ton") and _con_don_cho():
         cau.append("Đơn đang chờ duyệt được lập trước khi có hàng này. Chị nhắn “chạy ngay” nếu muốn em tính lại.")
-    return _tin(f"✅ Đã ghi {len(kq['dong'])} dòng của hóa đơn vào kho.", *cau)
+    so, vang = _cau_so_don(lech)
+    tin = _tin(f"✅ Đã ghi {len(kq['dong'])} dòng của hóa đơn vào kho.", *cau, *so)
+    if vang:
+        return _gui_kem_nut(tin, [[("🚫 Mấy món đó không giao", f"khonggiao:{lech['ma_don']}:{lech['ma_ncc']}")]])
+    return tin
+
+
+def _cau_so_don(lech):
+    """Kết quả so hóa đơn với đơn đã đặt → các dòng cho chủ quán đọc."""
+    if not lech:
+        return [], []
+    ten = _ten_ncc().get(lech["ma_ncc"], "Nhà cung cấp")
+    luong = lambda x, dv: f"{_so(round(x, 2))} {dv}"
+    cau = []
+    for d in lech["lech"]:
+        if d["loai"] == "thieu":
+            cau.append(f"• {d['ten_nl']}: đặt {luong(d['dat'], d['don_vi'])}, giao {luong(d['nhan'], d['don_vi'])}, thiếu {luong(d['dat'] - d['nhan'], d['don_vi'])}")
+        elif d["loai"] == "du":
+            cau.append(f"• {d['ten_nl']}: đặt {luong(d['dat'], d['don_vi'])}, giao tới {luong(d['nhan'], d['don_vi'])}")
+        else:
+            cau.append(f"• {d['ten_nl']}: lúc đặt {_tien(d['gia_dat'])}, hóa đơn ghi {_tien(d['gia_moi'])}")
+    vang = [f"{d['ten_nl']} {luong(d['dat'], d['don_vi'])}" for d in lech["vang"]]
+    if vang:
+        cau.append("• Chưa thấy trên hóa đơn: " + ", ".join(vang))
+    if lech["ngoai"]:
+        cau.append("• Không có trong đơn: " + ", ".join(f"{d['ten_nl']} {luong(d['so_luong'], d['don_vi'])}" for d in lech["ngoai"]))
+    if not cau:
+        return ["", f"👍 {ten} giao đúng như đơn đã đặt."], []
+    return ["", f"⚠️ {ten} giao khác đơn đã đặt:", *cau], vang
+
+
+def _khong_giao(ma_don, ma_ncc):
+    try:
+        mon = thu_kho.bao_khong_giao(ma_don, ma_ncc)
+    except Exception as loi:
+        _nhat_ky("khong_giao_LOI", loi)
+        return _tin("⚠️ Em chưa sửa được kho.", "Chị thử lại giúp em nha.")
+    if not mon:
+        return _tin("Các món này đã xử lý rồi ạ.")
+    return _tin("✅ Em đã trừ ra khỏi kho: " + ", ".join(mon) + ".", "Tối nay lập đơn em sẽ tính lại từ số hàng thật.")
 
 
 def _con_don_cho():
@@ -869,6 +913,8 @@ def xu_ly_nut(ma: str) -> str:
             return _chon_mon(p[0])
         if viec in ("dung", "sai"):
             return _xac_nhan_hoa_don(p[0], viec == "dung")
+    if viec == "khonggiao" and len(p) == 2 and all(p):
+        return _khong_giao(*p)
     if viec == "suamot" and len(p) == 2 and all(p):
         return _chon_mon(*p)
     if viec in ("doi_ncc", "giu") and len(p) == 3 and all(p):

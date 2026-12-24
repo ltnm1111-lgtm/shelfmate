@@ -118,6 +118,18 @@ header[data-testid="stHeader"] { background: transparent; }
 .vach { position: absolute; top: -8px; bottom: 0; width: 2px; background: currentColor; opacity: 0.4; z-index: 2; }
 .thuoc-chu { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 14px; color: @CHU@; margin-top: 14px; }
 
+.st-key-tua_ngay [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; gap: 10px; }
+.st-key-tua_ngay [data-testid="stColumn"] { min-width: 0; }
+.st-key-tua_ngay .stButton > button { white-space: nowrap; padding: 6px 16px; }
+/* ---------- ô ngày đủ dùng ---------- */
+.o-ngay { display: inline-flex; gap: 4px; }
+.o-ngay > span, .chu-o > span { display: inline-block; min-width: 30px; padding: 4px 0; border-radius: 7px; text-align: center; font-size: 12px; font-weight: 600; box-sizing: border-box; }
+.on-du { background: @NHAN@; color: @THE@; } .on-sau { background: @LUOI@; color: @PHU@; } .on-thieu { background: @CAN_SUA@; color: @THE@; }
+.chu-o { font-size: 13px; color: @PHU@; margin-top: 12px; line-height: 2.1; } .chu-o > span { margin: 0 4px 0 12px; } .chu-o > span:first-child { margin-left: 0; }
+.dong-don { display: grid; grid-template-columns: minmax(0, 1fr) 92px auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid @LUOI@; }
+.dong-don:last-of-type { border-bottom: none; }
+.dong-don .sl { font-size: 16px; font-weight: 600; text-align: right; color: @SOCOLA@; }
+
 /* ---------- bán 7 ngày + vòm món ---------- */
 .cot-7 { display: flex; align-items: flex-end; gap: 10px; height: 150px; }
 .cot { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; min-width: 0; }
@@ -202,6 +214,8 @@ details.gap[open] summary::before { content: "－ "; }
   .so-do .nut { grid-column: auto !important; grid-row: auto !important; }
   .so-do .mui-ten { display: none; }
   .hang { flex-wrap: wrap; }
+  .st-key-tua_ngay [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+  .dong-don { grid-template-columns: minmax(0, 1fr) auto; } .dong-don .o-ngay { grid-column: 1 / -1; }
   .hang > div:last-child { flex-basis: 100%; padding-left: 70px; }
   .muc-tieu { flex-wrap: wrap; row-gap: 2px; }
   .muc-dong { display: none; }

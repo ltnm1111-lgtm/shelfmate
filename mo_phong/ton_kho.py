@@ -146,14 +146,15 @@ def _ghep_hoa_don(don, ngay):
     for r in nhap.itertuples(index=False):
         q = pd.to_numeric(r.cong_kho, errors="coerce")
         d = pd.to_datetime(r.ngay_kho, errors="coerce")
-        if pd.isna(q) or q <= 0 or pd.isna(d) or not MOC <= d.date() <= ngay:
+        khong_giao = r.trang_thai == "khong_giao"          # chủ quán báo món này NCC không giao
+        if pd.isna(q) or (q <= 0 and not khong_giao) or pd.isna(d) or not MOC <= d.date() <= ngay:
             continue
         d = d.date()
         khop = [i for i, o in enumerate(don) if o.ma_nl == r.ma_nl and o.ma_ncc == r.ma_ncc
                 and d - MOT * 2 <= ngay_cua(o.ngay_giao) <= d]
         if khop:
             thuc[khop[-1]] += float(q)
-        else:
+        elif not khong_giao:
             tien = pd.to_numeric(r.thanh_tien, errors="coerce")
             them[d].append((r.ma_nl, float(q), 0.0 if pd.isna(tien) else float(tien) / float(q)))
     return thuc, them
@@ -188,7 +189,8 @@ def tao_lai(ngay):
             if hasattr(r, "don_vi") and r.don_vi != nl.at[r.ma_nl, "don_vi_mua"]:
                 raise ValueError(f"Sai đơn vị mua {r.ma_nl}")
             q = so(r.so_luong, "Số lượng", True)
-            so_kho.dat(r.ma_nl, ngay_cua(r.ngay_giao), thuc.get(i, q), float(r.thanh_tien) / q)
+            if thuc.get(i, q) > 0:
+                so_kho.dat(r.ma_nl, ngay_cua(r.ngay_giao), thuc.get(i, q), float(r.thanh_tien) / q)
         for r in dong:
             r["dang_ve"] = so_kho.dang_ve(r["ma_nl"])
         ds.extend(dong)

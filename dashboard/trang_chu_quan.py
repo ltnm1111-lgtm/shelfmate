@@ -4,6 +4,7 @@ Thứ tự: kết luận (nên duyệt hay không) → vì sao (kho → dự bá
 Chỉ ĐỌC dữ liệu (qua chung.doc → luu_tru.doc_bang). Số liệu do Python tính, không gọi AI.
 """
 import os
+import re
 from collections import Counter
 from datetime import timedelta
 
@@ -15,7 +16,7 @@ import chung
 from agents import kiem_soat
 from chung import MAU, THU_DAY, THU_NGAN, cau_ngan, doc, doc_hoac_rong, esc, ngay_day_du, ngay_ngan, nhan, nhan_muc, num, \
     so_gon, so_vn, tien
-from giao_dien import chan_trang, hero, ic, o_icon, tieu_muc, thanh, ten_icon, ve
+from giao_dien import CHU_O_NGAY, chan_trang, hero, ic, o_icon, o_ngay, tieu_muc, thanh, ten_icon, ve
 
 SO_NGAY_SAP_HET = 2       # đủ dùng ≤ 2 ngày → "sắp hết"
 NGAY_THANG = 7            # thanh tiến độ kho: đầy = đủ dùng 7 ngày
@@ -37,7 +38,24 @@ def _ten_ncc() -> dict:
     return ncc.set_index("ma_ncc")["ten_ncc"].to_dict() if {"ma_ncc", "ten_ncc"} <= set(ncc.columns) else {}
 
 
+def xem_thu() -> bool:
+    """Web công khai: không có khung chat, quán chạy ngày giả lập và sổ đơn còn trống → cho khách xem đơn agent lập."""
+    return os.getenv("SHELFMATE_CHAT") != "1" and bool(cau_hinh.NGAY_GIA_LAP) and doc("DonDeXuat").empty
+
+
+@st.cache_data(show_spinner="Đội agent đang lập đơn...", ttl=3600)
+def _don_xem_thu(hom_nay) -> pd.DataFrame:
+    """Gọi đúng 3 agent Dự báo → Mua hàng → Kiểm soát, chỉ tính chứ không ghi vào sổ."""
+    from agents import mua_hang
+    from mo_phong.ton_kho import doc_ton_kho
+    du_bao = chung.du_bao_7_ngay(hom_nay + timedelta(days=1))
+    don = kiem_soat.soat(mua_hang.lap_don(du_bao, doc_ton_kho(hom_nay), hom_nay))
+    return pd.DataFrame([{**d, "ma_don": f"D{hom_nay:%Y%m%d}", "ngay_lap": str(hom_nay), "trang_thai": "cho_duyet"} for d in don])
+
+
 def don_cho_duyet() -> pd.DataFrame:
+    if xem_thu():
+        return _don_xem_thu(cau_hinh.hom_nay())
     don = doc("DonDeXuat")
     if "trang_thai" not in don.columns:
         return don.iloc[0:0].copy()
@@ -175,7 +193,10 @@ def khoi_hero(hom_nay):
     ve(hero("Sổ tay chủ tiệm", esc(cau_hinh.TEN_QUAN),
             f"Ngày của quán: {ngay_day_du(hom_nay)}{gia_lap} · cập nhật {cau_hinh.bay_gio():%H:%M}",
             [("croissant", 104, 54), ("cupcake", 136, 62), ("banh_lat", 104, 54)]))
-    if cau_hinh.DANG_DEMO:
+    if xem_thu():
+        ve('<div class="the" style="margin:14px 0"><div class="noi-dung"><b>ShelfMate</b> là đội 5 trợ lý lo việc đặt nguyên liệu cho quán bánh, quán cà phê nhỏ. '
+           'Mỗi tối đội đoán ngày mai bán bao nhiêu, soạn sẵn đơn, chủ quán chỉ cần xem và duyệt. Trang này là thứ chủ quán nhìn thấy.</div></div>')
+    elif cau_hinh.DANG_DEMO:
         may_thoi_gian(hom_nay)
     elif st.button("Làm mới"):
         st.cache_data.clear()
@@ -262,6 +283,8 @@ def khoi_quyet_dinh(don, kho, tt, da_gui=frozenset(), ket=0):
         viec += (f'<div class="viec"><span class="cham" style="background:{mau_cham[m]}"></span>'
                  f'<div class="noi-dung"><span class="dam">{esc(ten)}:</span> {esc(cau)}</div></div>')
     cta = '<div class="cta">Mở ' + KENH + ' để Duyệt / Sửa / Bỏ</div>' if don else ""
+    if don and xem_thu():
+        cta = '<div class="chu-thich" style="margin-top:14px">Bản xem thử: đơn này do đội agent vừa tính. Ở quán thật, chủ quán bấm Duyệt ngay trong khung chat.</div>'
     loai = {"chan": "can_sua", "canh_bao": "de_y"}.get(muc, muc)
     ve(f'<div class="qd qd-{loai}"><div class="tieu-the">Quyết định tối nay</div>{nhan(loai, MUC_NHAN[loai])}'
        f'<div class="qd-tieu-de">{esc(tieu_de)}</div><div class="noi-dung">{esc(phu)}</div>'
@@ -299,6 +322,22 @@ def khoi_chuoi_logic(don, kho, tt, dbao, pct_sau):
                    f'<div class="so-nho">{esc(so)}</div><div class="chu-thich">{esc(chu)}</div><div>{chip}</div></div>'
                    for n, i, t, so, chu, chip in b)
     ve(f'<div class="the"><div class="chuoi">{html}</div></div>')
+
+
+def khoi_don(cho, kho, hom_nay, ncc):
+    """Từng món trong đơn và số ngày đủ dùng nếu duyệt (cùng dự báo với agent Mua hàng)."""
+    from agents.mua_hang import o_ngay as tinh_o
+    ve(tieu_muc("", "Đơn tối nay", "duyệt đơn này thì đủ dùng tới hôm nào").replace('<span class="muc-so"></span>', ""))
+    o = tinh_o(chung.du_bao_7_ngay(hom_nay + timedelta(days=1)), kho, cho.to_dict("records"), hom_nay)
+    ra = ""
+    for ma_ncc, nhom in cho.groupby("ma_ncc", sort=False):
+        ten = re.sub(r"\s*\(.*\)", "", ncc.get(ma_ncc, "Nhà cung cấp"))
+        ra += f'<div class="buoc-so" style="margin-top:14px">{esc(ten)} · {esc(tien(num(nhom["thanh_tien"]).sum()))}</div>'
+        for r in nhom.to_dict("records"):
+            co = "" if r.get("muc", "on") == "on" else f'<span style="color:{MAU["can_sua" if r["muc"] == "chan" else "de_y"]}"> ●</span>'
+            ra += (f'<div class="dong-don"><div class="noi-dung">{esc(r["ten_nl"])}{co}</div>'
+                   f'<div class="sl">{so_gon(r["so_luong"])} {esc(r["don_vi"])}</div>{o_ngay(o.get(r["ma_nl"], []))}</div>')
+    ve(f'<div class="the">{ra}{CHU_O_NGAY}</div>')
 
 
 def khoi_kho(kho, hom_nay, dat_bu, co_don=False):
@@ -409,6 +448,8 @@ def hien_thi():
 
     khoi_hero(hom_nay)
     pct_sau = khoi_quyet_dinh(don, kho, tt, da_gui, lay("Đơn chưa gửi được", chua_gui_duoc, hom_nay) or 0)
+    if don and kho is not None:
+        lay("Đơn tối nay", khoi_don, cho, kho, hom_nay, ncc)
     khoi_chuoi_logic(don, kho, tt, db, pct_sau)
     if kho is not None:
         dat_bu = set(kho.loc[num(kho["dang_ve"]).fillna(0) > 0, "ma_nl"]) | da_gui | (don["ma_nl_set"] if don else set())

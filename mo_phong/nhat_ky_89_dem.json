@@ -12,7 +12,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 40 kg, 2 ngày tới dùng 68.6 kg + dự phòng 12.9 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -22,7 +29,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.2 gói, 2 ngày tới dùng 2.6 gói + dự phòng 0.5 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -32,7 +46,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.4 kg, 2 ngày tới dùng 2 kg + dự phòng 0.5 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -42,7 +63,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.5 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -52,7 +80,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.1 kg, 2 ngày tới dùng 4.8 kg + dự phòng 1.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -62,7 +97,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 19 quả, 2 ngày tới dùng 17.2 quả + dự phòng 7.5 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -72,7 +114,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.4 hộp, 2 ngày tới dùng 3.2 hộp + dự phòng 1.1 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "canh_bao",
-"ly_do_soat": "Sữa tươi không đường (hộp 1L): đặt mức tối thiểu của NCC02 (12 hộp), chỉ dùng kịp ~11.2 hộp trước hạn → dự kiến hư ~0.8 hộp (≈25.600đ)."
+"ly_do_soat": "Sữa tươi không đường (hộp 1L): đặt mức tối thiểu của NCC02 (12 hộp), chỉ dùng kịp ~11.2 hộp trước hạn → dự kiến hư ~0.8 hộp (≈25.600đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -82,7 +131,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.5 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -92,7 +148,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -102,7 +165,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.78 kg trước hạn → dự kiến hư ~0.22 kg (≈26.400đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.78 kg trước hạn → dự kiến hư ~0.22 kg (≈26.400đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -178,7 +248,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 56.7 kg, 2 ngày tới dùng 62.7 kg + dự phòng 13.3 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -188,7 +265,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.9 gói, 2 ngày tới dùng 2.4 gói + dự phòng 0.5 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -198,7 +282,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -208,7 +299,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.3 kg, 2 ngày tới dùng 3.7 kg + dự phòng 1.7 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -218,7 +316,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -275,7 +380,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 51.8 kg, 2 ngày tới dùng 62.9 kg + dự phòng 13.9 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -285,7 +397,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 gói, 2 ngày tới dùng 2.4 gói + dự phòng 0.5 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -295,7 +414,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -305,7 +431,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.8 kg, 2 ngày tới dùng 4.2 kg + dự phòng 1.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -315,7 +448,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -365,7 +505,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 45.6 kg, 2 ngày tới dùng 66.9 kg + dự phòng 14.1 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -375,7 +522,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.6 gói, 2 ngày tới dùng 2.5 gói + dự phòng 0.5 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -385,7 +539,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -395,7 +556,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5 kg, 2 ngày tới dùng 4.6 kg + dự phòng 1.8 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -405,7 +573,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -415,7 +590,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.78 kg trước hạn → dự kiến hư ~0.22 kg (≈26.400đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.78 kg trước hạn → dự kiến hư ~0.22 kg (≈26.400đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -477,7 +659,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 62 kg, 2 ngày tới dùng 83.9 kg + dự phòng 15.7 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -487,7 +676,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.4 gói, 2 ngày tới dùng 3.2 gói + dự phòng 0.6 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -497,7 +693,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1.7 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -507,7 +710,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.2 kg, 2 ngày tới dùng 5.4 kg + dự phòng 1.9 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -517,7 +727,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 21.2 quả, 2 ngày tới dùng 18.6 quả + dự phòng 8.2 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -527,7 +744,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.3 kg, 2 ngày tới dùng 1 kg + dự phòng 0.5 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -588,7 +812,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 80 kg, 3 ngày tới dùng 158.9 kg + dự phòng 19.9 kg → đặt 100 kg (4 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -598,7 +829,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.2 gói, 3 ngày tới dùng 6 gói + dự phòng 0.8 gói → đặt 4 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -608,7 +846,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.4 kg, 3 ngày tới dùng 4.9 kg + dự phòng 0.6 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -618,7 +863,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.5 kg, 3 ngày tới dùng 3.1 kg + dự phòng 0.4 kg → đặt 3 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -628,7 +880,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.8 kg, 3 ngày tới dùng 1.4 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -638,7 +897,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.7 kg, 2 ngày tới dùng 8.8 kg + dự phòng 1.9 kg → đặt 5 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -648,7 +914,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.78 kg trước hạn → dự kiến hư ~0.22 kg (≈26.400đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.78 kg trước hạn → dự kiến hư ~0.22 kg (≈26.400đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -709,7 +982,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 127 kg, 3 ngày tới dùng 153.5 kg + dự phòng 20.4 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -719,7 +999,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 5.2 gói, 3 ngày tới dùng 5.8 gói + dự phòng 0.8 gói → đặt 2 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -729,7 +1016,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.2 kg, 3 ngày tới dùng 1.3 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -739,7 +1033,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.8 kg, 2 ngày tới dùng 8.7 kg + dự phòng 2 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -749,7 +1050,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 31.5 quả, 2 ngày tới dùng 33.8 quả + dự phòng 8.7 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -759,7 +1067,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.6 hộp, 2 ngày tới dùng 6 hộp + dự phòng 1.3 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "canh_bao",
-"ly_do_soat": "Sữa tươi không đường (hộp 1L): đặt mức tối thiểu của NCC02 (12 hộp), chỉ dùng kịp ~11.2 hộp trước hạn → dự kiến hư ~0.8 hộp (≈25.600đ)."
+"ly_do_soat": "Sữa tươi không đường (hộp 1L): đặt mức tối thiểu của NCC02 (12 hộp), chỉ dùng kịp ~11.2 hộp trước hạn → dự kiến hư ~0.8 hộp (≈25.600đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -769,7 +1084,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.4 kg, 2 ngày tới dùng 1.4 kg + dự phòng 0.5 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -814,7 +1136,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 107.7 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 0.5 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -824,7 +1153,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.1 kg, 2 ngày tới dùng 1.8 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -834,7 +1170,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.2 kg, 2 ngày tới dùng 5.6 kg + dự phòng 2.1 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -844,7 +1187,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.3 kg, 2 ngày tới dùng 1 kg + dự phòng 0.5 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -854,7 +1204,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -864,7 +1221,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.78 kg trước hạn → dự kiến hư ~0.22 kg (≈26.400đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.78 kg trước hạn → dự kiến hư ~0.22 kg (≈26.400đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -936,7 +1300,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 81.9 kg, 2 ngày tới dùng 83.4 kg + dự phòng 17.1 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -946,7 +1317,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.6 gói, 2 ngày tới dùng 3.2 gói + dự phòng 0.6 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -956,7 +1334,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.9 kg, 2 ngày tới dùng 5.3 kg + dự phòng 2.2 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -1002,7 +1387,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 65.1 kg, 2 ngày tới dùng 103.6 kg + dự phòng 17.2 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -1012,7 +1404,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3 gói, 2 ngày tới dùng 3.9 gói + dự phòng 0.7 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -1022,7 +1421,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.9 kg, 2 ngày tới dùng 3 kg + dự phòng 0.6 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -1032,7 +1438,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.3 kg, 2 ngày tới dùng 2.1 kg + dự phòng 0.3 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -1042,7 +1455,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.4 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -1052,7 +1472,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.3 kg, 2 ngày tới dùng 7 kg + dự phòng 2.2 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -1062,7 +1489,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 21.7 quả, 2 ngày tới dùng 23.3 quả + dự phòng 9 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -1072,7 +1506,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1.3 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -1082,7 +1523,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.4 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -1159,7 +1607,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 93.1 kg, 2 ngày tới dùng 110.4 kg + dự phòng 17.4 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -1169,7 +1624,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.2 gói, 2 ngày tới dùng 4.2 gói + dự phòng 0.7 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -1179,7 +1641,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.3 kg, 2 ngày tới dùng 2.2 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -1189,7 +1658,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -1199,7 +1675,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.7 kg, 2 ngày tới dùng 7 kg + dự phòng 2.3 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -1209,7 +1692,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 1.3 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -1219,7 +1709,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.84 kg trước hạn → dự kiến hư ~0.16 kg (≈19.200đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.84 kg trước hạn → dự kiến hư ~0.16 kg (≈19.200đ).",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -1280,7 +1777,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 64.9 kg, 2 ngày tới dùng 105.7 kg + dự phòng 16.8 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -1290,7 +1794,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.3 gói, 2 ngày tới dùng 4 gói + dự phòng 0.6 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -1300,7 +1811,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.2 kg, 2 ngày tới dùng 3 kg + dự phòng 0.6 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -1310,7 +1828,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 2.1 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -1320,7 +1845,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -1330,7 +1862,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.8 kg, 2 ngày tới dùng 7.1 kg + dự phòng 2.2 kg → đặt 6 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -1340,7 +1879,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 18.3 quả, 2 ngày tới dùng 23.6 quả + dự phòng 9.1 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -1350,7 +1896,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.7 hộp, 2 ngày tới dùng 4.7 hộp + dự phòng 1.4 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -1421,7 +1974,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 67.6 kg, 3 ngày tới dùng 179.7 kg + dự phòng 20.6 kg → đặt 150 kg (6 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -1431,7 +1991,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.5 gói, 3 ngày tới dùng 6.8 gói + dự phòng 0.8 gói → đặt 6 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -1441,7 +2008,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 5.7 kg, 3 ngày tới dùng 5.7 kg + dự phòng 0.8 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -1451,7 +2025,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 kg, 3 ngày tới dùng 3.6 kg + dự phòng 0.4 kg → đặt 3 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -1461,7 +2042,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 kg, 3 ngày tới dùng 1.7 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -1471,7 +2059,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.3 kg, 2 ngày tới dùng 10.9 kg + dự phòng 2.3 kg → đặt 11 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Bơ lạt: đặt 11 kg, gấp 3.6 lần mức trung bình 4 tuần trước (3.08333 kg/lần)."
+"ly_do_soat": "Bơ lạt: đặt 11 kg, gấp 3.6 lần mức trung bình 4 tuần trước (3.08333 kg/lần).",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -1481,7 +2076,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 28 quả, 2 ngày tới dùng 39.6 quả + dự phòng 9.3 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -1491,7 +2093,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 1.8 kg + dự phòng 0.6 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -1501,7 +2110,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.932727 kg trước hạn → dự kiến hư ~0.0672727 kg (≈8.073đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.932727 kg trước hạn → dự kiến hư ~0.0672727 kg (≈8.073đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -1572,7 +2188,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 122.4 kg, 3 ngày tới dùng 168.7 kg + dự phòng 21.1 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -1582,7 +2205,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 4.9 gói, 3 ngày tới dùng 6.4 gói + dự phòng 0.8 gói → đặt 3 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -1592,7 +2222,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.5 kg, 3 ngày tới dùng 3.3 kg + dự phòng 0.4 kg → đặt 2 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -1602,7 +2239,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.6 kg, 3 ngày tới dùng 1.7 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -1612,7 +2256,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.9 kg, 2 ngày tới dùng 10.2 kg + dự phòng 2.4 kg → đặt 7 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -1622,7 +2273,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 33.9 quả, 2 ngày tới dùng 36.7 quả + dự phòng 9.8 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -1632,7 +2290,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.3 hộp, 2 ngày tới dùng 6.8 hộp + dự phòng 1.5 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -1642,7 +2307,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.6 kg, 2 ngày tới dùng 1.6 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -1652,7 +2324,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -1662,7 +2341,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.93 kg trước hạn → dự kiến hư ~0.07 kg (≈8.400đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.93 kg trước hạn → dự kiến hư ~0.07 kg (≈8.400đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -1718,7 +2404,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 29.7 kg (đang về 75 kg), 2 ngày tới dùng 98.9 kg + dự phòng 17.5 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -1728,7 +2421,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 gói (đang về 3 gói), 2 ngày tới dùng 3.8 gói + dự phòng 0.7 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -1738,7 +2438,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.7 kg, 2 ngày tới dùng 7.1 kg + dự phòng 2.6 kg → đặt 7 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -1748,7 +2455,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 30.8 quả, 2 ngày tới dùng 21.2 quả + dự phòng 10.5 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -1758,7 +2472,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -1818,7 +2539,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 71 kg, 2 ngày tới dùng 93.4 kg + dự phòng 18 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -1828,7 +2556,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.2 gói, 2 ngày tới dùng 3.6 gói + dự phòng 0.7 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -1838,7 +2573,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.5 kg, 2 ngày tới dùng 2.7 kg + dự phòng 0.7 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -1848,7 +2590,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 1.9 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -1858,7 +2607,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.6 kg, 2 ngày tới dùng 6.6 kg + dự phòng 2.6 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -1868,7 +2624,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.3 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -1878,7 +2641,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -1945,7 +2715,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 74.9 kg, 2 ngày tới dùng 99.4 kg + dự phòng 18.1 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -1955,7 +2732,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.4 gói, 2 ngày tới dùng 3.8 gói + dự phòng 0.7 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -1965,7 +2749,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 2 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -1975,7 +2766,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -1985,7 +2783,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.3 kg, 2 ngày tới dùng 7 kg + dự phòng 2.6 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -2041,7 +2846,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 81.2 kg, 2 ngày tới dùng 105.6 kg + dự phòng 18.4 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -2051,7 +2863,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.8 gói, 2 ngày tới dùng 4 gói + dự phòng 0.7 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -2061,7 +2880,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.7 kg, 2 ngày tới dùng 2.1 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -2071,7 +2897,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -2081,7 +2914,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.9 kg, 2 ngày tới dùng 7.8 kg + dự phòng 2.6 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -2091,7 +2931,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 25.4 quả, 2 ngày tới dùng 26.5 quả + dự phòng 10.5 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -2101,7 +2948,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.7 hộp, 2 ngày tới dùng 5.2 hộp + dự phòng 1.6 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -2111,7 +2965,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.4 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -2121,7 +2982,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -2131,7 +2999,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.995625 kg trước hạn → dự kiến hư ~0.004375 kg (≈525đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.995625 kg trước hạn → dự kiến hư ~0.004375 kg (≈525đ).",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -2213,7 +3088,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 83.9 kg, 2 ngày tới dùng 120.6 kg + dự phòng 18.4 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -2223,7 +3105,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3 gói, 2 ngày tới dùng 4.6 gói + dự phòng 0.7 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -2233,7 +3122,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.4 kg, 2 ngày tới dùng 3.7 kg + dự phòng 0.7 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -2243,7 +3139,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.7 kg, 2 ngày tới dùng 2.4 kg + dự phòng 0.4 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -2253,7 +3156,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.2 kg, 2 ngày tới dùng 9.6 kg + dự phòng 2.6 kg → đặt 5 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -2263,7 +3173,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 39.5 quả, 2 ngày tới dùng 32 quả + dự phòng 10.6 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -2273,7 +3190,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 1.5 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -2283,7 +3207,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.4 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -2349,7 +3280,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 112.1 kg, 3 ngày tới dùng 200.9 kg + dự phòng 22.8 kg → đặt 125 kg (5 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -2359,7 +3297,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 4.2 gói, 3 ngày tới dùng 7.6 gói + dự phòng 0.9 gói → đặt 5 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -2369,7 +3314,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 6.9 kg, 3 ngày tới dùng 6.4 kg + dự phòng 0.8 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -2379,7 +3331,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.8 kg, 3 ngày tới dùng 4 kg + dự phòng 0.5 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -2389,7 +3348,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1 kg, 3 ngày tới dùng 1.7 kg + dự phòng 0.3 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -2399,7 +3365,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 8.1 kg, 2 ngày tới dùng 12.7 kg + dự phòng 2.6 kg → đặt 8 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -2409,7 +3382,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 1.8 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -2419,7 +3399,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.4 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -2485,7 +3472,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 170.7 kg, 3 ngày tới dùng 181.5 kg + dự phòng 22.3 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -2495,7 +3489,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 6.7 gói, 3 ngày tới dùng 6.9 gói + dự phòng 0.8 gói → đặt 2 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -2505,7 +3506,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.5 kg, 3 ngày tới dùng 3.6 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -2515,7 +3523,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 10.5 kg, 2 ngày tới dùng 11 kg + dự phòng 2.5 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -2525,7 +3540,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 38.3 quả, 2 ngày tới dùng 41.4 quả + dự phòng 10.1 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -2535,7 +3557,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 8.7 hộp, 2 ngày tới dùng 7.4 hộp + dự phòng 1.6 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -2545,7 +3574,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.9 kg, 2 ngày tới dùng 1.6 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -2590,7 +3626,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.7 kg, 2 ngày tới dùng 7 kg + dự phòng 2.3 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -2600,7 +3643,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -2656,7 +3706,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 82.3 kg, 2 ngày tới dùng 100.1 kg + dự phòng 18.3 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -2666,7 +3723,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.4 gói, 2 ngày tới dùng 3.8 gói + dự phòng 0.7 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -2676,7 +3740,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.7 kg, 2 ngày tới dùng 2 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -2686,7 +3757,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -2696,7 +3774,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.2 kg, 2 ngày tới dùng 6.6 kg + dự phòng 2.4 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -2706,7 +3791,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -2767,7 +3859,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 80.8 kg, 2 ngày tới dùng 104.6 kg + dự phòng 18.5 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -2777,7 +3876,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.4 gói, 2 ngày tới dùng 4 gói + dự phòng 0.7 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -2787,7 +3893,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.7 kg, 2 ngày tới dùng 2.1 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -2797,7 +3910,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.7 kg, 2 ngày tới dùng 7.3 kg + dự phòng 2.4 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -2807,7 +3927,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 22.6 quả, 2 ngày tới dùng 26.5 quả + dự phòng 9.8 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -2817,7 +3944,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 1.3 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -2827,7 +3961,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -2837,7 +3978,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -2909,7 +4057,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 84.6 kg, 2 ngày tới dùng 107.1 kg + dự phòng 18.6 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -2919,7 +4074,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.7 gói, 2 ngày tới dùng 4.1 gói + dự phòng 0.7 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -2929,7 +4091,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.8 kg, 2 ngày tới dùng 3.2 kg + dự phòng 0.6 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -2939,7 +4108,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 2.1 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -2949,7 +4125,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -2959,7 +4142,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.6 kg, 2 ngày tới dùng 7.9 kg + dự phòng 2.4 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -2969,7 +4159,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -2979,7 +4176,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -3045,7 +4249,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 83.3 kg, 2 ngày tới dùng 114.7 kg + dự phòng 18.8 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -3055,7 +4266,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.8 gói, 2 ngày tới dùng 4.4 gói + dự phòng 0.7 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -3065,7 +4283,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 2.3 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -3075,7 +4300,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.3 kg, 2 ngày tới dùng 8.6 kg + dự phòng 2.4 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -3085,7 +4317,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 26.2 quả, 2 ngày tới dùng 27.3 quả + dự phòng 10 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -3095,7 +4334,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.6 kg, 2 ngày tới dùng 1.5 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -3150,7 +4396,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 112.2 kg, 3 ngày tới dùng 195.2 kg + dự phòng 23 kg → đặt 125 kg (5 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -3160,7 +4413,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 4 gói, 3 ngày tới dùng 7.4 gói + dự phòng 0.9 gói → đặt 5 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -3170,7 +4430,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 5.1 kg, 3 ngày tới dùng 6.1 kg + dự phòng 0.8 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -3180,7 +4447,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.9 kg, 3 ngày tới dùng 3.9 kg + dự phòng 0.5 kg → đặt 3 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -3190,7 +4464,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1 kg, 3 ngày tới dùng 1.8 kg + dự phòng 0.3 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -3200,7 +4481,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 8.4 kg, 2 ngày tới dùng 10.9 kg + dự phòng 2.4 kg → đặt 5 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -3210,7 +4498,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 44.5 quả, 2 ngày tới dùng 41.7 quả + dự phòng 10 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -3220,7 +4515,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.2 hộp, 2 ngày tới dùng 7.5 hộp + dự phòng 1.5 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -3230,7 +4532,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.2 kg, 2 ngày tới dùng 1.7 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -3240,7 +4549,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -3316,7 +4632,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 170.9 kg, 3 ngày tới dùng 189.6 kg + dự phòng 23.6 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -3326,7 +4649,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 6.5 gói, 3 ngày tới dùng 7.2 gói + dự phòng 0.9 gói → đặt 2 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -3336,7 +4666,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.6 kg, 3 ngày tới dùng 3.8 kg + dự phòng 0.5 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -3346,7 +4683,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.4 kg, 2 ngày tới dùng 10.7 kg + dự phòng 2.5 kg → đặt 6 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -3356,7 +4700,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.1 kg, 2 ngày tới dùng 1.7 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -3366,7 +4717,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.4 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -3376,7 +4734,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1 kg, 2 ngày tới dùng 1 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -3422,7 +4787,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 84 kg (đang về 50 kg), 2 ngày tới dùng 115.9 kg + dự phòng 19.7 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%; bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -3432,7 +4804,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.7 kg, 2 ngày tới dùng 8 kg + dự phòng 3 kg → đặt 8 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -3442,7 +4821,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 25.3 quả, 2 ngày tới dùng 23.3 quả + dự phòng 11.3 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -3452,7 +4838,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 1.4 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -3462,7 +4855,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.4 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -3523,7 +4923,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 119.7 kg, 2 ngày tới dùng 109.7 kg + dự phòng 19.9 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -3533,7 +4940,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.8 gói, 2 ngày tới dùng 4.2 gói + dự phòng 0.8 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -3543,7 +4957,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.7 kg, 2 ngày tới dùng 3.1 kg + dự phòng 0.8 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -3553,7 +4974,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.6 kg, 2 ngày tới dùng 2.2 kg + dự phòng 0.4 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -3563,7 +4991,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.1 kg, 2 ngày tới dùng 7.4 kg + dự phòng 3 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -3573,7 +5008,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.1 hộp, 2 ngày tới dùng 4.8 hộp + dự phòng 1.9 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -3583,7 +5025,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.7 kg, 2 ngày tới dùng 1.3 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -3643,7 +5092,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 88.3 kg, 2 ngày tới dùng 111.8 kg + dự phòng 20.2 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -3653,7 +5109,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.6 gói, 2 ngày tới dùng 4.2 gói + dự phòng 0.8 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -3663,7 +5126,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.5 kg, 2 ngày tới dùng 2.2 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -3673,7 +5143,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -3683,7 +5160,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.6 kg, 2 ngày tới dùng 7.6 kg + dự phòng 3 kg → đặt 5 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -3693,7 +5177,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 23.8 quả, 2 ngày tới dùng 28.9 quả + dự phòng 11.5 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -3703,7 +5194,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.9 kg, 2 ngày tới dùng 1.4 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -3713,7 +5211,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -3723,7 +5228,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -3794,7 +5306,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 80.9 kg, 2 ngày tới dùng 110.5 kg + dự phòng 20.6 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -3804,7 +5323,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.5 gói, 2 ngày tới dùng 4.2 gói + dự phòng 0.8 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -3814,7 +5340,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.3 kg, 2 ngày tới dùng 2.2 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -3824,7 +5357,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -3834,7 +5374,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 9.3 kg, 2 ngày tới dùng 7.7 kg + dự phòng 3 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -3890,7 +5437,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 98.8 kg, 2 ngày tới dùng 122 kg + dự phòng 21.2 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -3900,7 +5454,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.3 gói, 2 ngày tới dùng 4.6 gói + dự phòng 0.8 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -3910,7 +5471,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3 kg, 2 ngày tới dùng 3.8 kg + dự phòng 0.8 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -3920,7 +5488,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.2 kg, 2 ngày tới dùng 2.4 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -3930,7 +5505,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.4 kg, 2 ngày tới dùng 9.7 kg + dự phòng 3.1 kg → đặt 6 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -3940,7 +5522,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 36.5 quả, 2 ngày tới dùng 33.8 quả + dự phòng 11.3 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -3950,7 +5539,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 1.7 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -3960,7 +5556,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -3970,7 +5573,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -4041,7 +5651,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 88.9 kg, 3 ngày tới dùng 215.4 kg + dự phòng 26.7 kg → đặt 175 kg (7 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -4051,7 +5668,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 4 gói, 3 ngày tới dùng 8.2 gói + dự phòng 1 gói → đặt 6 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -4061,7 +5685,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 6.3 kg, 3 ngày tới dùng 7.4 kg + dự phòng 1 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -4071,7 +5702,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2 kg, 3 ngày tới dùng 4.3 kg + dự phòng 0.5 kg → đặt 3 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -4081,7 +5719,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1 kg, 3 ngày tới dùng 1.8 kg + dự phòng 0.3 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -4091,7 +5736,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 9 kg, 2 ngày tới dùng 15.5 kg + dự phòng 3.1 kg → đặt 10 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -4101,7 +5753,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 54.6 quả, 2 ngày tới dùng 50 quả + dự phòng 11.4 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -4111,7 +5770,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.3 hộp, 2 ngày tới dùng 10.2 hộp + dự phòng 1.9 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -4121,7 +5787,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2 kg, 2 ngày tới dùng 2.6 kg + dự phòng 0.8 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -4191,7 +5864,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 194.7 kg, 3 ngày tới dùng 207.3 kg + dự phòng 27.2 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -4201,7 +5881,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 7.4 gói, 3 ngày tới dùng 7.9 gói + dự phòng 1 gói → đặt 2 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -4211,7 +5898,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.6 kg, 3 ngày tới dùng 4.1 kg + dự phòng 0.5 kg → đặt 2 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -4221,7 +5915,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 13.9 kg, 2 ngày tới dùng 14.3 kg + dự phòng 3.1 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -4231,7 +5932,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.2 kg, 2 ngày tới dùng 2.5 kg + dự phòng 0.8 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -4241,7 +5949,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -4288,7 +6003,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 8.1 kg, 2 ngày tới dùng 8.9 kg + dự phòng 2.9 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -4298,7 +6020,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.4 kg, 2 ngày tới dùng 0.6 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -4348,7 +6077,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 67 kg, 2 ngày tới dùng 122.1 kg + dự phòng 23.6 kg → đặt 100 kg (4 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -4358,7 +6094,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.7 gói, 2 ngày tới dùng 4.6 gói + dự phòng 0.9 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -4368,7 +6111,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.4 kg, 2 ngày tới dùng 3.3 kg + dự phòng 0.8 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -4378,7 +6128,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.1 kg, 2 ngày tới dùng 2.4 kg + dự phòng 0.5 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -4388,7 +6145,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -4398,7 +6162,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.7 kg, 2 ngày tới dùng 7.8 kg + dự phòng 3.2 kg → đặt 6 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -4408,7 +6179,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 17.6 quả, 2 ngày tới dùng 24.5 quả + dự phòng 11.8 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -4418,7 +6196,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.5 hộp, 2 ngày tới dùng 5.1 hộp + dự phòng 2 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -4428,7 +6213,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 1.4 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -4438,7 +6230,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.3 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -4448,7 +6247,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.6 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -4529,7 +6335,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 103.9 kg, 2 ngày tới dùng 125.7 kg + dự phòng 23.7 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -4539,7 +6352,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.3 gói, 2 ngày tới dùng 4.8 gói + dự phòng 0.9 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -4549,7 +6369,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 2.5 kg + dự phòng 0.5 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -4559,7 +6386,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.4 kg, 2 ngày tới dùng 8.1 kg + dự phòng 3.2 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -4569,7 +6403,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 31.8 quả, 2 ngày tới dùng 25.1 quả + dự phòng 11.8 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -4579,7 +6420,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 1.5 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -4634,7 +6482,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 83.3 kg, 2 ngày tới dùng 129.1 kg + dự phòng 23.7 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -4644,7 +6499,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.6 gói, 2 ngày tới dùng 4.9 gói + dự phòng 0.9 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -4654,7 +6516,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.4 kg, 2 ngày tới dùng 2.6 kg + dự phòng 0.5 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -4664,7 +6533,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -4674,7 +6550,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.8 kg, 2 ngày tới dùng 9.1 kg + dự phòng 3.2 kg → đặt 6 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -4684,7 +6567,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.1 kg, 2 ngày tới dùng 1.6 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -4694,7 +6584,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -4704,7 +6601,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1 kg, 2 ngày tới dùng 0.6 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -4770,7 +6674,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 88.7 kg, 2 ngày tới dùng 139.7 kg + dự phòng 23.6 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -4780,7 +6691,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.9 gói, 2 ngày tới dùng 5.3 gói + dự phòng 0.9 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -4790,7 +6708,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.3 kg, 2 ngày tới dùng 4.1 kg + dự phòng 0.8 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -4800,7 +6725,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2 kg, 2 ngày tới dùng 2.8 kg + dự phòng 0.5 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -4810,7 +6742,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -4820,7 +6759,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.5 kg, 2 ngày tới dùng 10.3 kg + dự phòng 3.1 kg → đặt 8 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -4830,7 +6776,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 28.1 quả, 2 ngày tới dùng 31.5 quả + dự phòng 11.8 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -4840,7 +6793,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.8 hộp, 2 ngày tới dùng 6.6 hộp + dự phòng 1.9 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -4850,7 +6810,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.2 kg, 2 ngày tới dùng 1.7 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -4920,7 +6887,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 94.3 kg, 3 ngày tới dùng 243.9 kg + dự phòng 28.8 kg → đặt 200 kg (8 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -4930,7 +6904,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 4.3 gói, 3 ngày tới dùng 9.3 gói + dự phòng 1.1 gói → đặt 7 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -4940,7 +6921,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 5.2 kg, 3 ngày tới dùng 7.9 kg + dự phòng 1 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -4950,7 +6938,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.7 kg, 3 ngày tới dùng 4.8 kg + dự phòng 0.6 kg → đặt 3 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -4960,7 +6955,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.6 kg, 3 ngày tới dùng 2 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -4970,7 +6972,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 8.4 kg, 2 ngày tới dùng 14 kg + dự phòng 3.1 kg → đặt 9 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -4980,7 +6989,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 42.8 quả, 2 ngày tới dùng 46.5 quả + dự phòng 11.8 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -4990,7 +7006,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.1 kg, 2 ngày tới dùng 2.2 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -5061,7 +7084,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 212.5 kg, 3 ngày tới dùng 227.5 kg + dự phòng 28.4 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -5071,7 +7101,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 8.2 gói, 3 ngày tới dùng 8.6 gói + dự phòng 1.1 gói → đặt 2 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -5081,7 +7118,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 7.6 kg, 3 ngày tới dùng 7.3 kg + dự phòng 1 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -5091,7 +7135,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 4 kg, 3 ngày tới dùng 4.5 kg + dự phòng 0.6 kg → đặt 2 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -5101,7 +7152,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2 kg, 3 ngày tới dùng 1.9 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -5111,7 +7169,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 10.3 kg, 2 ngày tới dùng 15.6 kg + dự phòng 3.2 kg → đặt 9 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -5121,7 +7186,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 49.9 quả, 2 ngày tới dùng 50.8 quả + dự phòng 12.1 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -5131,7 +7203,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 10.6 hộp, 2 ngày tới dùng 10.2 hộp + dự phòng 2 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -5141,7 +7220,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.2 kg, 2 ngày tới dùng 2.5 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -5151,7 +7237,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.5 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -5161,7 +7254,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -5217,7 +7317,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 99.9 kg (đang về 50 kg), 2 ngày tới dùng 146.1 kg + dự phòng 23.1 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -5227,7 +7334,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.9 gói (đang về 2 gói), 2 ngày tới dùng 5.5 gói + dự phòng 0.9 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -5237,7 +7351,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.2 kg, 2 ngày tới dùng 11 kg + dự phòng 3.3 kg → đặt 9 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -5247,7 +7368,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 43.8 quả, 2 ngày tới dùng 34.7 quả + dự phòng 12.2 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -5257,7 +7385,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 1.9 kg + dự phòng 0.8 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -5328,7 +7463,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 90.2 kg, 2 ngày tới dùng 118.9 kg + dự phòng 21.3 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -5338,7 +7480,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.7 gói, 2 ngày tới dùng 4.5 gói + dự phòng 0.8 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -5348,7 +7497,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.1 kg, 2 ngày tới dùng 2.4 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -5358,7 +7514,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 8.2 kg, 2 ngày tới dùng 7.2 kg + dự phòng 3.1 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -5368,7 +7531,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -5378,7 +7548,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -5388,7 +7565,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -5449,7 +7633,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 81.8 kg, 2 ngày tới dùng 120.2 kg + dự phòng 20.6 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -5459,7 +7650,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.5 gói, 2 ngày tới dùng 4.6 gói + dự phòng 0.8 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -5469,7 +7667,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 4 kg, 2 ngày tới dùng 3.3 kg + dự phòng 0.8 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -5479,7 +7684,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.9 kg, 2 ngày tới dùng 2.4 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -5489,7 +7701,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -5499,7 +7718,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.6 kg, 2 ngày tới dùng 7.7 kg + dự phòng 3.1 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -5554,7 +7780,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 100.2 kg, 2 ngày tới dùng 122.2 kg + dự phòng 19.9 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -5564,7 +7797,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.4 gói, 2 ngày tới dùng 4.7 gói + dự phòng 0.8 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -5574,7 +7814,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 kg, 2 ngày tới dùng 2.4 kg + dự phòng 0.4 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -5584,7 +7831,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.8 kg, 2 ngày tới dùng 8.6 kg + dự phòng 3.1 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -5594,7 +7848,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 29.7 quả, 2 ngày tới dùng 26.6 quả + dự phòng 11.4 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -5604,7 +7865,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.2 hộp, 2 ngày tới dùng 5.5 hộp + dự phòng 1.9 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -5614,7 +7882,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 1.4 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -5680,7 +7955,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 76.3 kg, 2 ngày tới dùng 129.8 kg + dự phòng 19.3 kg → đặt 75 kg (3 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -5690,7 +7972,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.5 gói, 2 ngày tới dùng 4.9 gói + dự phòng 0.7 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -5700,7 +7989,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.4 kg, 2 ngày tới dùng 2.6 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -5710,7 +8006,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -5720,7 +8023,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.9 kg, 2 ngày tới dùng 10.7 kg + dự phòng 3.1 kg → đặt 8 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -5730,7 +8040,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.4 kg, 2 ngày tới dùng 1.6 kg + dự phòng 0.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -5740,7 +8057,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -5750,7 +8074,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -5816,7 +8147,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 95.8 kg, 3 ngày tới dùng 204.1 kg + dự phòng 22.7 kg → đặt 150 kg (6 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -5826,7 +8164,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 4.4 gói, 3 ngày tới dùng 7.8 gói + dự phòng 0.9 gói → đặt 5 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -5836,7 +8181,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.7 kg, 3 ngày tới dùng 7.2 kg + dự phòng 0.9 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -5846,7 +8198,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.2 kg, 3 ngày tới dùng 4.1 kg + dự phòng 0.5 kg → đặt 3 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -5856,7 +8215,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 kg, 3 ngày tới dùng 1.8 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -5866,7 +8232,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 9.9 kg, 2 ngày tới dùng 15.7 kg + dự phòng 3 kg → đặt 9 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -5876,7 +8249,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 35.8 quả, 2 ngày tới dùng 49.1 quả + dự phòng 11.1 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -5886,7 +8266,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 11.2 hộp, 2 ngày tới dùng 10.1 hộp + dự phòng 1.8 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -5896,7 +8283,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.7 kg, 2 ngày tới dùng 2.5 kg + dự phòng 0.7 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -5977,7 +8371,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 179.3 kg, 3 ngày tới dùng 183.3 kg + dự phòng 21.7 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -5987,7 +8388,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 6.9 gói, 3 ngày tới dùng 7 gói + dự phòng 0.8 gói → đặt 1 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -5997,7 +8405,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 6.6 kg, 3 ngày tới dùng 6.3 kg + dự phòng 0.9 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -6007,7 +8422,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.9 kg, 3 ngày tới dùng 3.6 kg + dự phòng 0.4 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -6017,7 +8439,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 13.7 kg, 2 ngày tới dùng 14.3 kg + dự phòng 2.8 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -6027,7 +8456,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 48.4 quả, 2 ngày tới dùng 44.4 quả + dự phòng 10.3 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -6037,7 +8473,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.9 kg, 2 ngày tới dùng 2.3 kg + dự phòng 0.6 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -6047,7 +8490,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -6093,7 +8543,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 9.1 kg, 2 ngày tới dùng 7.8 kg + dự phòng 2.4 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -6148,7 +8605,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 89.8 kg, 2 ngày tới dùng 93.6 kg + dự phòng 16.4 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -6158,7 +8622,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.6 gói, 2 ngày tới dùng 3.5 gói + dự phòng 0.6 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -6168,7 +8639,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.2 kg, 2 ngày tới dùng 1.9 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -6178,7 +8656,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -6188,7 +8673,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.9 kg, 2 ngày tới dùng 6.1 kg + dự phòng 2.3 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -6198,7 +8690,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -6208,7 +8707,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 0.6 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -6269,7 +8775,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 69.2 kg, 2 ngày tới dùng 97.7 kg + dự phòng 16.1 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -6279,7 +8792,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.9 gói, 2 ngày tới dùng 3.7 gói + dự phòng 0.6 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -6289,7 +8809,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.3 kg, 2 ngày tới dùng 1.9 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -6299,7 +8826,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.8 kg, 2 ngày tới dùng 6.9 kg + dự phòng 2.3 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -6309,7 +8843,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 26.7 quả, 2 ngày tới dùng 22.8 quả + dự phòng 8.9 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -6319,7 +8860,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.5 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -6329,7 +8877,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -6390,7 +8945,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 72.6 kg, 2 ngày tới dùng 97.9 kg + dự phòng 15.9 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -6400,7 +8962,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.1 gói, 2 ngày tới dùng 3.7 gói + dự phòng 0.6 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -6410,7 +8979,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -6420,7 +8996,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.6 kg, 2 ngày tới dùng 7.1 kg + dự phòng 2.3 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -6430,7 +9013,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.5 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -6486,7 +9076,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 82.6 kg, 2 ngày tới dùng 100.4 kg + dự phòng 15 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -6496,7 +9093,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.6 gói, 2 ngày tới dùng 3.8 gói + dự phòng 0.6 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -6506,7 +9110,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.2 kg, 2 ngày tới dùng 2.9 kg + dự phòng 0.6 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -6516,7 +9127,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 2 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -6526,7 +9144,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.2 kg, 2 ngày tới dùng 7.3 kg + dự phòng 2.2 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -6536,7 +9161,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.6 hộp, 2 ngày tới dùng 4.7 hộp + dự phòng 1.4 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -6546,7 +9178,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -6556,7 +9195,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.7 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -6622,7 +9268,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 95.4 kg, 3 ngày tới dùng 165.5 kg + dự phòng 17.5 kg → đặt 100 kg (4 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -6632,7 +9285,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.2 gói, 3 ngày tới dùng 6.3 gói + dự phòng 0.7 gói → đặt 4 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -6642,7 +9302,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 kg, 3 ngày tới dùng 3.3 kg + dự phòng 0.3 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -6652,7 +9319,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 kg, 3 ngày tới dùng 1.5 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -6662,7 +9336,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.4 kg, 2 ngày tới dùng 11 kg + dự phòng 2.2 kg → đặt 6 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -6672,7 +9353,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 29.5 quả, 2 ngày tới dùng 37.9 quả + dự phòng 8.5 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -6682,7 +9370,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.7 kg, 2 ngày tới dùng 1.7 kg + dự phòng 0.5 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -6748,7 +9443,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 151.7 kg, 3 ngày tới dùng 151.8 kg + dự phòng 16.4 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -6758,7 +9460,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 5.5 gói, 3 ngày tới dùng 5.8 gói + dự phòng 0.6 gói → đặt 1 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -6768,7 +9477,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.9 kg, 3 ngày tới dùng 3 kg + dự phòng 0.3 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -6778,7 +9494,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 10.4 kg, 2 ngày tới dùng 10.6 kg + dự phòng 2.1 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -6788,7 +9511,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.1 kg, 2 ngày tới dùng 1.7 kg + dự phòng 0.5 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -6798,7 +9528,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.980357 kg trước hạn → dự kiến hư ~0.0196429 kg (≈2.357đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.980357 kg trước hạn → dự kiến hư ~0.0196429 kg (≈2.357đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -6845,7 +9582,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.9 kg, 2 ngày tới dùng 6.3 kg + dự phòng 1.8 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -6855,7 +9599,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -6905,7 +9656,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 85.4 kg, 2 ngày tới dùng 81.6 kg + dự phòng 11.5 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -6915,7 +9673,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3 gói, 2 ngày tới dùng 3.1 gói + dự phòng 0.4 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -6925,7 +9690,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.6 kg vẫn đủ, đặt sẵn 1 kg (dùng khoảng 0.3 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -6935,7 +9707,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 23.4 quả, 2 ngày tới dùng 18.3 quả + dự phòng 6.9 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -6986,7 +9765,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 78.2 kg, 2 ngày tới dùng 71.2 kg + dự phòng 10.8 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -6996,7 +9782,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.8 gói, 2 ngày tới dùng 2.7 gói + dự phòng 0.4 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -7006,7 +9799,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2 kg, 2 ngày tới dùng 2.1 kg + dự phòng 0.4 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -7016,7 +9816,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.5 kg, 2 ngày tới dùng 1.4 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -7026,7 +9833,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7036,7 +9850,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.5 kg, 2 ngày tới dùng 5.2 kg + dự phòng 1.7 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -7046,7 +9867,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -7107,7 +9935,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.5 kg, 2 ngày tới dùng 5.3 kg + dự phòng 1.7 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -7117,7 +9952,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.4 hộp, 2 ngày tới dùng 3.4 hộp + dự phòng 1 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -7127,7 +9969,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -7172,7 +10021,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 80.6 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 0.8 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -7182,7 +10038,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3 gói, 2 ngày tới dùng 2.6 gói + dự phòng 0.4 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7192,7 +10055,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.5 kg, 2 ngày tới dùng 6.1 kg + dự phòng 1.7 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -7202,7 +10072,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.887143 kg trước hạn → dự kiến hư ~0.112857 kg (≈13.543đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.887143 kg trước hạn → dự kiến hư ~0.112857 kg (≈13.543đ).",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -7248,7 +10125,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 80.2 kg, 3 ngày tới dùng 117.7 kg + dự phòng 11.7 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -7258,7 +10142,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3 gói, 3 ngày tới dùng 4.5 gói + dự phòng 0.4 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -7268,7 +10159,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.5 kg, 3 ngày tới dùng 2.3 kg + dự phòng 0.2 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -7278,7 +10176,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 kg, 3 ngày tới dùng 1.3 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7288,7 +10193,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 7.8 kg, 2 ngày tới dùng 8.4 kg + dự phòng 1.6 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -7298,7 +10210,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 34.6 quả, 2 ngày tới dùng 29.3 quả + dự phòng 6.4 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -7308,7 +10227,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.6 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -7318,7 +10244,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.858214 kg trước hạn → dự kiến hư ~0.141786 kg (≈17.014đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.858214 kg trước hạn → dự kiến hư ~0.141786 kg (≈17.014đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -7390,7 +10323,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 96.6 kg, 3 ngày tới dùng 103.8 kg + dự phòng 11.3 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -7400,7 +10340,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.7 gói, 3 ngày tới dùng 3.9 gói + dự phòng 0.4 gói → đặt 1 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7410,7 +10357,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 8.7 kg, 2 ngày tới dùng 7.7 kg + dự phòng 1.5 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -7420,7 +10374,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.6 kg, 2 ngày tới dùng 1.3 kg + dự phòng 0.4 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -7476,7 +10437,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 54.7 kg, 2 ngày tới dùng 50.1 kg + dự phòng 8.9 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -7486,7 +10454,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.2 gói, 2 ngày tới dùng 1.9 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7496,7 +10471,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.1 kg, 2 ngày tới dùng 3.5 kg + dự phòng 1.4 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -7506,7 +10488,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -7558,7 +10547,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 61.3 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 0.9 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -7568,7 +10564,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.9 kg, 2 ngày tới dùng 1.6 kg + dự phòng 0.4 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7578,7 +10581,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5 kg, 2 ngày tới dùng 4.4 kg + dự phòng 1.4 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -7630,7 +10640,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 66.8 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 0.9 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -7640,7 +10657,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 gói, 2 ngày tới dùng 1.8 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -7650,7 +10674,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7660,7 +10691,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.6 kg, 2 ngày tới dùng 4.6 kg + dự phòng 1.4 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -7670,7 +10708,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0 kg, 2 ngày tới dùng 0.4 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.765 kg trước hạn → dự kiến hư ~0.235 kg (≈28.200đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.765 kg trước hạn → dự kiến hư ~0.235 kg (≈28.200đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -7721,7 +10766,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 71.9 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 0.9 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -7731,7 +10783,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2 gói, 2 ngày tới dùng 2.2 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7741,7 +10800,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.1 kg vẫn đủ, đặt sẵn 1 kg (dùng khoảng 0.5 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -7751,7 +10817,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 20.8 quả, 2 ngày tới dùng 16.2 quả + dự phòng 5.3 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -7761,7 +10834,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -7824,7 +10904,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 73.2 kg, 3 ngày tới dùng 103.5 kg + dự phòng 10.4 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -7834,7 +10921,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.1 gói, 3 ngày tới dùng 3.9 gói + dự phòng 0.4 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -7844,7 +10938,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.9 kg, 3 ngày tới dùng 2.1 kg + dự phòng 0.2 kg → đặt 2 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -7854,7 +10955,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.7 kg, 3 ngày tới dùng 1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7864,7 +10972,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.9 kg, 2 ngày tới dùng 6.7 kg + dự phòng 1.3 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -7874,7 +10989,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0 hộp, 2 ngày tới dùng 4.4 hộp + dự phòng 0.8 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -7884,7 +11006,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -7894,7 +11023,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.7425 kg trước hạn → dự kiến hư ~0.2575 kg (≈30.900đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.7425 kg trước hạn → dự kiến hư ~0.2575 kg (≈30.900đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -7960,7 +11096,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 91.4 kg, 3 ngày tới dùng 90.1 kg + dự phòng 10.2 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai; bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -7970,7 +11113,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 6.4 kg, 2 ngày tới dùng 6.3 kg + dự phòng 1.3 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -7980,7 +11130,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.2 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -8015,7 +11172,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.8 kg, 2 ngày tới dùng 3.5 kg + dự phòng 1.3 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -8025,7 +11189,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 16.5 quả, 2 ngày tới dùng 12.9 quả + dự phòng 5.3 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -8075,7 +11246,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 66.8 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 1 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -8085,7 +11263,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.1 gói, 2 ngày tới dùng 1.5 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -8095,7 +11280,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.3 kg, 2 ngày tới dùng 1.2 kg + dự phòng 0.3 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -8105,7 +11297,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -8115,7 +11314,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.1 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -8125,7 +11331,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.4 kg, 2 ngày tới dùng 2.9 kg + dự phòng 1.3 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -8135,7 +11348,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -8196,7 +11416,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 73.6 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 1 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -8206,7 +11433,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 gói, 2 ngày tới dùng 1.5 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -8252,7 +11486,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 77.9 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 1 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -8262,7 +11503,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.6 gói, 2 ngày tới dùng 1.6 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -8272,7 +11520,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.1 kg, 2 ngày tới dùng 3.3 kg + dự phòng 1.2 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -8282,7 +11537,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -8292,7 +11554,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -8302,7 +11571,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0 kg, 2 ngày tới dùng 0.4 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.694286 kg trước hạn → dự kiến hư ~0.305714 kg (≈36.686đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.694286 kg trước hạn → dự kiến hư ~0.305714 kg (≈36.686đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -8358,7 +11634,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 82 kg vẫn đủ, đặt sẵn 25 kg (dùng khoảng 1 ngày); bù thêm 1 gói cho đủ đơn tối thiểu 500.000đ của NCC01",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -8368,7 +11651,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 gói, 2 ngày tới dùng 2.1 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -8378,7 +11668,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 1.1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -8388,7 +11685,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.8 kg, 2 ngày tới dùng 4.1 kg + dự phòng 1.2 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -8433,7 +11737,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 85.6 kg, 3 ngày tới dùng 97.2 kg + dự phòng 10.1 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -8443,7 +11754,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2 gói, 3 ngày tới dùng 3.7 gói + dự phòng 0.4 gói → đặt 3 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -8453,7 +11771,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.2 kg, 3 ngày tới dùng 1.9 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -8463,7 +11788,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.8 kg, 3 ngày tới dùng 1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -8473,7 +11805,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 4.3 kg, 2 ngày tới dùng 6.8 kg + dự phòng 1.2 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -8483,7 +11822,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 25.4 quả, 2 ngày tới dùng 23.5 quả + dự phòng 5.1 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -8493,7 +11839,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.6 hộp, 2 ngày tới dùng 4.4 hộp + dự phòng 0.8 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -8503,7 +11856,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.1 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -8568,7 +11928,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 79.4 kg, 3 ngày tới dùng 85.1 kg + dự phòng 10 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -8578,7 +11945,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3 kg, 3 ngày tới dùng 2.8 kg + dự phòng 0.4 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Muối",
@@ -8588,7 +11962,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.6 kg, 3 ngày tới dùng 1.7 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -8598,7 +11979,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.6 kg, 2 ngày tới dùng 5.9 kg + dự phòng 1.2 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -8608,7 +11996,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.3 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.668571 kg trước hạn → dự kiến hư ~0.331429 kg (≈39.771đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.668571 kg trước hạn → dự kiến hư ~0.331429 kg (≈39.771đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -8650,7 +12045,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.5 kg, 2 ngày tới dùng 2.7 kg + dự phòng 1.1 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 }
 ],
 "tin": {
@@ -8694,7 +12096,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 1 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -8723,7 +12132,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 41.3 kg, 2 ngày tới dùng 39.8 kg + dự phòng 7.9 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -8733,7 +12149,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.4 gói, 2 ngày tới dùng 1.5 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -8773,7 +12196,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 48.9 kg, 2 ngày tới dùng 44.3 kg + dự phòng 7.8 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -8783,7 +12213,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.8 gói, 2 ngày tới dùng 1.7 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -8793,7 +12230,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1 kg, 2 ngày tới dùng 0.9 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -8803,7 +12247,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.1 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -8813,7 +12264,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.6 kg, 2 ngày tới dùng 3 kg + dự phòng 1.1 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -8823,7 +12281,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -8833,7 +12298,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.5 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -8906,7 +12378,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 53.5 kg, 2 ngày tới dùng 54.3 kg + dự phòng 7.8 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -8916,7 +12395,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2 gói, 2 ngày tới dùng 2.1 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -8926,7 +12412,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.1 kg, 2 ngày tới dùng 3.9 kg + dự phòng 1.1 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -8936,7 +12429,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 15.5 quả, 2 ngày tới dùng 14.9 quả + dự phòng 4.8 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -8946,7 +12446,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0 kg, 2 ngày tới dùng 0.4 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.572143 kg trước hạn → dự kiến hư ~0.427857 kg (≈51.343đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.572143 kg trước hạn → dự kiến hư ~0.427857 kg (≈51.343đ).",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -8997,7 +12504,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 57.5 kg, 3 ngày tới dùng 90.7 kg + dự phòng 9.4 kg → đặt 50 kg (2 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -9007,7 +12521,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 2.2 gói, 3 ngày tới dùng 3.4 gói + dự phòng 0.4 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -9017,7 +12538,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.2 kg, 3 ngày tới dùng 1.8 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -9027,7 +12555,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.1 kg, 3 ngày tới dùng 1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -9037,7 +12572,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.3 kg, 2 ngày tới dùng 5.9 kg + dự phòng 1.1 kg → đặt 4 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -9087,7 +12629,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 78.2 kg, 3 ngày tới dùng 79.2 kg + dự phòng 9.4 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -9097,7 +12646,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 3.1 gói, 3 ngày tới dùng 3 gói + dự phòng 0.4 gói → đặt 1 gói; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -9107,7 +12663,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.6 kg, 3 ngày tới dùng 1.6 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%; NCC01 không giao Chủ nhật nên hàng về Thứ Hai",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -9117,7 +12680,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 5.2 kg, 2 ngày tới dùng 4.9 kg + dự phòng 1 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -9127,7 +12697,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.8 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -9174,7 +12751,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 1.9 kg, 2 ngày tới dùng 2.6 kg + dự phòng 1.1 kg → đặt 2 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sữa tươi không đường (hộp 1L)",
@@ -9184,7 +12768,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0 hộp, 2 ngày tới dùng 1.8 hộp + dự phòng 0.7 hộp → đặt 12 hộp (1 gói × 12 hộp)",
 "muc": "canh_bao",
-"ly_do_soat": "Sữa tươi không đường (hộp 1L): đặt 12 hộp ở NCC02 dự kiến hư ~2.72625 hộp (≈87.240đ). Gợi ý: mua 10 hộp ở NCC03 giá 34.500đ, tổng 345.000đ so với 384.000đ hiện tại."
+"ly_do_soat": "Sữa tươi không đường (hộp 1L): đặt 12 hộp ở NCC02 dự kiến hư ~2.72625 hộp (≈87.240đ). Gợi ý: mua 10 hộp ở NCC03 giá 34.500đ, tổng 345.000đ so với 384.000đ hiện tại.",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -9194,7 +12785,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -9204,7 +12802,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.4 kg, 2 ngày tới dùng 0.3 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.530357 kg trước hạn → dự kiến hư ~0.469643 kg (≈56.357đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.530357 kg trước hạn → dự kiến hư ~0.469643 kg (≈56.357đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -9264,7 +12869,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 37 kg, 2 ngày tới dùng 37 kg + dự phòng 7.7 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -9274,7 +12886,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.6 gói, 2 ngày tới dùng 1.4 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Đường cát trắng",
@@ -9284,7 +12903,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.3 kg, 2 ngày tới dùng 1 kg + dự phòng 0.3 kg → đặt 5 kg (1 gói × 5 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -9294,7 +12920,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.6 kg, 2 ngày tới dùng 2.4 kg + dự phòng 1.1 kg → đặt 2 kg; bù thêm 1 gói cho đủ đơn tối thiểu 300.000đ của NCC02",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 }
 ],
 "tin": {
@@ -9345,7 +12978,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 35.8 kg, 2 ngày tới dùng 37.3 kg + dự phòng 7.8 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -9355,7 +12995,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1.6 gói, 2 ngày tới dùng 1.4 gói + dự phòng 0.3 gói → đặt 1 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -9365,7 +13012,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.8 kg, 2 ngày tới dùng 0.7 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -9375,7 +13029,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3.2 kg, 2 ngày tới dùng 2.6 kg + dự phòng 1.1 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trứng gà",
@@ -9385,7 +13046,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 10.2 quả, 2 ngày tới dùng 9.4 quả + dự phòng 4.6 quả → đặt 30 quả (1 gói × 30 quả)",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -9441,7 +13109,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 41.7 kg, 2 ngày tới dùng 41.2 kg + dự phòng 7.9 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Hạt ngũ cốc trộn",
@@ -9451,7 +13126,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.1 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -9461,7 +13143,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 3 kg, 2 ngày tới dùng 2.9 kg + dự phòng 1.1 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Sô-cô-la thanh",
@@ -9471,7 +13160,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 0.5 kg, 2 ngày tới dùng 0.5 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"sau"
+]
 },
 {
 "ten_nl": "Chả lụa",
@@ -9481,7 +13177,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.6 kg, 2 ngày tới dùng 0.6 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {
@@ -9532,7 +13235,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 43.2 kg, 2 ngày tới dùng 51.5 kg + dự phòng 8.1 kg → đặt 25 kg (1 gói × 25 kg); đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Men nở khô (gói 500g)",
@@ -9542,7 +13252,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 1 gói, 2 ngày tới dùng 2 gói + dự phòng 0.3 gói → đặt 2 gói; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Muối",
@@ -9552,7 +13269,14 @@
 "ma_ncc": "NCC01",
 "ly_do": "Tồn 0.9 kg, 2 ngày tới dùng 1 kg + dự phòng 0.2 kg → đặt 1 kg; đã trừ chiết khấu 5%",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"du",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Bơ lạt",
@@ -9562,7 +13286,14 @@
 "ma_ncc": "NCC02",
 "ly_do": "Tồn 2.3 kg, 2 ngày tới dùng 3.8 kg + dự phòng 1.1 kg → đặt 3 kg",
 "muc": "on",
-"ly_do_soat": ""
+"ly_do_soat": "",
+"o": [
+"du",
+"du",
+"sau",
+"sau",
+"sau"
+]
 },
 {
 "ten_nl": "Trái cây tươi (dâu, kiwi)",
@@ -9572,7 +13303,14 @@
 "ma_ncc": "NCC04",
 "ly_do": "Tồn 0.5 kg, 2 ngày tới dùng 0.4 kg + dự phòng 0.2 kg → đặt 1 kg",
 "muc": "canh_bao",
-"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.556071 kg trước hạn → dự kiến hư ~0.443929 kg (≈53.271đ)."
+"ly_do_soat": "Trái cây tươi (dâu, kiwi): đặt mức tối thiểu của NCC04 (1 kg), chỉ dùng kịp ~0.556071 kg trước hạn → dự kiến hư ~0.443929 kg (≈53.271đ).",
+"o": [
+"du",
+"du",
+"du",
+"du",
+"du"
+]
 }
 ],
 "tin": {

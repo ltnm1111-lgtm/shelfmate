@@ -18,7 +18,7 @@ Cách chia việc: AI chỉ CHÉP chữ trên ảnh. Đổi số, dò mã, cộn
 """
 import re
 import unicodedata
-from datetime import date
+from datetime import timedelta, date
 from difflib import SequenceMatcher
 
 import pandas as pd
@@ -288,6 +288,84 @@ def da_nhap(ket_qua: dict):
         if goi(zip(g["ma_nl"], g["so_luong"], g["thanh_tien"])) == moi:
             return str(luc)
     return None
+
+
+def so_voi_don(ket_qua: dict) -> dict:
+    """So hóa đơn vừa đọc với đơn đã đặt của cùng NCC, giao trong 2 ngày gần đây. Gọi TRƯỚC nhap_kho.
+
+    Trả {"ma_don": ..., "lech": [{"loai": "thieu"|"du"|"gia", ...}], "vang": [món có trong đơn mà hóa đơn không có],
+         "ngoai": [món không có trong đơn], "khop": số món đúng}. Không có đơn nào để so → {}.
+    """
+    don, ngay, ma_ncc = luu_tru.doc_bang("DonDeXuat"), cau_hinh.hom_nay(), ket_qua.get("ma_ncc")
+    if don.empty or not ma_ncc:
+        return {}
+    giao = pd.to_datetime(don["ngay_giao"], errors="coerce").dt.date
+    don = don[(don["ma_ncc"] == ma_ncc) & don["trang_thai"].isin(["da_duyet", "da_gui"])
+              & (giao <= ngay) & (giao >= ngay - timedelta(days=2))]
+    if don.empty:
+        return {}
+    don = don[don["ma_don"] == don["ma_don"].iloc[-1]].drop_duplicates("ma_nl", keep="last").set_index("ma_nl")
+    nl = luu_tru.doc_bang("NguyenLieu").set_index("ma_nl")
+    nhan, gia, ngoai = {}, {}, []
+    for d in ket_qua.get("dong", []):
+        q = _cong_kho(d, nl)
+        if q is None:
+            continue
+        if d["ma_nl"] not in don.index:
+            ngoai.append({"ten_nl": nl.at[d["ma_nl"], "ten_nl"], "so_luong": q, "don_vi": nl.at[d["ma_nl"], "don_vi_mua"]})
+            continue
+        nhan[d["ma_nl"]] = nhan.get(d["ma_nl"], 0) + q
+        gia[d["ma_nl"]] = float(d.get("thanh_tien") or 0) / q
+    # NCC giao làm nhiều chuyến, mỗi chuyến một hóa đơn: cộng cả phần đã nhập trước đó
+    cu = luu_tru.doc_bang("NhapKho")
+    if len(cu) and "cong_kho" in cu.columns:
+        n = pd.to_datetime(cu["ngay_kho"], errors="coerce").dt.date
+        cu = cu[(cu["ma_ncc"] == ma_ncc) & (n >= pd.Timestamp(don["ngay_giao"].iloc[0]).date())]
+        truoc = pd.to_numeric(cu["cong_kho"], errors="coerce").fillna(0).groupby(cu["ma_nl"]).sum().to_dict()
+    else:
+        truoc = {}
+    lech, vang, khop = [], [], 0
+    for ma, o in don.iterrows():
+        dat = float(o["so_luong"])
+        co = nhan.get(ma, 0) + truoc.get(ma, 0)
+        goc = {"ma_nl": ma, "ten_nl": o["ten_nl"], "don_vi": o["don_vi"], "dat": dat, "nhan": co}
+        if ma not in nhan:
+            if ma not in truoc:
+                vang.append(goc)
+            continue
+        dung = True
+        if abs(co - dat) > 0.01 * dat:
+            lech.append({**goc, "loai": "thieu" if co < dat else "du"})
+            dung = False
+        gia_dat = float(o["thanh_tien"]) / dat
+        if gia[ma] > gia_dat * 1.05:
+            lech.append({**goc, "loai": "gia", "gia_dat": round(gia_dat), "gia_moi": round(gia[ma])})
+            dung = False
+        khop += dung
+    return {"ma_don": str(don["ma_don"].iloc[0]), "ma_ncc": ma_ncc, "lech": lech, "vang": vang, "ngoai": ngoai, "khop": khop}
+
+
+def bao_khong_giao(ma_don: str, ma_ncc: str) -> list:
+    """Chủ quán xác nhận NCC không giao các món chưa thấy trên hóa đơn → không tính vào kho nữa. Trả tên các món."""
+    don, cu, ngay = luu_tru.doc_bang("DonDeXuat"), luu_tru.doc_bang("NhapKho"), cau_hinh.hom_nay()
+    don = don[(don["ma_don"] == ma_don) & (don["ma_ncc"] == ma_ncc) & don["trang_thai"].isin(["da_duyet", "da_gui"])]
+    if don.empty:
+        return []
+    giao = pd.Timestamp(don["ngay_giao"].iloc[0]).date()
+    co = set()
+    if len(cu):
+        co = set(cu[(cu["ma_ncc"] == ma_ncc) & (pd.to_datetime(cu["ngay_kho"], errors="coerce").dt.date >= giao)]["ma_nl"].dropna())
+    vang = don[~don["ma_nl"].isin(co)]
+    if vang.empty:
+        return []
+    luc = cau_hinh.bay_gio().strftime("%Y-%m-%d %H:%M:%S")
+    luu_tru.them_dong("NhapKho", [{"luc": luc, "anh": "", "ma_ncc": ma_ncc, "ma_nl": r.ma_nl, "ten_tren_anh": r.ten_nl, "so_luong": 0,
+                                   "don_vi": r.don_vi, "thanh_tien": 0, "trang_thai": "khong_giao", "ngay_kho": f"{ngay:%Y-%m-%d}",
+                                   "cong_kho": 0} for r in vang.itertuples()])
+    from mo_phong.ton_kho import cap_nhat_ton_kho
+    cap_nhat_ton_kho(ngay)
+    luu_tru.ghi_nhat_ky("thu_kho", "khong_giao", f"{ma_don} {ma_ncc}: {len(vang)} món")
+    return vang["ten_nl"].tolist()
 
 
 def nhap_kho(ket_qua: dict, ten_anh: str = "") -> dict:

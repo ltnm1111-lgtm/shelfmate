@@ -209,9 +209,10 @@ def cau_ngan(ly_do: str, ten: str = "", ten_ncc: dict = None) -> list:
     """Rút gọn ly_do_soat của Kiểm soát: bỏ ngoặc, đổi tiền lớn sang 'x,y triệu', bỏ tên món ở đầu câu."""
     s = re.sub(r"\s*\([^)]*\)", "", ly_do or "")
     s = _RE_TIEN.sub(lambda m: tien(int(m.group(1).replace(".", ""))), s)
-    s = re.sub(r"(\d)\.(\d+)(?=%| lần)", r"\1,\2", s)       # 19.0% → 19,0%
+    s = re.sub(r"(\d)\.(\d{1,2})(?!\d)", r"\1,\2", s)       # 19.0% → 19,0% · 0.8 hộp → 0,8 hộp
     if ten_ncc:
-        s = re.sub(r"\bNCC\d+\b", lambda m: ten_ncc.get(m.group(0), m.group(0)), s)
+        s = re.sub(r"\bNCC\d+\b", lambda m: re.sub(r"\s*\([^)]*\)", "", ten_ncc.get(m.group(0), m.group(0))), s)
+    ten = re.sub(r"\s*\([^)]*\)", "", ten or "")          # câu của Kiểm soát đã bỏ phần trong ngoặc
     kq = []
     for c in re.split(r"\.\s+", s):
         c = c.strip().rstrip(".").strip()
