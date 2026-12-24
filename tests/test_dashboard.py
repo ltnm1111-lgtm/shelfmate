@@ -26,7 +26,7 @@ import {trang}
 
 def test_trang_ket_qua():
     chu = _mo("trang_ket_qua")
-    assert "12 vs 14" in chu and "28,5 triệu" in chu and "4,5 triệu" in chu
+    assert "5 vs 14" in chu and "44,6 triệu" in chu and "8,5 triệu" in chu
     assert "50" not in re.findall(r"(\d+) vs", chu)          # không còn số mô phỏng cũ
 
 

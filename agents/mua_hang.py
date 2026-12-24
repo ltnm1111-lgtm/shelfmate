@@ -15,10 +15,11 @@ Cách tính cho TỪNG nguyên liệu:
   2. Chọn nhà cung cấp: rẻ nhất (giá sau chiết khấu) trong số NCC "kịp giao"
      (tồn + đang về đủ dùng tới sáng hôm hàng về). Đại Phát (NCC03) chỉ là dự phòng.
   3. "Lô sau" = lô đặt từ tối mai trở đi, về sớm nhất mà về SAU lô này.
-  4. Cần đặt = dùng từ ngày mai tới trước lúc lô sau về + dự phòng − tồn − đang về.
+  4. Cần đặt = dùng từ ngày mai tới trước lúc lô sau về, thêm SO_NGAY_PHU_THEM ngày + dự phòng − tồn − đang về.
+     Nhờ ngày thêm này, món nào kho báo "sắp hết" (còn đủ không quá 2 ngày) thì agent cũng đặt.
      Dự phòng = độ lệch 1 ngày × căn bậc hai số ngày × HE_SO_AN_TOAN.
   5. Làm tròn LÊN theo gói tối thiểu; cắt bớt nếu không dùng kịp trước hạn dùng.
-  6. Gộp theo NCC: đơn dưới mức tối thiểu thì bù thêm gói vào mặt hàng bền nhất.
+  6. Gộp theo NCC: đơn dưới mức tối thiểu thì bù thêm gói vào món dùng nhanh nhất (hết sớm, không chôn vốn).
 """
 import math
 import re
@@ -30,6 +31,7 @@ import luu_tru
 
 # ---- Quy tắc nghiệp vụ: muốn đổi thì đổi ở đây ----
 HE_SO_AN_TOAN = 1.0                 # dự phòng = 1 độ lệch chuẩn (giống bản mô phỏng tồn kho)
+SO_NGAY_PHU_THEM = 1                # 0 = chỉ lo đủ tới lô sau, sát quá nên hay hụt hàng
 NCC_DU_PHONG = {"NCC03"}            # Đại Phát: chỉ dùng khi không NCC chính nào kịp giao
 SO_NGAY_XET_HAN_DUNG_TOI_DA = 30    # hạn dùng dài hơn mức này thì khỏi phải cắt bớt
 SAI_SO = 1e-9
@@ -184,7 +186,7 @@ def _lap_mot_dong(ma_nl, nl, ngay_dung, ton, dang_ve, gia_nl, ncc, ngay):
         return None
 
     info, a1, goi = chon["info"], chon["a1"], chon["goi"]
-    a2 = _ngay_ve_lo_sau(ngay, a1, info)                      # ngày lô sau về
+    a2 = _ngay_ve_lo_sau(ngay, a1, info) + timedelta(days=SO_NGAY_PHU_THEM)   # phải đủ dùng tới trước ngày này
     n = (a2 - ngay_mai).days                                  # số ngày phải phủ: từ mai tới trước lô sau
     dung_cua_so = _dung(ngay_dung, ngay_mai, a2 - timedelta(days=1), tb)
     du_phong = HE_SO_AN_TOAN * sd_ngay * math.sqrt(n)
@@ -236,12 +238,16 @@ def _lap_mot_dong(ma_nl, nl, ngay_dung, ton, dang_ve, gia_nl, ncc, ngay):
         "ngay_giao": str(a1), "ly_do": "",
     }
     meta = {"ton": ton, "dang_ve": dang_ve, "n": n, "dung_cua_so": dung_cua_so,
+            "tb": tb, "kha_dung": kha_dung,
             "du_phong": du_phong, "goi": goi, "so_goi": so_goi, "han": han, "ghi_chu": ghi_chu}
     return dong, meta
 
 
 def _viet_ly_do(dong, meta):
     dv = dong["don_vi"]
+    if meta.get("chi_bu"):
+        return (f"Tồn {_so(meta['ton'])} {dv} vẫn đủ, đặt sẵn {_so(dong['so_luong'])} {dv} (dùng khoảng "
+                f"{_so(dong['so_luong'] / meta['tb'])} ngày); " + "; ".join(meta["ghi_chu"]))
     cau = f"Tồn {_so(meta['ton'])} {dv}"
     if meta["dang_ve"] > 0:
         cau += f" (đang về {_so(meta['dang_ve'])} {dv})"
@@ -255,8 +261,11 @@ def _viet_ly_do(dong, meta):
 
 
 # ------------------------------------------------------------------ Đơn tối thiểu của NCC
-def _du_don_toi_thieu(cac_dong, ncc):
-    """Mỗi NCC có mức đơn tối thiểu. Tổng tiền dưới mức đó → bù thêm gói vào mặt hàng bền nhất."""
+def _du_don_toi_thieu(cac_dong, ncc, nguon=None):
+    """Mỗi NCC có mức đơn tối thiểu. Chưa đủ thì bù thêm gói vào món quán DÙNG NHANH NHẤT của NCC đó
+    (phần bù hết sớm nhất), kể cả món chưa có trong đơn. Không bù món để không kịp dùng trước hạn.
+    nguon: {ma_nl: (nl, dùng mỗi ngày, tồn + đang về, bảng giá của món)}"""
+    nguon = nguon or {}
     theo_ncc = {}
     for dong, meta in cac_dong:
         theo_ncc.setdefault(dong["ma_ncc"], []).append((dong, meta))
@@ -265,15 +274,59 @@ def _du_don_toi_thieu(cac_dong, ncc):
         tong = sum(d["thanh_tien"] for d, _ in nhom)
         if tong >= toi_thieu:
             continue
-        dong, meta = max(nhom, key=lambda x: (x[1]["han"], -x[0]["don_gia"]))
-        gia_1_goi = meta["goi"] * dong["don_gia"]
-        if gia_1_goi <= 0:
+        ung_vien = [(d, m, True) for d, m in nhom]
+        dat_roi = {d["ma_nl"] for d, _ in cac_dong}
+        for ma_nl, (nl, tb, kha_dung, gia_nl) in nguon.items():
+            g = gia_nl[gia_nl["ma_ncc"] == ma_ncc]
+            if ma_nl in dat_roi or g.empty or tb <= 0:
+                continue
+            g = g.iloc[0]
+            gia = int(round(float(g["don_gia_vnd"]) * (1 - ncc[ma_ncc]["chiet_khau"])))
+            goi = _so_hay(g.get("so_luong_dat_toi_thieu"), 1.0) or 1.0
+            ung_vien.append(({"ma_nl": ma_nl, "ten_nl": nl["ten_nl"], "ma_ncc": ma_ncc, "so_luong": 0.0, "don_vi": nl["don_vi_mua"],
+                              "don_gia": gia, "thanh_tien": 0, "ngay_giao": nhom[0][0]["ngay_giao"], "ly_do": ""},
+                             {"ton": kha_dung, "dang_ve": 0.0, "goi": goi, "so_goi": 0, "han": _so_hay(nl["han_dung_ngay"], 365),
+                              "tb": tb, "kha_dung": kha_dung, "ghi_chu": [], "chi_bu": True}, False))
+        tot = None
+        for dong, meta, co_san in ung_vien:
+            gia_1_goi = meta["goi"] * dong["don_gia"]
+            if gia_1_goi <= 0 or meta["tb"] <= 0:
+                continue
+            them = max(1, math.ceil((toi_thieu - tong) / gia_1_goi - SAI_SO))
+            so_ngay_bu = them * meta["goi"] / meta["tb"]
+            du_toi = (meta["kha_dung"] + dong["so_luong"]) / meta["tb"] + so_ngay_bu
+            khoa = (du_toi > meta["han"], so_ngay_bu)          # ưu tiên món dùng kịp hạn, rồi tới món hết nhanh nhất
+            if tot is None or khoa < tot[0]:
+                tot = (khoa, dong, meta, them, co_san)
+        if tot is None:
             continue
-        them = max(1, math.ceil((toi_thieu - tong) / gia_1_goi - SAI_SO))
+        _, dong, meta, them, co_san = tot
         dong["so_luong"] += them * meta["goi"]
         dong["thanh_tien"] = int(round(dong["so_luong"] * dong["don_gia"]))
         meta["so_goi"] += them
         meta["ghi_chu"].append(f"bù thêm {them} gói cho đủ đơn tối thiểu {_tien(toi_thieu)} của {ma_ncc}")
+        if not co_san:
+            cac_dong.append((dong, meta))
+
+
+def du_dung_may_ngay(du_bao: pd.DataFrame, ton_kho: pd.DataFrame) -> dict:
+    """{ma_nl: số ngày đủ dùng}, tính bằng CHÍNH dự báo mà agent dùng để đặt hàng. Trang kho gọi hàm này."""
+    nhu_cau = _nhu_cau_theo_nl(du_bao, luu_tru.doc_bang("DinhLuong"), luu_tru.doc_bang("NguyenLieu").set_index("ma_nl"))
+    ket_qua = {}
+    for ma_nl, (con, _) in _doc_ton(ton_kho).items():
+        moi_ngay = [v[0] for _, v in sorted(nhu_cau.get(ma_nl, {}).items())]
+        if sum(moi_ngay) <= 0:
+            continue
+        so = 0.0
+        for dung in moi_ngay:
+            if con < dung:
+                so += con / dung
+                con = 0.0
+                break
+            con -= dung
+            so += 1
+        ket_qua[ma_nl] = so + con / (sum(moi_ngay) / len(moi_ngay))
+    return ket_qua
 
 
 # ------------------------------------------------------------------ Hàm chính
@@ -285,15 +338,16 @@ def lap_don(du_bao: pd.DataFrame, ton_kho: pd.DataFrame, ngay: date) -> list:
     nhu_cau = _nhu_cau_theo_nl(du_bao, dinh_luong, nguyen_lieu)
     ton = _doc_ton(ton_kho)
 
-    cac_dong = []
+    cac_dong, nguon = [], {}
     for ma_nl, ngay_dung in nhu_cau.items():
         ton_nl, dang_ve = ton.get(ma_nl, (0.0, 0.0))
         gia_nl = bang_gia[bang_gia["ma_nl"] == ma_nl]
         ket_qua = _lap_mot_dong(ma_nl, nguyen_lieu.loc[ma_nl], ngay_dung, ton_nl, dang_ve, gia_nl, ncc, ngay)
+        nguon[ma_nl] = (nguyen_lieu.loc[ma_nl], sum(v[0] for v in ngay_dung.values()) / len(ngay_dung), ton_nl + dang_ve, gia_nl)
         if ket_qua:
             cac_dong.append(ket_qua)
 
-    _du_don_toi_thieu(cac_dong, ncc)
+    _du_don_toi_thieu(cac_dong, ncc, nguon)
     don = []
     for dong, meta in cac_dong:
         dong["ly_do"] = _viet_ly_do(dong, meta)

@@ -23,6 +23,7 @@ def dung_ban_sao():
     sao = Path(tempfile.mkdtemp()) / cau_hinh.FILE_EXCEL.name
     shutil.copyfile(cau_hinh.FILE_EXCEL, sao)
     cau_hinh.FILE_EXCEL = sao
+    cau_hinh.DANG_DEMO = True
 
 
 def thu():
@@ -46,8 +47,7 @@ if __name__ == "__main__":
     else:
         if "--demo" in sys.argv:
             dung_ban_sao()
-            vong_21h.DON_DEMO = True
-            print("CHẾ ĐỘ DEMO: nhắn 'chạy ngay' ra đơn 900kg bột. Tắt rồi bật lại là về từ đầu.")
+            print("CHẾ ĐỘ DEMO: nhắn 'chạy ngay', 'sang ngày mai' hoặc 'tua tới 14/07'. Tắt rồi bật lại là về từ đầu.")
         print(cau_hinh.tom_tat())
         print("Bot đang chạy. Ctrl+C để tắt.")
         chay_bot(xu_ly_nut, xu_ly_anh, xu_ly_chu,

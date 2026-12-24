@@ -131,6 +131,11 @@ def kho_hom_nay(hom_nay) -> pd.DataFrame:
     dung = num(d["dung_tb_ngay_theo_don_vi_mua"])
     d["ton"] = num(d["ton_hien_tai"])
     d["du_ngay"] = d["ton"] / dung.where(dung > 0)
+    try:                                # cùng dự báo, cùng cách đếm với agent Mua hàng nên hai bên không nói ngược nhau
+        from agents.mua_hang import du_dung_may_ngay
+        d["du_ngay"] = d["ma_nl"].map(du_dung_may_ngay(chung.du_bao_7_ngay(hom_nay + timedelta(days=1)), d)).fillna(d["du_ngay"])
+    except Exception as loi:
+        print("⚠️ Trang kho chưa dùng được dự báo, tạm tính theo mức dùng trung bình:", loi)
 
     def tinh_trang(r):
         if pd.notna(r["du_ngay"]) and r["du_ngay"] <= SO_NGAY_SAP_HET:
@@ -170,8 +175,39 @@ def khoi_hero(hom_nay):
     ve(hero("Sổ tay chủ tiệm", esc(cau_hinh.TEN_QUAN),
             f"Ngày của quán: {ngay_day_du(hom_nay)}{gia_lap} · cập nhật {cau_hinh.bay_gio():%H:%M}",
             [("croissant", 104, 54), ("cupcake", 136, 62), ("banh_lat", 104, 54)]))
-    if st.button("Làm mới"):
+    if cau_hinh.DANG_DEMO:
+        may_thoi_gian(hom_nay)
+    elif st.button("Làm mới"):
         st.cache_data.clear()
+        st.rerun()
+
+
+def may_thoi_gian(hom_nay):
+    """Chỉ hiện khi --demo: cho quán sống tiếp từng ngày trên số bán thật, agent tự lập đơn mỗi tối."""
+    if cau_hinh.MA_WEB and not st.session_state.get("chat_da_vao"):
+        ve('<div class="chu-thich">Mở khung chat và nhập mã chủ quán để tua ngày.</div>')
+        return
+    from bot import xu_ly
+    from mo_phong import dong_ho
+    loi = None                          # None = chưa bấm gì
+    with st.container(key="tua_ngay"):
+        a, b, c, d = st.columns([1.25, 1, 0.65, 1.3], vertical_alignment="bottom", gap="small")
+        het = hom_nay >= dong_ho.NGAY_CUOI
+        if a.button("☀️ Sang ngày mai", disabled=het):
+            with st.spinner("Đội agent đang làm..."):
+                loi = dong_ho.sang_ngay_moi()
+        dich = b.date_input("Tua tới", value=min(hom_nay + timedelta(days=7), dong_ho.NGAY_CUOI), min_value=hom_nay,
+                            max_value=dong_ho.NGAY_CUOI, format="DD/MM/YYYY", key=f"tua_{hom_nay}", disabled=het)
+        if c.button("⏩ Tua", disabled=het):
+            thanh_tua = st.progress(0.0, "Đang tua...")
+            loi = dong_ho.tua_toi(dich, lambda p, n: thanh_tua.progress(min(p, 1.0), f"Đang chạy tối {n:%d/%m}"))
+        if d.button("🧪 Thử đơn sai 900 kg"):
+            loi = xu_ly.xu_ly_chu("thử đơn lỗi")
+    if loi:
+        import thong_bao
+        thong_bao.vao_hop_thu("bot", loi)
+    if loi is not None:
+        chung.doc.clear()
         st.rerun()
 
 
@@ -265,7 +301,7 @@ def khoi_chuoi_logic(don, kho, tt, dbao, pct_sau):
     ve(f'<div class="the"><div class="chuoi">{html}</div></div>')
 
 
-def khoi_kho(kho, hom_nay, dat_bu):
+def khoi_kho(kho, hom_nay, dat_bu, co_don=False):
     ve(tieu_muc("01", "Kho: món cần để ý", f"tồn cuối ngày {ngay_day_du(hom_nay)}"))
     ca = kho[kho["tinh_trang"].isin(["het", "hu"])]
 
@@ -276,7 +312,7 @@ def khoi_kho(kho, hom_nay, dat_bu):
         if pd.notna(r["du_ngay"]):
             chi_tiet += f" · đủ {so_gon(r['du_ngay'], 1)} ngày"
         if tt == "het":
-            chip = nhan("on", "Sắp hết · đã đặt bù") if bu else nhan("de_y", "Sắp hết · chưa đặt")
+            chip = nhan("on", "Sắp hết · đã đặt bù") if bu else nhan("de_y", "Sắp hết · chưa đặt" if co_don else "Sắp hết · chờ đơn tối nay")
         elif tt == "hu":
             chip = nhan("de_y", "Sắp hư")
             chi_tiet = (f"còn {so_gon(r['ton'])} {esc(r['don_vi_mua'])} · dùng hết sau {so_gon(r['du_ngay'], 1)} ngày, "
@@ -376,7 +412,7 @@ def hien_thi():
     khoi_chuoi_logic(don, kho, tt, db, pct_sau)
     if kho is not None:
         dat_bu = set(kho.loc[num(kho["dang_ve"]).fillna(0) > 0, "ma_nl"]) | da_gui | (don["ma_nl_set"] if don else set())
-        khoi_kho(kho, hom_nay, dat_bu)
+        khoi_kho(kho, hom_nay, dat_bu, bool(don))
     if tt:
         khoi_tien(tt, don)
     if db:

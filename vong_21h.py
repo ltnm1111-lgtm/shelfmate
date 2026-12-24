@@ -18,7 +18,7 @@ import luu_tru
 from agents import du_bao, kiem_soat, mua_hang
 from thong_bao import gui
 
-DON_DEMO = False     # chay_local.py --demo bật lên: dùng đơn 900kg bột dựng sẵn thay cho đơn agent lập
+DON_DEMO = False     # True = dùng đơn 900kg bột dựng sẵn thay cho đơn agent lập (chỉ để thử Kiểm soát)
 
 
 def ton_kho_hien_tai(ngay: date) -> pd.DataFrame:
@@ -27,7 +27,7 @@ def ton_kho_hien_tai(ngay: date) -> pd.DataFrame:
     return doc_ton_kho(ngay)
 
 
-def chay_vong(ngay: date = None, tu_duyet: bool = False) -> list:
+def chay_vong(ngay: date = None, tu_duyet: bool = False, don_mau: bool = False) -> list:
     ngay = ngay or cau_hinh.hom_nay()
     ma_don = f"D{ngay:%Y%m%d}"
 
@@ -38,22 +38,33 @@ def chay_vong(ngay: date = None, tu_duyet: bool = False) -> list:
             gui(f"Đơn tối {ngay:%d/%m} chị đã duyệt rồi, em không lập lại nha.")
             return da_gui.to_dict("records")
 
-    if DON_DEMO and not tu_duyet:
+    viec = []
+    if (DON_DEMO or don_mau) and not tu_duyet:
         mau = cau_hinh.THU_MUC_GOC / "du_lieu" / "don_bat_thuong.json"
         don = json.loads(mau.read_text(encoding="utf-8"))
+        for d in don:
+            d["ngay_giao"] = str(ngay + timedelta(days=1))
+        viec.append(("mua_hang", "Đơn sai cố ý để thử Kiểm soát", "Dựng sẵn, không phải agent lập"))
     else:
         bang_du_bao = du_bao.du_bao(ngay + timedelta(days=1), so_ngay=7)
         don = mua_hang.lap_don(bang_du_bao, ton_kho_hien_tai(ngay), ngay)
+        mai = bang_du_bao[pd.to_datetime(bang_du_bao["ngay"]).dt.date == ngay + timedelta(days=1)]["du_bao"].sum()
+        viec.append(("du_bao", "Dự báo ngày mai", f"{mai:.0f} cái"))
+        viec.append(("mua_hang", "Lập đơn từ dự báo và tồn kho", f"{len(don)} món" if don else "Tồn kho đủ, không đặt"))
     don = kiem_soat.soat(don)
 
-    trang_thai = "da_duyet" if tu_duyet else "cho_duyet"
+    n_chan, n_cb = (sum(d["muc"] == m for d in don) for m in ("chan", "canh_bao"))
+    viec.append(("kiem_soat", "Soát đơn theo 4 luật",
+                 f"{n_chan} món bị chặn, {n_cb} lưu ý" if n_chan or n_cb else "Ổn"))
     cu = luu_tru.doc_bang("DonDeXuat")
     if not cu.empty:
         cu = cu[cu["ma_don"] != ma_don]
-    moi = pd.DataFrame([{**d, "ma_don": ma_don, "ngay_lap": str(ngay), "trang_thai": trang_thai}
+    moi = pd.DataFrame([{**d, "ma_don": ma_don, "ngay_lap": str(ngay),
+                         "trang_thai": "cho_duyet" if not tu_duyet else "da_bo" if d["muc"] == "chan" else "da_duyet"}
                         for d in don], columns=luu_tru.BANG_MOI["DonDeXuat"])
     luu_tru.ghi_bang("DonDeXuat", moi if cu.empty else pd.concat([cu, moi], ignore_index=True))
-    luu_tru.ghi_nhat_ky("vong_21h", "lap_don", f"{ma_don}: {len(don)} dòng")
+    luc = cau_hinh.bay_gio().strftime("%H:%M:%S")
+    luu_tru.them_dong("NhatKy", [{"luc": f"{ngay} {luc}", "ai": a, "viec": v, "chi_tiet": c} for a, v, c in viec])
 
     if not tu_duyet:
         if don:

@@ -75,12 +75,17 @@ GIO_NHAC = _env("GIO_NHAC", "22:00")
 NGAN_SACH_TUAN_VND = int(_env("NGAN_SACH_TUAN_VND", "15000000"))  # dự phòng khi chưa đủ dữ liệu doanh thu
 TY_LE_NGAN_SACH = float(_env("TY_LE_NGAN_SACH", "0.30"))  # ngân sách tuần = 30% doanh thu dự kiến (luật 2 Kiểm soát)
 TEN_QUAN = _env("TEN_QUAN", "Tiệm bánh Mây")
+DANG_DEMO = False       # chay_*.py --demo bật lên: đang chạy trên bản sao Excel, được phép tua ngày
 NGAY_GIA_LAP = _env("NGAY_GIA_LAP", "2022-07-03")  # tối 3/7 = điểm bắt đầu 13 tuần test; trống = ngày thật
 
 
 def bay_gio() -> datetime:
-    """Giờ hiện tại theo giờ Việt Nam (server chạy UTC vẫn đúng)."""
-    return datetime.now(MUI_GIO)
+    """Giờ hiện tại theo giờ Việt Nam. Đang giả lập thì lấy ngày của quán, để sổ sách ghi đúng ngày của quán."""
+    gio = datetime.now(MUI_GIO)
+    if NGAY_GIA_LAP:
+        n = date.fromisoformat(NGAY_GIA_LAP)
+        gio = gio.replace(year=n.year, month=n.month, day=n.day)
+    return gio
 
 
 def hom_nay() -> date:

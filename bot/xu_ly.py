@@ -878,7 +878,21 @@ def xu_ly_nut(ma: str) -> str:
     return _tin("Em chưa hiểu nút này, chị xem lại đơn nha.")
 
 
-def _chay_ngay():
+def _tua_ngay(t):
+    """'sang ngày mai' · 'tua tới 14/07'. Trả None nếu không phải lệnh tua."""
+    from datetime import date
+    m = re.fullmatch(r"tua (?:toi|den) (?:ngay )?(\d{1,2})[/ -](\d{1,2})(?:[/ -]\d{4})?", t)
+    if t not in ("sang ngay mai", "sang ngay moi", "qua ngay mai") and not m:
+        return None
+    from mo_phong import dong_ho
+    try:
+        loi = dong_ho.tua_toi(date(cau_hinh.hom_nay().year, int(m[2]), int(m[1]))) if m else dong_ho.sang_ngay_moi()
+    except ValueError:
+        return _tin("Em chưa hiểu ngày này.", "Chị nhắn kiểu “tua tới 14/07” nha.")
+    return _tin(loi) if loi else ""
+
+
+def _chay_ngay(don_mau=False):
     # Bản vòng 21h cũ ghi đè đơn cùng ngày. Không để lệnh chạy lại mở đơn đã gửi.
     ma = f"D{cau_hinh.hom_nay():%Y%m%d}"
     don = _doc_don()
@@ -890,7 +904,7 @@ def _chay_ngay():
         chay = getattr(vong_21h, "chay_vong", None)
         if not callable(chay):
             return _tin("Phần lập đơn chưa sẵn sàng.")
-        chay()
+        chay(don_mau=True) if don_mau else chay()
         return ""
     except Exception as loi:
         _nhat_ky("chay_ngay_LOI", loi)
@@ -909,6 +923,11 @@ def xu_ly_chu(chu: str) -> str:
     t = _khoa(chu)
     if t == "chay ngay" or chu.lower() == "/chay":
         return _chay_ngay()
+    if t in ("thu don loi", "thu don sai"):
+        return _chay_ngay(don_mau=True)
+    tua = _tua_ngay(_bo_dau(chu).lower())
+    if tua is not None:
+        return tua
     if t in ("don toi nay", "don", "xem don"):
         return _xem_don()
     if t == "gui hoa don":

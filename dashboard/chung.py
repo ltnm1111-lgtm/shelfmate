@@ -2,6 +2,7 @@
 
 Chỉ ĐỌC dữ liệu qua luu_tru.doc_bang. Không ghi file, không gọi AI.
 """
+import json
 import html as _html
 import re
 import sys
@@ -302,21 +303,37 @@ def mo_phong() -> dict:
 
 
 # ------------------------------------------------------------------ đội agent: sự kiện của 1 đêm
-def su_kien_mau() -> list:
-    """Bộ sự kiện MẪU (đêm 03/07) dùng khi chưa có nhật ký thật."""
-    return [
-        {"gio": "21:00:01", "agent": "du_bao", "viec": "Dự báo bán 7 ngày tới", "ket_qua": "3.370 cái trong 7 ngày"},
-        {"gio": "21:00:02", "agent": "mua_hang", "viec": "Lập đơn đề xuất từ tồn kho và dự báo",
-         "ket_qua": "3 dòng: bột mì 50 kg, sô-cô-la 2 kg, chả lụa 1 kg · 1,6 triệu"},
-        {"gio": "21:00:03", "agent": "kiem_soat", "viec": "Soát đơn theo 4 luật", "ket_qua": "Ổn, không có cảnh báo"},
-        {"gio": "21:00:04", "agent": "chu_quan", "viec": "Gửi đơn qua Telegram", "ket_qua": "Chờ Duyệt / Sửa / Bỏ"},
-        {"gio": "21:02:40", "agent": "chu_quan", "viec": "Chủ quán bấm Duyệt", "ket_qua": "Đơn D20220703 đã duyệt"},
-        {"gio": "21:02:41", "agent": "lien_lac_ncc", "viec": "Soạn tin đặt hàng gửi Bơ Sữa Minh Anh",
-         "ket_qua": "Tin theo mẫu cố định, đã gửi"},
-        {"gio": "21:05:12", "agent": "nha_cung_cap", "viec": "Nhà cung cấp trả lời", "ket_qua": "“Mai em giao thiếu nha chị”"},
-        {"gio": "21:05:13", "agent": "lien_lac_ncc", "viec": "AI xếp loại tin trả lời", "ket_qua": "Giao thiếu → báo chủ quán"},
-        {"gio": "21:09:02", "agent": "thu_kho", "viec": "Đọc ảnh hóa đơn", "ket_qua": "3 dòng, chờ chủ quán xác nhận"},
-    ]
+@st.cache_data(show_spinner=False)
+def nhat_ky_89_dem() -> list:
+    """89 đêm agent đã chạy thật (mo_phong/xuat_dashboard.py ghi ra), kèm chuyện xảy ra hôm sau."""
+    return json.loads((cau_hinh.THU_MUC_GOC / "mo_phong" / "nhat_ky_89_dem.json").read_text(encoding="utf-8"))
+
+
+def su_kien_da_chay(r: dict) -> list:
+    """1 đêm trong 89 đêm → các bước theo đúng thứ tự, lấy từ kết quả agent, không viết sẵn."""
+    toi, mai = pd.Timestamp(r["ngay"]), pd.Timestamp(r["ngay"]) + pd.Timedelta(days=1)
+    ke = lambda ds, n=4: ", ".join(f"{d['ten']} {so_gon(d['sl'])} {d['dv']}" for d in ds[:n]) + (f" và {len(ds) - n} món nữa" if len(ds) > n else "")
+    don = sorted(r["don"], key=lambda d: -d["thanh_tien"])
+    dem, sang, het = f"21h {ngay_ngan(toi)}", f"Sáng {ngay_ngan(mai)}", f"Hết ngày {ngay_ngan(mai)}"
+    ra = [{"gio": dem, "agent": "du_bao", "viec": f"Đoán ngày mai bán {so_vn(r['du_bao'])} cái", "ket_qua": "Chỉ nhìn số bán tới tối nay"}]
+    if not don:
+        ra.append({"gio": dem, "agent": "mua_hang", "viec": "Không đặt gì", "ket_qua": "Kho còn đủ"})
+    else:
+        ten = doc("NhaCungCap").set_index("ma_ncc")["ten_ncc"].str.replace(r"\s*\(.*\)", "", regex=True).to_dict()
+        ra.append({"gio": dem, "agent": "mua_hang", "viec": f"Lập đơn {len(don)} món, {tien(sum(d['thanh_tien'] for d in don))}",
+                   "ket_qua": ke([{"ten": d["ten_nl"], "sl": d["so_luong"], "dv": d["don_vi"]} for d in don])})
+        luu_y = [d for d in don if d["muc"] != "on"]
+        ra.append({"gio": dem, "agent": "kiem_soat", "viec": f"Soát 4 luật: {len(luu_y)} món cần để ý" if luu_y else "Soát 4 luật: ổn",
+                   "ket_qua": ", ".join(d["ten_nl"] for d in luu_y) or "Không có cảnh báo"})
+        ra.append({"gio": dem, "agent": "chu_quan", "viec": "Duyệt đơn", "ket_qua": "Giả định: chủ quán duyệt mọi đơn"})
+        ra.append({"gio": dem, "agent": "lien_lac_ncc", "viec": f"Soạn tin cho {len(r['tin'])} nhà cung cấp", "ket_qua": ", ".join(ten.get(m, m) for m in r["tin"])})
+    if r["nhan"]:
+        ra.append({"gio": sang, "agent": "nha_cung_cap", "viec": f"Giao {len(r['nhan'])} món", "ket_qua": "Giả định: giao đủ, đúng hẹn"})
+    kq = "Hụt " + ke(r["thieu"]) if r["thieu"] else "Không hụt món nào"
+    if r["huy"]:
+        kq += " · hết hạn phải bỏ " + ke(r["huy"])
+    ra.append({"gio": het, "agent": "thu_kho", "viec": f"Chốt kho: bán thật {so_vn(r['ban_that'])} cái", "ket_qua": kq})
+    return ra
 
 
 _TU_KHOA_VAI = [  # (từ khóa trong cột ai/viec, vai) – xét từ trên xuống
@@ -419,17 +436,3 @@ def ngay_co_nhat_ky() -> list:
         if cot in b.columns:
             ung_vien |= {str(x)[:10] for x in b[cot].dropna() if len(str(x)) >= 10}
     return sorted((n for n in ung_vien if su_kien_dem(n)), reverse=True)
-
-
-def tong_thoi_gian(su_kien: list) -> str:
-    gio = [s["gio"] for s in su_kien if re.fullmatch(r"\d\d:\d\d:\d\d", str(s["gio"]))]
-    if len(gio) < 2:
-        return "—"
-
-    def giay(x):
-        h, m, s = (int(p) for p in x.split(":"))
-        return h * 3600 + m * 60 + s
-    t = max(giay(gio[-1]) - giay(gio[0]), 0)
-    if t < 60:
-        return f"{t} giây"
-    return f"{t // 60} phút" + (f" {t % 60} giây" if t % 60 else "")

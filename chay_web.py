@@ -1,7 +1,7 @@
 """Chạy Dashboard + khung chat của chủ quán + bot nhà cung cấp trong MỘT chương trình.
 
     python chay_web.py           # dữ liệu thật
-    python chay_web.py --demo    # đơn 900kg bột dựng sẵn, chạy trên bản sao Excel
+    python chay_web.py --demo    # chạy trên bản sao Excel, tua ngày được
 
 Chủ quán chat ngay trên web. Nhà cung cấp nhắn qua Zalo (ZALO_BOT_TOKEN) hoặc Telegram (TELEGRAM_TOKEN).
 Đừng chạy cùng lúc với chay_local.py: hai chương trình dùng chung một bot sẽ đá nhau.
@@ -39,8 +39,7 @@ def _hen_gio():
 def main():
     if "--demo" in sys.argv:
         chay_local.dung_ban_sao()
-        vong_21h.DON_DEMO = True
-        print("CHẾ ĐỘ DEMO: nhắn 'chạy ngay' trong khung chat ra đơn 900kg bột.")
+        print("CHẾ ĐỘ DEMO: bắt đầu từ tối 03/07/2022, tua ngày được tới 30/09. Tắt rồi bật lại là về từ đầu.")
     thong_bao.CHU_TREN_WEB = True
     os.environ["SHELFMATE_CHAT"] = "1"
     luu_tru.bat_ghi_nen()

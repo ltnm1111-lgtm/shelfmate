@@ -8,6 +8,7 @@ Giao kèo:
 
 4 luật (dính nhiều luật → lấy mức nặng nhất, ghi đủ lý do):
     1. Số lượng > 3 lần trung bình 4 tuần trước của nguyên liệu đó      → canh_bao
+       Gấp 10 lần trở lên (hay gặp khi gõ dư số 0)                       → chan
     2. Tổng chi tuần > ngân sách co giãn theo doanh thu                  → canh_bao
        Tổng chi tuần > 130% ngân sách                                    → chan  (áp cho cả đơn)
     3. Số lượng > lượng dùng kịp trước hạn:
@@ -29,6 +30,7 @@ import cau_hinh
 import luu_tru
 
 HE_SO_GAP_BA = 3            # luật 1
+HE_SO_GO_NHAM = 10          # luật 1: gấp 10 lần thường là gõ dư số 0 → chặn, dù ngân sách còn nhiều
 SO_NGAY_LICH_SU = 28        # 4 tuần
 SO_NGAY_TOI_THIEU = 7       # ít hơn 7 ngày dữ liệu thì trung bình bị nhiễu → dùng TonKhoBanDau
 NGUONG_TANG_GIA = 0.05      # luật 4: 5%
@@ -304,7 +306,7 @@ def soat(don: list) -> list:
         # Luật 1: gấp 3 lần bình thường → cảnh báo
         tb = _trung_binh_4_tuan(ma_nl, hom_nay, don_cu, ton_kho)
         if tb and so_luong > HE_SO_GAP_BA * tb:
-            loi.append(("canh_bao",
+            loi.append(("chan" if so_luong >= HE_SO_GO_NHAM * tb else "canh_bao",
                         f"{ten}: đặt {_sl(so_luong)} {dv}, gấp {so_luong / tb:.1f} lần mức "
                         f"trung bình 4 tuần trước ({_sl(tb)} {dv}/lần)."))
 

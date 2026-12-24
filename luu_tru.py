@@ -13,7 +13,8 @@ import os
 import shutil
 import time
 from io import BytesIO
-from threading import Event, Lock, Thread
+from contextlib import contextmanager
+from threading import Event, Lock, Thread, local
 
 import pandas as pd
 
@@ -170,9 +171,36 @@ def _sheet_ghi(ten, df):
     ws.update([list(df.columns)] + du_lieu.values.tolist())
 
 
+# ------------------------------------------------------------------ Gom nhiều lần ghi
+_rieng = local()
+
+
+@contextmanager
+def gom_ghi():
+    """Trong khối này, luồng hiện tại đọc/ghi bảng trong RAM; ra khỏi khối mới ghi thật một lần. Dùng khi tua nhiều ngày."""
+    _rieng.bang, _rieng.sua = {}, set()
+    try:
+        yield
+        bang, sua = _rieng.bang, _rieng.sua
+        _rieng.bang = None
+        for ten in sua:
+            ghi_bang(ten, bang[ten])
+    finally:
+        _rieng.bang = None
+
+
 # ------------------------------------------------------------------ Hàm dùng chung
 def doc_bang(ten: str) -> pd.DataFrame:
     """Đọc 1 bảng, trả DataFrame."""
+    tam = getattr(_rieng, "bang", None)
+    if tam is not None:
+        if ten not in tam:
+            _rieng.bang = None
+            try:
+                tam[ten] = doc_bang(ten)
+            finally:
+                _rieng.bang = tam
+        return tam[ten].copy()
     with _khoa:
         df = _sheet_doc(ten) if cau_hinh.LUU_TRU == "sheet" else _excel_doc(ten)
     for cot in df.columns:            # cột chữ đang trống → để "" thay vì NaN số
@@ -183,6 +211,11 @@ def doc_bang(ten: str) -> pd.DataFrame:
 
 def ghi_bang(ten: str, df: pd.DataFrame) -> None:
     """Ghi đè cả bảng."""
+    tam = getattr(_rieng, "bang", None)
+    if tam is not None:
+        tam[ten] = df.copy()
+        _rieng.sua.add(ten)
+        return
     with _khoa:
         if cau_hinh.LUU_TRU == "sheet":
             _sheet_ghi(ten, df)

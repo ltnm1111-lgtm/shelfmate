@@ -3,6 +3,7 @@
 Chỉ ĐỌC dữ liệu. Mọi con số do Python tính (chung.mo_phong, kiem_soat.soat); AI không tạo con số nào.
 """
 import json
+import re
 import time
 
 import pandas as pd
@@ -123,7 +124,7 @@ def ve_doi_agent(su_kien: list, buoc_hien_tai: int, khung=None) -> None:
     (khung if khung is not None else st).markdown(html, unsafe_allow_html=True)
 
 
-def html_nhat_ky(su_kien: list, buoc: int, ngay_hien: str, la_mau: bool) -> str:
+def html_nhat_ky(su_kien: list, buoc: int, ngay_hien: str) -> str:
     dong = []
     for i, s in enumerate(su_kien):
         if i == buoc:
@@ -136,59 +137,118 @@ def html_nhat_ky(su_kien: list, buoc: int, ngay_hien: str, la_mau: bool) -> str:
             f'<div style="padding:8px 10px;border-bottom:1px solid {MAU["luoi"]};background:{nen};font-weight:{dam};color:{mau};border-radius:6px">'
             f'<div style="font-size:16px;line-height:1.45;overflow-wrap:anywhere">{esc(s["gio"])} · {esc(VAI_TRO.get(s["agent"], s["agent"]))} · {esc(s["viec"])}</div>'
             f'<div style="font-size:13px;color:{MAU["phu"]};font-weight:400;overflow-wrap:anywhere">{esc(s["ket_qua"])}</div></div>')
-    mau_ghi = '<span class="chu-thich"> · dữ liệu mẫu</span>' if la_mau else ""
-    return (f'<div class="noi-dung" style="font-weight:600;margin-bottom:6px">Nhật ký đêm {esc(ngay_hien)}{mau_ghi}</div>'
+    return (f'<div class="noi-dung" style="font-weight:600;margin-bottom:6px">Nhật ký đêm {esc(ngay_hien)}</div>'
             + "".join(dong))
 
 
-def khoi_2_doi_agent():
-    ve(tieu_muc("02", "Đội agent làm việc", "phát lại từng bước"))
-    that = chung.ngay_co_nhat_ky()
-    lua_chon = that + ["mau"]
-    cot_trai, cot_phai = st.columns(2, gap="large")
-    with cot_phai:
-        chon = st.selectbox("Chọn đêm", lua_chon, index=0,
-                            format_func=lambda k: "Đêm 03/07/2022 (dữ liệu mẫu)" if k == "mau" else f"Đêm {ngay_day_du(k)}")
-        khung_nhat_ky = st.empty()
-    su_kien = chung.su_kien_mau() if chon == "mau" else chung.su_kien_dem(chon)
-    la_mau = chon == "mau"
-    ngay_hien = "03/07" if la_mau else ngay_ngan(chon)
-    n = len(su_kien)
-    khoa = f"buoc_{chon}"
-    if khoa not in st.session_state:
-        st.session_state[khoa] = n               # mở trang: hiện bản đã xong, bấm nút để xem lại từng bước
+def _chon_dem(ngay):
+    st.session_state["dem_xem"] = ngay
 
+
+def _dem_hut_ke_tiep(cac):
+    hut = [r["ngay"] for r in cac if r["thieu"]]
+    sau = [n for n in hut if n > st.session_state.get("dem_xem", "")]
+    _chon_dem((sau or hut or [cac[0]["ngay"]])[0])
+
+
+def khoi_2_doi_agent():
+    cac = chung.nhat_ky_89_dem()
+    ve(tieu_muc("02", f"Đội agent chạy thật {len(cac)} đêm", "chọn đêm bất kỳ, xem từng bước"))
+    ve('<div class="chu-thich" style="font-size:14px">Mỗi đêm agent chỉ được nhìn số bán tới tối đó, sau đó mới mở số bán thật của ngày mai ra chấm. '
+       'Số bán lấy từ một tiệm bánh ở Pháp (Kaggle). Giả định chủ quán duyệt mọi đơn và nhà cung cấp giao đủ.</div>')
+    vua_chay = chung.ngay_co_nhat_ky()
+    nguon = "da_chay"
+    if vua_chay:
+        nguon = st.radio("Xem", ["da_chay", "vua_chay"], horizontal=True, key="nguon_dem", label_visibility="collapsed",
+                         format_func={"da_chay": f"{len(cac)} đêm đã chạy", "vua_chay": "Đêm vừa chạy trên máy này"}.get)
+    if nguon == "vua_chay":
+        chon = st.selectbox("Chọn đêm", vua_chay, format_func=lambda k: f"Đêm {ngay_day_du(k)}")
+        su_kien, r = chung.su_kien_dem(chon), None
+    else:
+        theo_ngay = {r["ngay"]: r for r in cac}
+        st.session_state.setdefault("dem_xem", cac[0]["ngay"])
+        chon = st.select_slider("Kéo để chọn đêm", list(theo_ngay), key="dem_xem", format_func=ngay_ngan)
+        a, b, c = st.columns(3)
+        a.button("Đêm đầu tiên 03/07", on_click=_chon_dem, args=(cac[0]["ngay"],))
+        b.button("Đêm trước lễ 14/07", on_click=_chon_dem, args=("2022-07-13",))
+        c.button("Đêm bị hụt hàng kế tiếp ›", on_click=_dem_hut_ke_tiep, args=(cac,))
+        r = theo_ngay[chon]
+        su_kien = chung.su_kien_da_chay(r)
+    n = len(su_kien)
+    khoa = f"buoc_{nguon}_{chon}"
+    st.session_state.setdefault(khoa, n)         # mở trang: hiện bản đã xong, bấm nút để xem lại từng bước
+
+    cot_trai, cot_phai = st.columns(2, gap="large")
+    khung_nhat_ky = cot_phai.empty()
     with cot_trai:
         b1, b2 = st.columns(2)
         chay = b1.button("Xem đội làm việc", key="chay_doi")
         tung = b2.button("Từng bước ›", key="tung_buoc")
         khung_so_do = st.empty()
         khung_chu = st.empty()
-        st.markdown('<div class="chu-thich">Python tính mọi con số · AI chỉ đọc, hiểu, diễn đạt.</div>', unsafe_allow_html=True)
 
     def ve_buoc(b: int):
         ve_doi_agent(su_kien, b, khung_so_do)
-        if b < n:
-            s = su_kien[b]
-            khung_chu.markdown(f'<div class="noi-dung"><b>{esc(VAI_TRO.get(s["agent"], s["agent"]))}</b> — {esc(s["viec"])}</div>',
-                               unsafe_allow_html=True)
-        else:
-            khung_chu.markdown(f'<div class="noi-dung"><b>Xong · {esc(chung.tong_thoi_gian(su_kien))}</b></div>',
-                               unsafe_allow_html=True)
-        khung_nhat_ky.markdown(html_nhat_ky(su_kien, b, ngay_hien, la_mau), unsafe_allow_html=True)
+        cau = su_kien[b] if b < n else su_kien[-1]
+        khung_chu.markdown(f'<div class="noi-dung"><b>{esc(VAI_TRO.get(cau["agent"], cau["agent"]))}</b>: {esc(cau["viec"])}. {esc(cau["ket_qua"])}</div>',
+                           unsafe_allow_html=True)
+        khung_nhat_ky.markdown(html_nhat_ky(su_kien, b, ngay_ngan(chon)), unsafe_allow_html=True)
 
     if chay:
         for b in range(n):
             ve_buoc(b)
             time.sleep(BUOC_GIAY)
         st.session_state[khoa] = n
-        ve_buoc(n)
     elif tung:
         hien = st.session_state[khoa]
         st.session_state[khoa] = 0 if hien >= n else hien + 1
-        ve_buoc(st.session_state[khoa])
-    else:
-        ve_buoc(st.session_state[khoa])
+    ve_buoc(st.session_state[khoa])
+    if r and r["don"]:
+        _vi_sao(r)
+    if nguon == "da_chay":
+        _the_bieu_do("bd_dem", lambda: an_toan("Dự báo và bán thật", bd_du_bao_89, cac))
+
+
+def _vi_sao(r):
+    """Lý do từng món do agent Mua hàng tự viết, và tin nhắn thật mà agent Liên lạc soạn."""
+    ten = doc_hoac_rong("NhaCungCap").set_index("ma_ncc")["ten_ncc"].str.replace(r"\s*\(.*\)", "", regex=True).to_dict()
+
+    def doi(cau):
+        for ma, t in ten.items():
+            cau = cau.replace(ma, t)
+        return re.sub(r"(\d)\.(\d{1,2})(?!\d)", r"\1,\2", cau)
+    dong = "".join(f'<tr><td>{esc(d["ten_nl"])}</td><td style="white-space:nowrap">{so_gon(d["so_luong"])} {esc(d["don_vi"])}</td>'
+                   f'<td>{esc(doi(d["ly_do"]))}</td></tr>' for d in r["don"])
+    tin = "".join(f'<div class="noi-dung" style="margin-top:10px"><b>{esc(ten.get(m, m))}</b><br>{esc(t).replace(chr(10), "<br>")}</div>'
+                  for m, t in r["tin"].items())
+    ve(f'<div class="the" style="margin:14px 0"><details class="gap" style="margin-top:0;border-top:none;padding-top:0"><summary>Vì sao agent đặt {len(r["don"])} món này</summary>'
+       f'<table class="bang"><thead><tr><th>Món</th><th>Đặt</th><th>Agent giải thích</th></tr></thead><tbody>{dong}</tbody></table></details>'
+       f'<details class="gap"><summary>Tin nhắn gửi {len(r["tin"])} nhà cung cấp</summary>{tin}</details></div>')
+
+
+def bd_du_bao_89(cac):
+    ngay = [pd.Timestamp(r["ngay"]) + pd.Timedelta(days=1) for r in cac]
+    that, doan = [r["ban_that"] for r in cac], [r["du_bao"] for r in cac]
+    lech = sum(abs(a - b) for a, b in zip(that, doan)) / sum(that)
+    hut = [i for i, r in enumerate(cac) if r["thieu"]]
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=ngay, y=that, mode="lines", line=dict(color=MAU["don_gian"], width=3),
+                             hovertemplate="%{x|%d/%m}: bán thật %{y} cái<extra></extra>"))
+    fig.add_trace(go.Scatter(x=ngay, y=doan, mode="lines", line=dict(color=MAU["shelf"], width=2.5),
+                             hovertemplate="%{x|%d/%m}: agent đoán %{y} cái<extra></extra>"))
+    fig.add_trace(go.Scatter(x=[ngay[i] for i in hut], y=[that[i] for i in hut], mode="markers",
+                             marker=dict(size=11, color=MAU["can_sua"], line=dict(color=MAU["the"], width=2)),
+                             text=[", ".join(d["ten"] for d in cac[i]["thieu"]) for i in hut],
+                             hovertemplate="%{x|%d/%m}: hụt %{text}<extra></extra>"))
+    # Nhãn đặt trong vùng trống phía trên, bên phải (sau tháng 8 số bán thấp dần)
+    for k, (chu, mau) in enumerate((("Bán thật", MAU["phu"]), ("Agent đoán", MAU["shelf"]), ("● Ngày bị hụt hàng", MAU["can_sua"]), ("Chạm 0 = tiệm nghỉ", MAU["phu"]))):
+        fig.add_annotation(xref="paper", yref="paper", x=0.99, y=0.98 - k * 0.09, text=f"<b>{chu}</b>", showarrow=False,
+                           xanchor="right", font=dict(size=13, color=mau))
+    khung_bieu_do(fig, f"Mỗi ngày agent đoán lệch trung bình {so_vn(lech * 100, 1)}%, và {len(cac) - len(hut)}/{len(cac)} ngày không hụt món nào",
+                  cao=380, ngat=110)
+    fig.update_xaxes(tickformat="%d/%m", dtick=14 * 86400000, tick0=ngay[0])
+    fig.update_yaxes(rangemode="tozero")
+    ve_bieu_do(fig)
 
 
 # ------------------------------------------------------------------ khối 3: 3 biểu đồ

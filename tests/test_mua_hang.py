@@ -129,8 +129,8 @@ def test_2b_toi_thu_bay_ton_khong_du_cho_chu_nhat(monkeypatch):
       NCC01 về Thứ Hai, trước đó Chủ nhật dùng 7 kg > tồn 5 → KHÔNG kịp.
       NCC02 giao cả Chủ nhật: đặt tối nay, về sáng Chủ nhật 10/7 → kịp (không có ngày nào trước khi hàng về).
       NCC03 rẻ hơn (19.000) nhưng chỉ là dự phòng, và đã có NCC02 kịp → không dùng.
-      Lô sau (đặt Chủ nhật) về Thứ Hai → phủ 1 ngày (Chủ nhật): dùng 7 kg; dự phòng 1 × √1 = 1 kg.
-      Cần đặt = 7 + 1 − 5 = 3 kg → gói 10 kg = 10 kg. Thành tiền 10 × 21.000 = 210.000đ
+      Lô sau (đặt Chủ nhật) về Thứ Hai, phủ thêm 1 ngày → 2 ngày: dùng 14 kg; dự phòng 1 × √2 = 1,4 kg.
+      Cần đặt = 14 + 1,4 − 5 = 10,4 kg → gói 10 kg = 20 kg. Thành tiền 20 × 21.000 = 420.000đ
       (NCC02 không có mức đơn tối thiểu).
     """
     dat_du_lieu(monkeypatch, GIA_BOT_MI)
@@ -141,9 +141,9 @@ def test_2b_toi_thu_bay_ton_khong_du_cho_chu_nhat(monkeypatch):
     d = don[0]
     assert d["ma_ncc"] == "NCC02"
     assert d["ngay_giao"] == "2022-07-10"
-    assert d["so_luong"] == 10.0
+    assert d["so_luong"] == 20.0
     assert d["don_gia"] == 21000
-    assert d["thanh_tien"] == 210000
+    assert d["thanh_tien"] == 420000
     assert "NCC01" in d["ly_do"] and "không kịp" in d["ly_do"]
 
 
