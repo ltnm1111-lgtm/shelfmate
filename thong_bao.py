@@ -34,11 +34,11 @@ def _ban_phim(nut):
 
 # Chủ quán chat trên web (chay_web.py): tin cho chủ quán vào HOP_THU thay vì Telegram.
 CHU_TREN_WEB = False
-HOP_THU = []           # [{"ai": "bot" | "chu", "tin": HTML, "nut": [[(chữ, mã)]] | None}]
+HOP_THU = []           # [{"ai": "bot" | "chu", "tin": HTML, "nut": [[(chữ, mã)]] | None, "anh": JPEG | None}]
 
 
-def vao_hop_thu(ai: str, tin: str, nut=None) -> None:
-    HOP_THU.append({"ai": ai, "tin": tin, "nut": nut})
+def vao_hop_thu(ai: str, tin: str, nut=None, anh: bytes = None) -> None:
+    HOP_THU.append({"ai": ai, "tin": tin, "nut": nut, "anh": anh})
     del HOP_THU[:-200]
 
 

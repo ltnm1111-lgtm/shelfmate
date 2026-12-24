@@ -93,8 +93,28 @@ def phan_tich_don(cho: pd.DataFrame, ncc: dict):
             "viec": viec, "ngay_giao": ngay_giao}
 
 
+def _ton_that(hom_nay):
+    """Cùng cách tính với đội agent (mo_phong/ton_kho.py). None = chưa có đơn hay hóa đơn nào để tính."""
+    don, nhap = doc("DonDeXuat"), doc("NhapKho")
+    co_don = "trang_thai" in don and don["trang_thai"].isin(["da_duyet", "da_gui"]).any()
+    co_nhap = "cong_kho" in nhap and (num(nhap["cong_kho"]).fillna(0) > 0).any()
+    if not (co_don or co_nhap):
+        return None
+    try:
+        return _tinh_ton(hom_nay, nhap.to_csv(), don.to_csv()).set_index("ma_nl")
+    except Exception as loi:
+        print("⚠️ Dashboard chưa tính được tồn mới, đang hiện tồn đầu kỳ:", loi)
+        return None
+
+
+@st.cache_data(show_spinner=False, max_entries=5)
+def _tinh_ton(hom_nay, nhap, don):
+    from mo_phong.ton_kho import xem_ton
+    return xem_ton(hom_nay)
+
+
 def kho_hom_nay(hom_nay) -> pd.DataFrame:
-    """Tồn từ TonKhoBanDau; nếu TonKhoTheoNgay có ngày ≤ hôm nay thì lấy tồn cuối ngày gần nhất (ShelfMate)."""
+    """Tồn agent đang dùng (đơn đã giao + hóa đơn đã nhập). Chưa có đơn hay hóa đơn nào thì lấy TonKhoBanDau; nếu TonKhoTheoNgay có ngày ≤ hôm nay thì lấy tồn cuối ngày gần nhất (ShelfMate)."""
     d = doc("TonKhoBanDau").copy().merge(doc("NguyenLieu")[["ma_nl", "han_dung_ngay"]], on="ma_nl", how="left")
     tk = doc("TonKhoTheoNgay")
     if {"ngay", "chinh_sach", "ma_nl", "ton_cuoi_ngay"} <= set(tk.columns):
@@ -104,6 +124,10 @@ def kho_hom_nay(hom_nay) -> pd.DataFrame:
             moi_nhat = pd.to_datetime(t["ngay"]).max()
             moi = t[pd.to_datetime(t["ngay"]) == moi_nhat].set_index("ma_nl")["ton_cuoi_ngay"]
             d["ton_hien_tai"] = d["ma_nl"].map(moi).fillna(d["ton_hien_tai"])
+    that = _ton_that(hom_nay)
+    if that is not None:
+        for cot in ("ton_hien_tai", "dang_ve"):
+            d[cot] = d["ma_nl"].map(that[cot]).fillna(d[cot])
     dung = num(d["dung_tb_ngay_theo_don_vi_mua"])
     d["ton"] = num(d["ton_hien_tai"])
     d["du_ngay"] = d["ton"] / dung.where(dung > 0)
@@ -244,34 +268,35 @@ def khoi_chuoi_logic(don, kho, tt, dbao, pct_sau):
 def khoi_kho(kho, hom_nay, dat_bu):
     ve(tieu_muc("01", "Kho: món cần để ý", f"tồn cuối ngày {ngay_day_du(hom_nay)}"))
     ca = kho[kho["tinh_trang"].isin(["het", "hu"])]
-    hang = ""
-    mau_thanh = {"het": MAU["de_y"], "hu": MAU["de_y"]}
-    for _, r in ca.iterrows():
+
+    def dong(r):
         bu = r["ma_nl"] in dat_bu
-        if r["tinh_trang"] == "het":
+        tt = r["tinh_trang"]
+        chi_tiet = f"còn {so_gon(r['ton'])} {esc(r['don_vi_mua'])}"
+        if pd.notna(r["du_ngay"]):
+            chi_tiet += f" · đủ {so_gon(r['du_ngay'], 1)} ngày"
+        if tt == "het":
             chip = nhan("on", "Sắp hết · đã đặt bù") if bu else nhan("de_y", "Sắp hết · chưa đặt")
-            chi_tiet = f"còn {so_gon(r['ton'])} {esc(r['don_vi_mua'])} · đủ {so_gon(r['du_ngay'], 1)} ngày"
-        else:
+        elif tt == "hu":
             chip = nhan("de_y", "Sắp hư")
             chi_tiet = (f"còn {so_gon(r['ton'])} {esc(r['don_vi_mua'])} · dùng hết sau {so_gon(r['du_ngay'], 1)} ngày, "
                         f"hạn chỉ {so_gon(r['han_dung_ngay'], 0)} ngày")
-        mau = MAU["on"] if bu and r["tinh_trang"] == "het" else mau_thanh[r["tinh_trang"]]
-        hang += (f'<div class="hang">{o_icon(ten_icon(r["ten_nl"]), "bot", 36, 56)}<div class="hang-than">'
-                 f'<div class="hang-ten">{esc(r["ten_nl"])}</div><div class="chu-thich">{chi_tiet}</div>'
-                 f'{thanh(r["du_ngay"] / NGAY_THANG, mau)}</div><div>{chip}</div></div>')
+        else:
+            chip = nhan("on", "Ổn")
+        mau = MAU["on"] if tt == "on" or (bu and tt == "het") else MAU["de_y"]
+        dai = 0 if pd.isna(r["du_ngay"]) else r["du_ngay"] / NGAY_THANG
+        return (f'<div class="hang">{o_icon(ten_icon(r["ten_nl"]), "bot", 36, 56)}<div class="hang-than">'
+                f'<div class="hang-ten">{esc(r["ten_nl"])}</div><div class="chu-thich">{chi_tiet}</div>'
+                f'{thanh(dai, mau)}</div><div>{chip}</div></div>')
+
+    hang = "".join(dong(r) for _, r in ca.iterrows())
     if not hang:
         hang = f'<div class="hang">{o_icon("tich", "hat_de", 28, 50)}<div class="noi-dung">Không có món nào sắp hết hay sắp hư.</div></div>'
-    nhan_tt = {"het": nhan("de_y", "Sắp hết"), "hu": nhan("de_y", "Sắp hư"), "on": nhan("on", "Ổn")}
-    bang = ""
-    for _, r in kho.iterrows():
-        han = "" if pd.isna(r["han_dung_ngay"]) else f'<div class="chu-thich">hạn dùng {so_gon(r["han_dung_ngay"], 0)} ngày</div>'
-        du = "—" if pd.isna(r["du_ngay"]) else f'{so_gon(r["du_ngay"], 1)} ngày'
-        bang += (f'<tr><td>{esc(r["ten_nl"])}{han}</td><td>{so_gon(r["ton"])} {esc(r["don_vi_mua"])}</td>'
-                 f'<td>{du}</td><td>{nhan_tt[r["tinh_trang"]]}</td></tr>')
+    on = kho[kho["tinh_trang"] == "on"]
+    con_lai = (f'<details class="gap"><summary>Xem {len(on)} món đang ổn</summary>{"".join(dong(r) for _, r in on.iterrows())}</details>'
+               if len(on) else "")
     ve(f'<div class="the">{hang}<div class="chu-thich">Sắp hết = đủ dùng không quá {SO_NGAY_SAP_HET} ngày. '
-       f'Sắp hư = tồn nhiều hơn lượng dùng hết được trong hạn dùng. Thanh đầy = đủ dùng {NGAY_THANG} ngày.</div>'
-       f'<details class="gap"><summary>Xem cả kho ({len(kho)} món)</summary><table class="bang"><thead><tr><th>Nguyên liệu</th>'
-       f'<th>Còn lại</th><th>Đủ dùng</th><th>Tình trạng</th></tr></thead><tbody>{bang}</tbody></table></details></div>')
+       f'Sắp hư = tồn nhiều hơn lượng dùng hết được trong hạn dùng. Thanh đầy = đủ dùng {NGAY_THANG} ngày.</div>{con_lai}</div>')
 
 
 def khoi_tien(tt, don):

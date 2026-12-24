@@ -132,37 +132,75 @@ def du_lieu():
     return nl, ton, gia, can
 
 
+def _ghep_hoa_don(don, ngay):
+    """Hàng về theo hóa đơn chủ quán đã bấm Đúng.
+
+    Đơn đã duyệt tự vào kho đúng ngày giao. Nên hóa đơn của hàng ĐÃ ĐẶT (cùng NCC, cùng món, giao trong
+    2 ngày gần đây) chỉ thay số đặt bằng số giao thật, không cộng thêm lần nữa. Còn lại là hàng mua thêm.
+    Trả: {vị trí đơn: số giao thật}, {ngày: [(ma_nl, số lượng, đơn giá)]}
+    """
+    thuc, them = defaultdict(float), defaultdict(list)
+    nhap = luu_tru.doc_bang("NhapKho")
+    if nhap.empty or not {"ngay_kho", "cong_kho"} <= set(nhap.columns):
+        return thuc, them
+    for r in nhap.itertuples(index=False):
+        q = pd.to_numeric(r.cong_kho, errors="coerce")
+        d = pd.to_datetime(r.ngay_kho, errors="coerce")
+        if pd.isna(q) or q <= 0 or pd.isna(d) or not MOC <= d.date() <= ngay:
+            continue
+        d = d.date()
+        khop = [i for i, o in enumerate(don) if o.ma_nl == r.ma_nl and o.ma_ncc == r.ma_ncc
+                and d - MOT * 2 <= ngay_cua(o.ngay_giao) <= d]
+        if khop:
+            thuc[khop[-1]] += float(q)
+        else:
+            tien = pd.to_numeric(r.thanh_tien, errors="coerce")
+            them[d].append((r.ma_nl, float(q), 0.0 if pd.isna(tien) else float(tien) / float(q)))
+    return thuc, them
+
+
 def tao_lai(ngay):
     """Dựng lại từ mốc để giữ tuổi lô khi mở lại Python, kể cả khi sửa đơn cũ."""
     nl, ton, gia, can = du_lieu()
     so_kho = SoKho(nl, ton, gia)
     don = luu_tru.doc_bang("DonDeXuat")
     lich = defaultdict(list)
-    for r in don.itertuples(index=False):
-        if r.trang_thai in DA_DUYET:
-            lap = ngay_cua(r.ngay_lap)
-            if MOC <= lap <= ngay:
-                lich[lap].append(r)
+    da_duyet = [r for r in don.itertuples(index=False)
+                if r.trang_thai in DA_DUYET and MOC <= ngay_cua(r.ngay_lap) <= ngay]
+    thuc, them = _ghep_hoa_don(da_duyet, ngay)
+    for i, r in enumerate(da_duyet):
+        lich[ngay_cua(r.ngay_lap)].append((i, r))
     ds = []
     d = MOC
     while d <= ngay:
         if d == MOC:
+            for n, q, g in them[d]:
+                so_kho.lo[n].append([d + MOT * so_kho.han[n], q, g])
             dong = [dict(ngay=d, ma_nl=n, ton_hien_tai=so_kho.ton(n), thieu=0., huy=0.)
                     for n in nl.index]
         else:
             if d not in can.index:
                 raise ValueError(f"Chưa có BanHang ngày {d}, không tự điền 0")
+            for n, q, g in them[d]:
+                so_kho.dat(n, d, q, g)
             dong = so_kho.chot(d, can.loc[d])
-        for r in lich[d]:
+        for i, r in lich[d]:
             if hasattr(r, "don_vi") and r.don_vi != nl.at[r.ma_nl, "don_vi_mua"]:
                 raise ValueError(f"Sai đơn vị mua {r.ma_nl}")
             q = so(r.so_luong, "Số lượng", True)
-            so_kho.dat(r.ma_nl, ngay_cua(r.ngay_giao), q, float(r.thanh_tien) / q)
+            so_kho.dat(r.ma_nl, ngay_cua(r.ngay_giao), thuc.get(i, q), float(r.thanh_tien) / q)
         for r in dong:
             r["dang_ve"] = so_kho.dang_ve(r["ma_nl"])
         ds.extend(dong)
         d += MOT
     return pd.DataFrame(ds)
+
+
+def xem_ton(ngay):
+    """Tồn cuối ngày để Dashboard hiện, chỉ tính chứ không ghi gì."""
+    ngay = ngay_cua(ngay)
+    df = tao_lai(ngay)
+    return df[df.ngay == ngay][COT_MUA].reset_index(drop=True)
 
 
 def cap_nhat_ton_kho(ngay):

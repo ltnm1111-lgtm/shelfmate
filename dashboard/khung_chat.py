@@ -4,9 +4,11 @@ Không có logic riêng: bấm nút / nhắn chữ / gửi ảnh đều gọi đ
 Chỉ hiện khi chạy bằng chay_web.py (biến SHELFMATE_CHAT=1).
 """
 import hmac
+import io
 import os
 
 import streamlit as st
+from PIL import Image, ImageOps
 
 import cau_hinh
 import chung
@@ -32,6 +34,10 @@ CSS = f"""<style>
 .st-key-chat_khung .stButton > button {{ font-size: 13.5px; padding: 4px 9px; width: auto; min-height: 32px; white-space: nowrap; }}
 .st-key-chat_khung .stButton > button * {{ overflow: visible; text-overflow: clip; }}
 .st-key-chat_khung [class*="st-key-nhanh_"] button {{ background: {MAU["bot"]}; color: {MAU["socola"]}; }}
+.st-key-chat_tin [class*="st-key-anh_"] {{ align-items: flex-end; gap: 4px; }}
+.st-key-chat_tin [class*="st-key-anh_"] img {{ border-radius: 14px; border: 1px solid {MAU["vien"]}; }}
+.st-key-chat_tin [class*="st-key-xem_"] button {{ background: transparent; color: {MAU["phu"]}; }}
+[data-testid="stDialog"] [data-testid="stImage"] img {{ max-height: 74vh; width: auto !important; max-width: 100%; margin: 0 auto; }}
 @media (max-width: 560px) {{ .st-key-chat_khung {{ right: 8px; bottom: 8px; width: calc(100vw - 16px) !important; }}
   .st-key-chat_mo {{ right: 12px; bottom: 12px; }} }}
 </style>"""
@@ -51,6 +57,23 @@ def _bam(chu, ma):
 def _nhan(chu):
     thong_bao.vao_hop_thu("chu", esc(chu))
     _xong(xu_ly.xu_ly_chu(chu))
+
+
+def _thu_anh(goc: bytes):
+    """Bản nhẹ của ảnh để xem lại trong khung chat (AI vẫn đọc ảnh gốc)."""
+    try:
+        anh = ImageOps.exif_transpose(Image.open(io.BytesIO(goc))).convert("RGB")
+        anh.thumbnail((1400, 1400))
+        b = io.BytesIO()
+        anh.save(b, "JPEG", quality=82)
+        return b.getvalue()
+    except Exception:
+        return None
+
+
+@st.dialog("Hóa đơn đã gửi", width="small")
+def _xem_anh(anh):
+    st.image(anh, width="stretch")
 
 
 def _moi():
@@ -98,6 +121,12 @@ def _tin_nhan():
                         'Chị nhắn “chạy ngay” để em lập đơn, hoặc bấm nút bên dưới nha.</div>', unsafe_allow_html=True)
         for i, t in enumerate(thu):
             st.markdown(f'<div class="bong bong-{t["ai"]}">' + t["tin"].replace("\n", "<br>") + "</div>", unsafe_allow_html=True)
+            if t.get("anh"):
+                with st.container(key=f"anh_{i}"):
+                    st.image(t["anh"], width=170)
+                    if st.button("🔍 Xem lớn", key=f"xem_{i}"):
+                        st.session_state["chat_xem_anh"] = t["anh"]
+                        st.rerun(scope="app")
             if t["nut"] and i >= cuoi_co_nut - 2:           # nút cũ quá thì ẩn cho gọn
                 for h, hang in enumerate(t["nut"]):
                     for c, (cot, (chu, ma)) in enumerate(zip(st.columns(len(hang), gap="small"), hang)):
@@ -112,6 +141,8 @@ def hien():
         with st.container(key="chat_mo"):
             st.button("💬 Nhắn ShelfMate", on_click=_mo, args=(True,))
         return
+    if st.session_state.get("chat_xem_anh"):
+        _xem_anh(st.session_state.pop("chat_xem_anh"))
     with st.container(key="chat_khung"):
         a, b = st.columns([4, 1.3], vertical_alignment="center")
         a.markdown('<div class="chat-ten">Trợ lý ShelfMate</div>', unsafe_allow_html=True)
@@ -127,9 +158,10 @@ def hien():
         nhap = st.chat_input("Nhắn hoặc gửi ảnh hóa đơn", key="chat_nhap", accept_file=True, file_type=["jpg", "jpeg", "png"])
         if nhap:
             if nhap.files:
-                thong_bao.vao_hop_thu("chu", f"📷 {esc(nhap.files[0].name)}")
+                goc = nhap.files[0].getvalue()
+                thong_bao.vao_hop_thu("chu", f"📷 {esc(nhap.files[0].name)}", anh=_thu_anh(goc))
                 with st.spinner("Đang đọc hóa đơn..."):
-                    _xong(xu_ly.xu_ly_anh(nhap.files[0].getvalue()))
+                    _xong(xu_ly.xu_ly_anh(goc))
             if nhap.text.strip():
                 _nhan(nhap.text)
             st.session_state["chat_so_tin"] = len(thong_bao.HOP_THU)

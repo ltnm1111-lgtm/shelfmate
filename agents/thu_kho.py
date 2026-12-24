@@ -11,7 +11,7 @@ Giao kèo (KHÔNG đổi tên hàm / tên trường; muốn đổi phải báo M
           "do_tin_cay": 0.0..1.0,       # < 0.7 → bot nhờ chủ quán chụp lại
           "ghi_chu": "Tổng tiền lệch 2.000đ so với cộng dòng"
         }
-    nhap_kho(ket_qua: dict, ten_anh: str) -> None   # ghi vào bảng NhapKho
+    nhap_kho(ket_qua: dict, ten_anh: str) -> dict   # ghi bảng NhapKho, cộng vào tồn
 
 Cách chia việc: AI chỉ CHÉP chữ trên ảnh. Đổi số, dò mã, cộng tiền, chấm độ tin cậy
 đều do Python làm.
@@ -245,14 +245,81 @@ def doc_anh(anh: bytes) -> dict:
     }
 
 
-def nhap_kho(ket_qua: dict, ten_anh: str = "") -> None:
+def _cong_kho(d, nl):
+    """Đổi số lượng trên hóa đơn sang đơn vị của kho. None = không đổi chắc chắn được, không cộng bừa."""
+    ma = d.get("ma_nl")
+    if not ma or ma not in nl.index:
+        return None
+    try:
+        q = float(d.get("so_luong") or 0)
+    except (TypeError, ValueError):
+        return None
+    if q <= 0:
+        return None
+    kho = _chuan_hoa(nl.at[ma, "don_vi_mua"])
+    dv = _chuan_hoa(d.get("don_vi")) or kho
+    if dv == kho:
+        return q
+    if kho == "kg":
+        if dv in ("g", "gr", "gram"):
+            return q / 1000
+        if dv in ("kilogram", "kilogam", "ky", "ki", "can"):
+            return q
+        bao = re.search(r"(\d+(?:[.,]\d+)?)\s*kg", f"{d.get('don_vi')} {d.get('ten_tren_anh')}".lower())
+        if bao:                                       # "bao 25kg"
+            return q * float(bao.group(1).replace(",", "."))
+    if kho == "qua" and dv in ("trung", "cai"):
+        return q
+    if kho == "hop" and dv in ("l", "lit"):          # hộp 1 lít
+        return q
+    return None
+
+
+def da_nhap(ket_qua: dict):
+    """Hóa đơn y hệt (cùng NCC, ngày, các dòng) đã ghi rồi → trả lúc ghi. Tránh gửi 2 lần thành cộng 2 lần."""
+    cu = luu_tru.doc_bang("NhapKho")
+    if cu.empty or not ket_qua.get("ma_ncc") or not ket_qua.get("ngay"):
+        return None
+    def goi(ds):
+        return sorted((str(m or ""), round(float(q or 0), 3), round(float(t or 0))) for m, q, t in ds)
+    moi = goi((d.get("ma_nl"), d.get("so_luong"), d.get("thanh_tien")) for d in ket_qua.get("dong", []))
+    cu = cu[(cu["ma_ncc"] == ket_qua["ma_ncc"]) & (cu["ngay_hoa_don"].astype(str).str[:10] == ket_qua["ngay"])]
+    for luc, g in cu.fillna("").groupby("luc"):
+        if goi(zip(g["ma_nl"], g["so_luong"], g["thanh_tien"])) == moi:
+            return str(luc)
+    return None
+
+
+def nhap_kho(ket_qua: dict, ten_anh: str = "") -> dict:
+    """Ghi bảng NhapKho rồi tính lại tồn. Trả {"cong": [...], "chua_cong": [tên], "da_tinh_ton": bool}."""
     luc = cau_hinh.bay_gio().strftime("%Y-%m-%d %H:%M:%S")
-    luu_tru.them_dong("NhapKho", [{
-        "luc": luc, "anh": ten_anh, "ma_ncc": ket_qua.get("ma_ncc"),
-        "ngay_hoa_don": ket_qua.get("ngay"), "ma_nl": d.get("ma_nl"),
-        "ten_tren_anh": d.get("ten_tren_anh"), "so_luong": d.get("so_luong"),
-        "don_vi": d.get("don_vi"), "don_gia": d.get("don_gia"),
-        "thanh_tien": d.get("thanh_tien"), "do_tin_cay": ket_qua.get("do_tin_cay"),
-        "trang_thai": "cho_xac_nhan"} for d in ket_qua.get("dong", [])])
-    luu_tru.ghi_nhat_ky("thu_kho", "nhap_kho",
-                        f"{ten_anh}: {len(ket_qua.get('dong', []))} dòng")
+    ngay = cau_hinh.hom_nay()
+    nl = luu_tru.doc_bang("NguyenLieu").set_index("ma_nl")
+    dong, cong, chua = [], [], []
+    for d in ket_qua.get("dong", []):
+        q = _cong_kho(d, nl)
+        if q is None:
+            chua.append(d.get("ten_tren_anh") or "món chưa rõ tên")
+        else:
+            cong.append({"ma_nl": d["ma_nl"], "ten_nl": nl.at[d["ma_nl"], "ten_nl"], "so_luong": q,
+                         "don_vi": nl.at[d["ma_nl"], "don_vi_mua"]})
+        dong.append({
+            "luc": luc, "anh": ten_anh, "ma_ncc": ket_qua.get("ma_ncc"),
+            "ngay_hoa_don": ket_qua.get("ngay"), "ma_nl": d.get("ma_nl"),
+            "ten_tren_anh": d.get("ten_tren_anh"), "so_luong": d.get("so_luong"),
+            "don_vi": d.get("don_vi"), "don_gia": d.get("don_gia"),
+            "thanh_tien": d.get("thanh_tien"), "do_tin_cay": ket_qua.get("do_tin_cay"),
+            "trang_thai": "da_xac_nhan", "ngay_kho": f"{ngay:%Y-%m-%d}", "cong_kho": q or 0})
+    luu_tru.them_dong("NhapKho", dong)
+    da_tinh = False
+    if cong:
+        try:
+            from mo_phong.ton_kho import cap_nhat_ton_kho
+            ton = cap_nhat_ton_kho(ngay).set_index("ma_nl")["ton_hien_tai"]
+            for c in cong:
+                c["ton"] = float(ton[c["ma_nl"]])
+            da_tinh = True
+        except Exception as loi:                      # đã ghi sổ rồi, chỉ là chưa tính lại được tồn
+            luu_tru.ghi_nhat_ky("thu_kho", "tinh_ton_LOI", loi)
+    luu_tru.ghi_nhat_ky("thu_kho", "nhap_kho", f"{ten_anh}: {len(dong)} dòng, cộng kho {len(cong)}")
+    return {"cong": cong, "chua_cong": chua, "da_tinh_ton": da_tinh}

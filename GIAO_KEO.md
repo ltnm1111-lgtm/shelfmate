@@ -34,7 +34,7 @@ Chủ quán gửi ảnh hóa đơn ──► thu_kho.doc_anh(anh) ──► thu_
 
 Mỗi phần tử `dong`: `ma_nl` (str/None), `ten_tren_anh`, `so_luong` (float), `don_vi`, `don_gia` (int), `thanh_tien` (int).
 
-`nhap_kho(ket_qua: dict, ten_anh: str) -> None` – ghi bảng `NhapKho`.
+`nhap_kho(ket_qua: dict, ten_anh: str) -> dict` – ghi bảng `NhapKho` rồi cộng vào tồn; trả món đã cộng và món chưa cộng được.
 
 ## 2. Dự báo – `agents/du_bao.py`
 

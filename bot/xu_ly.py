@@ -818,17 +818,43 @@ def _xac_nhan_hoa_don(ma, dung):
         return _tin("Em không còn giữ hóa đơn này vì bot vừa khởi động lại.",
                     "Chưa ghi kho. Chị gửi lại ảnh giúp em nha.")
     _DA_XAC_NHAN[ma] = dung
+    try:
+        truoc = thu_kho.da_nhap(kq) if dung else None
+    except Exception as loi:
+        _nhat_ky("kiem_trung_LOI", loi)
+        truoc = None
+    if truoc:
+        return _tin(f"Hóa đơn này đã ghi vào kho lúc {truoc[11:16]} rồi ạ.", "Em không cộng lần nữa, tồn kho giữ nguyên.")
     if not dung:
         _nhat_ky("hoa_don_SAI", len(kq["dong"]))
         return _tin("Em đã bỏ kết quả, chưa ghi kho.", "Chị chụp lại rõ hơn giúp em nha.")
     try:
-        if thu_kho.nhap_kho(kq, ten_anh="telegram") is False:
+        ra = thu_kho.nhap_kho(kq, ten_anh="telegram")
+        if ra is False:
             raise RuntimeError("Thủ kho chưa xác nhận")
     except Exception as loi:
         _nhat_ky("nhap_kho_LOI", loi)
         return _tin("⚠️ Em chưa xác nhận được việc ghi kho.", "Chị kiểm tra kho giúp em để tránh ghi trùng nha.")
     _nhat_ky("hoa_don_DUNG", len(kq["dong"]))
-    return _tin(f"✅ Đã ghi {len(kq['dong'])} dòng của hóa đơn vào kho.")
+    ra = ra or {}
+    cau = []
+    for c in ra.get("cong", []):
+        con = f", kho còn {_so(round(c['ton'], 2))} {c['don_vi']}" if "ton" in c else ""
+        cau.append(f"• {c['ten_nl']}: +{_so(round(c['so_luong'], 2))} {c['don_vi']}{con}")
+    if ra.get("chua_cong"):
+        cau.append("⚠️ Chưa cộng được: " + ", ".join(_sach(t) for t in ra["chua_cong"]) + ". Em chưa khớp được tên hoặc đơn vị.")
+    if ra.get("cong") and not ra.get("da_tinh_ton"):
+        cau.append("⚠️ Em đã lưu hóa đơn nhưng chưa tính lại được tồn kho.")
+    if ra.get("da_tinh_ton") and _con_don_cho():
+        cau.append("Đơn đang chờ duyệt được lập trước khi có hàng này. Chị nhắn “chạy ngay” nếu muốn em tính lại.")
+    return _tin(f"✅ Đã ghi {len(kq['dong'])} dòng của hóa đơn vào kho.", *cau)
+
+
+def _con_don_cho():
+    try:
+        return bool((_doc_don()["trang_thai"] == "cho_duyet").any())
+    except Exception:
+        return False
 
 
 # ---------- Ba đầu vào theo GIAO_KEO ----------

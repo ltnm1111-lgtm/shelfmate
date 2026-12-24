@@ -23,3 +23,7 @@ mo_phong/ket_qua/
 
 # Danh bạ Zalo của nhà cung cấp (thông tin riêng)
 zalo_ncc.json
+
+# Của cap_nhat.py trên từng máy
+_ban_cu/
+.ban_hien_tai.json

@@ -22,7 +22,8 @@ import cau_hinh
 # Bảng mới mà hệ thống ghi vào, kèm danh sách cột (giao kèo)
 BANG_MOI = {
     "NhapKho": ["luc", "anh", "ma_ncc", "ngay_hoa_don", "ma_nl", "ten_tren_anh",
-                "so_luong", "don_vi", "don_gia", "thanh_tien", "do_tin_cay", "trang_thai"],
+                "so_luong", "don_vi", "don_gia", "thanh_tien", "do_tin_cay", "trang_thai",
+                "ngay_kho", "cong_kho"],       # ngày của quán lúc nhập, lượng cộng vào tồn (đơn vị mua)
     "DonDeXuat": ["ma_don", "ngay_lap", "ma_nl", "ten_nl", "ma_ncc", "so_luong", "don_vi",
                   "don_gia", "thanh_tien", "ngay_giao", "ly_do", "muc", "ly_do_soat", "trang_thai"],
     "TinNhanNCC": ["luc", "ma_don", "ma_ncc", "chieu", "noi_dung", "loai", "chi_tiet"],
