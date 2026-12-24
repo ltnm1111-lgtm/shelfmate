@@ -29,6 +29,9 @@ BANG_MOI = {
                   "don_gia", "thanh_tien", "ngay_giao", "ly_do", "muc", "ly_do_soat", "trang_thai"],
     "TinNhanNCC": ["luc", "ma_don", "ma_ncc", "chieu", "noi_dung", "loai", "chi_tiet"],
     "NhatKy": ["luc", "ai", "viec", "chi_tiet"],
+    "KiemKho": ["luc", "ngay", "ma_nl", "so_sach", "so_dem", "ly_do", "nguoi"],      # chủ quán đếm lại kho cuối ngày
+    "ThanhToanNCC": ["luc", "ngay", "ma_ncc", "so_tien", "ghi_chu"],
+    "CaiDat": ["khoa", "gia_tri"],                                                   # chi phí cố định, thông tin in trên phiếu
 }
 
 _khoa = Lock()

@@ -13,7 +13,7 @@ import streamlit as st
 
 import cau_hinh
 import chung
-from agents import kiem_soat
+from agents import kiem_soat, tu_van
 from chung import MAU, THU_DAY, THU_NGAN, cau_ngan, doc, doc_hoac_rong, esc, ngay_day_du, ngay_ngan, nhan, nhan_muc, num, \
     so_gon, so_vn, tien
 from giao_dien import CHU_O_NGAY, chan_trang, hero, ic, o_icon, o_ngay, tieu_muc, thanh, ten_icon, ve
@@ -219,8 +219,9 @@ def _da_chay_toi_nay(hom_nay) -> bool:
 
 def may_thoi_gian(hom_nay):
     """Chỉ hiện khi --demo: cho quán sống tiếp từng ngày trên số bán thật, agent tự lập đơn mỗi tối."""
-    if cau_hinh.MA_WEB and not st.session_state.get("chat_da_vao"):
-        ve('<div class="chu-thich">Mở khung chat và nhập mã chủ quán để tua ngày.</div>')
+    if chung.vai() != "chu":
+        if chung.vai() is None:
+            ve('<div class="chu-thich">Mở khung chat và nhập mã chủ quán để tua ngày.</div>')
         return
     from bot import xu_ly
     from mo_phong import dong_ho
@@ -429,8 +430,43 @@ def khoi_tien(tt, don):
        f'<div class="chu-thich">{esc(ghi)}</div></div>')
 
 
+def loi_khuyen(hom_nay) -> dict:
+    return tu_van.tu_van(hom_nay, chung.du_bao_7_ngay(hom_nay + timedelta(days=1)))
+
+
+ICON_KHUYEN = {"me": "croissant", "nguoi": "chef", "mon": "gio", "gia": "vi", "tien": "xu_huong"}
+
+
+def khoi_loi_khuyen(hom_nay):
+    """Dự báo xong thì phải nói được: vậy tuần này làm gì, lời bao nhiêu."""
+    t, tr = loi_khuyen(hom_nay), tu_van.tien
+    ve(tieu_muc("03", "Tuần tới nên làm gì", f"{ngay_ngan(t['tu'])} đến {ngay_ngan(t['den'])}"))
+    viec = "".join(f'<div class="khuyen">{o_icon(ICON_KHUYEN[k["loai"]], "bot", 28, 50)}<div class="khuyen-viec">{esc(k["viec"])}</div>'
+                   f'<div class="noi-dung">{esc(k["vi_sao"])}</div></div>' for k in t["khuyen"] if chung.vai() == "chu" or k["loai"] in ("me", "nguoi"))
+    ve(f'<div class="the">{viec}</div>')
+    if chung.vai() != "chu":                 # nhân viên cần biết nướng gì, không cần biết quán lời bao nhiêu
+        return
+    lo = t["loi_nhuan"] < 0
+    o = [("Doanh thu", t["doanh_thu"]), ("Nguyên liệu", t["nguyen_lieu"]), ("Thuê, lương, điện", t["co_dinh"]), ("Lỗ" if lo else "Lợi nhuận", abs(t["loi_nhuan"]))]
+    ghi = "" if t["chi_phi_da_nhap"] else " Tiền thuê, lương, điện đang là <b>mức giả định</b>, sửa ở trang Sổ sách, mục Cài đặt."
+    k = t["khoang"]
+    ve('<div class="the" style="margin-top:14px"><div class="tieu-the">Tiền dự kiến tuần tới</div><div class="tien-4">'
+       + "".join(f'<div{" class=chot" if i == 3 else ""}><div class="chu-thich">{esc(a)}</div><div class="so-nho" style="font-size:22px">{esc(tr(b))}</div></div>' for i, (a, b) in enumerate(o))
+       + f'</div><div class="noi-dung" style="margin-top:14px">Lợi nhuận có thể từ <b>{esc(tr(t["loi_thap"]))}</b> tới <b>{esc(tr(t["loi_cao"]))}</b>.'
+       + (f' Hòa vốn khi bán <b>{so_vn(t["hoa_von"])} cái mỗi ngày</b>.' if t["hoa_von"] else "") + '</div>'
+       f'<div class="chu-thich" style="margin-top:6px">Khoảng này lấy từ mức đoán lệch thật khi thử lại dữ liệu cũ{f", đúng {k["trung_lap"]}% số tuần" if k["trung_lap"] else ""}. Chưa trừ thuế, bao bì.{ghi}</div></div>')
+
+
+def khoi_me_banh(hom_nay):
+    t = loi_khuyen(hom_nay)
+    dong = [[esc(t["mon"].at[m, "ten"])] + [so_vn(v) for v in r] + [f"<b>{so_vn(r.sum())}</b>"] for m, r in t["me"].iterrows()]
+    dong.append(["<b>Cộng</b>"] + [f"<b>{so_vn(v)}</b>" for v in t["me"].sum()] + [f"<b>{so_vn(t['tong'])}</b>"])
+    ve('<details class="gap the" style="margin-top:14px"><summary>Mỗi ngày nướng mấy cái</summary><div class="bang-me">'
+       + chung.bang_html(["Món"] + [f"{THU_NGAN[d.weekday()]} {ngay_ngan(d)}" for d in t["me"].columns] + ["Cả tuần"], dong) + "</div></details>")
+
+
 def khoi_du_bao(db):
-    ve(tieu_muc("03", "Tuần tới: bán bao nhiêu",
+    ve(tieu_muc("04", "Tuần tới: bán bao nhiêu",
                 f"{ngay_ngan(db['ngay_dau'])} đến {ngay_ngan(db['ngay_dau'] + timedelta(days=6))}"))
     th = db["theo_ngay"]
     dn = th.idxmax()
@@ -476,8 +512,10 @@ def hien_thi():
     if kho is not None:
         dat_bu = set(kho.loc[num(kho["dang_ve"]).fillna(0) > 0, "ma_nl"]) | da_gui | (don["ma_nl_set"] if don else set())
         khoi_kho(kho, hom_nay, dat_bu, bool(don))
-    if tt:
+    if tt and chung.vai() != "nv":
         khoi_tien(tt, don)
     if db:
+        lay("Lời khuyên tuần tới", khoi_loi_khuyen, hom_nay)
         khoi_du_bao(db)
+        lay("Mẻ nướng", khoi_me_banh, hom_nay)
     ve(chan_trang("AI đoán số bán, đọc ảnh, hiểu tin nhắn. Tiền và số lượng đơn do Python tính."))

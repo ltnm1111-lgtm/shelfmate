@@ -13,6 +13,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import canh_3d
 import cau_hinh
 import chung
 from agents import kiem_soat
@@ -181,7 +182,10 @@ def man_3(cac):
     n = pd.Timestamp(chon)
     with st.container(key="dau_dem", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         ve(f'<div class="muc-ten">Đêm {TEN_THU[n.weekday()]} {ngay_ngan(n)}, đội agent đã làm gì</div>')
-        chay = st.button("▶ Xem từng bước", key="chay_doi")
+        cho_nut = st.empty()
+    chay = False
+    if not canh_3d.ve_tiem(r, _ten_ncc_gon()):              # máy không vẽ được 3D: năm thẻ chữ hiện dần thay thế
+        chay = cho_nut.button("▶ Xem từng bước", key="chay_doi")
     khung = st.empty()
     ve_ra = lambda i: khung.markdown(_html_buoc(the, i), unsafe_allow_html=True)
     if chay:

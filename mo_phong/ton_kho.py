@@ -91,6 +91,24 @@ class SoKho:
         """Hạn từng lô còn trong kho, để agent Mua hàng không tính nhầm hàng sắp hư là còn dùng được."""
         return ";".join(f"{han}:{q:.6g}" for han, q, _ in self.lo[n] if q > EPS)
 
+    def dem_lai(self, n, so_dem, gia):
+        """Chủ quán đếm lại cuối ngày: thiếu thì bớt lô cũ trước, dư thì thêm vào lô mới nhất. Trả phần chênh."""
+        chenh = so_dem - self.ton(n)
+        ds = self.lo[n]
+        if chenh > EPS:
+            if ds:
+                ds[-1][1] += chenh
+            else:
+                ds.append([self.ngay + MOT * self.han[n], chenh, gia])
+        bot = -chenh
+        while ds and bot > EPS:
+            lay = min(ds[0][1], bot)
+            ds[0][1] -= lay
+            bot -= lay
+            if ds[0][1] <= EPS:
+                ds.popleft()
+        return chenh
+
     def chot(self, ngay, can):
         """Hủy lô quá hạn trước khi dùng, nhận đúng ngày, xuất lô cũ nhất trước."""
         if ngay != self.ngay + MOT:
@@ -175,6 +193,9 @@ def tao_lai(ngay):
     thuc, them = _ghep_hoa_don(da_duyet, ngay)
     for i, r in enumerate(da_duyet):
         lich[ngay_cua(r.ngay_lap)].append((i, r))
+    dem = {}                                              # lần đếm sau cùng của mỗi món mỗi ngày
+    for r in luu_tru.doc_bang("KiemKho").itertuples(index=False):
+        dem.setdefault(ngay_cua(r.ngay), {})[r.ma_nl] = so(r.so_dem, "Số đếm")
     ds = []
     d = MOC
     while d <= ngay:
@@ -189,6 +210,11 @@ def tao_lai(ngay):
             for n, q, g in them[d]:
                 so_kho.dat(n, d, q, g)
             dong = so_kho.chot(d, can.loc[d])
+        for r in dong:
+            r["dieu_chinh"] = 0.0
+            if r["ma_nl"] in dem.get(d, {}):
+                r["dieu_chinh"] = so_kho.dem_lai(r["ma_nl"], dem[d][r["ma_nl"]], float(gia[r["ma_nl"]]))
+                r["ton_hien_tai"] = so_kho.ton(r["ma_nl"])
         for i, r in lich[d]:
             if hasattr(r, "don_vi") and r.don_vi != nl.at[r.ma_nl, "don_vi_mua"]:
                 raise ValueError(f"Sai đơn vị mua {r.ma_nl}")

@@ -49,12 +49,26 @@ def _xong(tra_loi):
     chung.doc.clear()                            # Dashboard phía sau thấy đơn mới ngay
 
 
+NV_DUOC_BAM = ("dung", "sai", "khonggiao")          # nhân viên chỉ xác nhận hóa đơn
+NV_DUOC_HOI = ("🚚 Mai giao gì", "📷 Gửi hóa đơn")
+
+
+def _khong_duoc() -> None:
+    thong_bao.vao_hop_thu("bot", "Việc này chỉ chủ quán làm được ạ. Em nhận ảnh hóa đơn và câu hỏi mai giao gì từ nhân viên.")
+
+
 def _bam(chu, ma):
+    thong_bao.NGUOI.set(chung.vai() or "nv")
+    if chung.vai() != "chu" and ma.split(":")[0] not in NV_DUOC_BAM:
+        return _khong_duoc()
     thong_bao.vao_hop_thu("chu", esc(chu))
     _xong(xu_ly.xu_ly_nut(ma))
 
 
 def _nhan(chu):
+    thong_bao.NGUOI.set(chung.vai() or "nv")
+    if chung.vai() != "chu" and chu not in NV_DUOC_HOI:
+        return _khong_duoc()
     thong_bao.vao_hop_thu("chu", esc(chu))
     _xong(xu_ly.xu_ly_chu(chu))
 
@@ -93,13 +107,15 @@ def _mo(gia_tri):
     st.session_state["chat_dang_mo"] = gia_tri
 
 
-def _dung_ma() -> bool:
+def _dung_ma(cho: str = "chat") -> bool:
+    """Nhập mã một lần, dùng cho cả khung chat và trang Sổ sách. Mã chủ quán và mã nhân viên cho quyền khác nhau."""
     if not cau_hinh.MA_WEB or st.session_state.get("chat_da_vao"):
         return True
-    nhap = st.text_input("Mã chủ quán", type="password", key="chat_ma")
-    if nhap and hmac.compare_digest(nhap.encode(), cau_hinh.MA_WEB.encode()):
-        st.session_state["chat_da_vao"] = True
-        st.rerun()                               # vẽ lại để ô nhập mã biến mất
+    nhap = st.text_input("Mã chủ quán hoặc nhân viên" if cau_hinh.MA_NHAN_VIEN else "Mã chủ quán", type="password", key=f"{cho}_ma")
+    for vai, ma in (("chu", cau_hinh.MA_WEB), ("nv", cau_hinh.MA_NHAN_VIEN)):
+        if nhap and ma and hmac.compare_digest(nhap.encode(), ma.encode()):
+            st.session_state["chat_da_vao"], st.session_state["vai"] = True, vai
+            st.rerun()                           # vẽ lại để ô nhập mã biến mất
     if nhap:
         st.caption("Mã chưa đúng, chị thử lại nha.")
     return False
@@ -108,7 +124,7 @@ def _dung_ma() -> bool:
 @st.fragment(run_every=2)
 def _tin_nhan():
     """Tự làm mới 2 giây/lần để thấy tin nhà cung cấp vừa báo."""
-    thu = list(thong_bao.HOP_THU)
+    thu = [t for t in list(thong_bao.HOP_THU) if chung.vai() == "chu" or t["vai"] == "nv"]
     if len(thu) != st.session_state.get("chat_so_tin", len(thu)):
         st.session_state["chat_so_tin"] = len(thu)
         chung.doc.clear()
@@ -127,7 +143,7 @@ def _tin_nhan():
                     if st.button("🔍 Xem lớn", key=f"xem_{i}"):
                         st.session_state["chat_xem_anh"] = t["anh"]
                         st.rerun(scope="app")
-            if t["nut"] and i >= cuoi_co_nut - 2:           # nút cũ quá thì ẩn cho gọn
+            if t["nut"] and i >= cuoi_co_nut - 2 and (chung.vai() == "chu" or t["nut"][0][0][1].split(":")[0] in NV_DUOC_BAM):           # nút cũ quá thì ẩn cho gọn
                 for h, hang in enumerate(t["nut"]):
                     for c, (cot, (chu, ma)) in enumerate(zip(st.columns(len(hang), gap="small"), hang)):
                         cot.button(chu, key=f"nut_{i}_{h}_{c}_{ma}", on_click=_bam, args=(chu, ma))
@@ -152,8 +168,9 @@ def hien():
         if not _dung_ma():
             return
         _tin_nhan()
-        for r in range(0, len(xu_ly.NUT_DAY), 2):
-            for cot, chu in zip(st.columns(2, gap="small"), xu_ly.NUT_DAY[r:r + 2]):
+        nut = xu_ly.NUT_DAY if chung.vai() == "chu" else [c for c in xu_ly.NUT_DAY if c in NV_DUOC_HOI]
+        for r in range(0, len(nut), 2):
+            for cot, chu in zip(st.columns(2, gap="small"), nut[r:r + 2]):
                 cot.button(chu, key=f"nhanh_{chu}", on_click=_nhan, args=(chu,))
         if zalo.bat():
             st.button("🤝 Mời nhà cung cấp kết nối Zalo", key="nhanh_moi", on_click=_moi)
@@ -161,6 +178,7 @@ def hien():
         if nhap:
             if nhap.files:
                 goc = nhap.files[0].getvalue()
+                thong_bao.NGUOI.set(chung.vai() or "nv")
                 thong_bao.vao_hop_thu("chu", f"📷 {esc(nhap.files[0].name)}", anh=_thu_anh(goc))
                 with st.spinner("Đang đọc hóa đơn..."):
                     _xong(xu_ly.xu_ly_anh(goc))

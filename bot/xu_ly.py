@@ -20,9 +20,9 @@ import cau_hinh
 import goi_ai
 import luu_tru
 import thong_bao
-from agents import kiem_soat, lien_lac_ncc, thu_kho
+from agents import kiem_soat, lien_lac_ncc, thu_kho, tu_van
 
-NUT_DAY = ["📋 Đơn tối nay", "💰 Tiền tuần này", "🚚 Mai giao gì", "📷 Gửi hóa đơn"]
+NUT_DAY = ["📋 Đơn tối nay", "💰 Tiền tuần này", "🚚 Mai giao gì", "📷 Gửi hóa đơn", "💡 Tuần này nên làm gì"]
 
 # Bot dành cho một chủ quán. Khóa ngăn hai lần bấm cùng xử lý một đơn.
 _KHOA = RLock()
@@ -977,12 +977,14 @@ def xu_ly_chu(chu: str) -> str:
         return tua
     if t in ("don toi nay", "don", "xem don"):
         return _xem_don()
+    if re.search(r"\b(nen lam gi|loi khuyen|tu van|khuyen gi|loi bao nhieu|loi nhuan)\b", t):
+        return _tin(*tu_van.tin_nhan(tu_van.tu_van(cau_hinh.hom_nay())))
     if t == "gui hoa don":
         return _tin("Chị chụp thẳng tờ hóa đơn, đủ sáng, rồi gửi ảnh vào đây nha.")
     if t in ("giup", "help", "huong dan", "menu"):
         return _tin("Em có thể giúp chị", "• Nhắn “chạy ngay” để lập đơn.",
                     "• Xem Đơn tối nay, rồi chọn Duyệt, Sửa món hoặc Bỏ.",
-                    "• Hỏi tiền tuần này, mai giao gì hoặc sao đặt nhiều bột.",
+                    "• Hỏi tiền tuần này, mai giao gì, tuần này nên làm gì hoặc sao đặt nhiều bột.",
                     "• Gửi ảnh hóa đơn, kiểm tra rồi bấm Đúng để ghi kho.")
     if chu.lower().startswith("ncc "):
         return _tin_ncc(chu)

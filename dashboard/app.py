@@ -1,7 +1,7 @@
-"""DASHBOARD SHELFMATE – 1 web, 2 mục. Chạy: python -m streamlit run dashboard/app.py
+"""DASHBOARD SHELFMATE – 1 web, 3 mục. Chạy: python -m streamlit run dashboard/app.py
 
 Trang 1 "Chủ quán": giúp chủ quán quyết định duyệt đơn tối nay. Trang 2 "Kết quả & đội agent": cho thầy cô xem kết quả thử nghiệm.
-Chỉ ĐỌC dữ liệu; không ghi gì; không gọi AI.
+Trang 3 "Sổ sách": in phiếu, nhập số bán, kiểm kho, công nợ. Hai trang đầu chỉ ĐỌC dữ liệu; trang nào cũng không gọi AI.
 """
 import os
 import sys
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import streamlit as st  # noqa: E402
 
-st.set_page_config(page_title="ShelfMate", layout="wide")
+st.set_page_config(page_title="ShelfMate", page_icon=str(Path(__file__).resolve().parent.parent / "anh" / "logo.png"), layout="wide")
 
 CSS = """
 <style>
@@ -228,7 +228,25 @@ details.gap[open] summary::before { content: "－ "; }
   .buoc:nth-child(1)::after, .buoc:nth-child(3)::after { right: -15px; }
   .dac-biet { grid-template-columns: repeat(3, 1fr); }
 }
+/* ---------- lời khuyên ---------- */
+.khuyen { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 4px 16px; padding: 14px 0; border-top: 1px solid @VIEN@; }
+.khuyen:first-of-type { border-top: 0; }
+.khuyen > :first-child { grid-row: 1 / span 2; }
+.khuyen-viec { font-size: 18px; font-weight: 600; line-height: 1.4; color: @SOCOLA@; }
+.tien-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.tien-4 > div { background: @KEM@; border: 1px solid @VIEN@; border-radius: 16px; padding: 12px 14px; }
+.tien-4 .chot { background: @HAT_DE@; }
+.bang-me { overflow-x: auto; }
+/* ---------- sổ sách ---------- */
+.ss-hero { display: flex; align-items: center; gap: 18px; margin-bottom: 18px; }
+.ss-dau { margin: 26px 0 14px; }
+.cach-nho { height: 20px; }
+.st-key-tiem_3d { margin-top: 14px; }
+.st-key-xem_phieu img { border: 1px solid @VIEN@; border-radius: 10px; box-shadow: 0 10px 30px rgba(74,44,33,0.10); }
+.stDownloadButton > button { width: 100%; white-space: nowrap; }
 @media (max-width: 560px) {
+  .tien-4 { grid-template-columns: 1fr 1fr; }
+  .khuyen { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 12px; }
   .hero { padding: 20px 18px; flex-direction: column; align-items: flex-start; gap: 14px; }
   .hero-tieu-de { font-size: 32px; }
   .hero-hinh { gap: 8px; align-items: flex-end; }
@@ -277,6 +295,7 @@ st.markdown(CSS, unsafe_allow_html=True)
 
 import trang_chu_quan  # noqa: E402
 import trang_ket_qua   # noqa: E402
+import trang_so_sach   # noqa: E402
 
 CO_CHAT = os.getenv("SHELFMATE_CHAT") == "1"
 TRANG = [
@@ -286,6 +305,7 @@ TRANG = [
 chung.TRANG_CHU_QUAN = TRANG[0]
 if not CO_CHAT:            # web công khai: người lạ xem câu chuyện trước, trang của chủ quán sau
     TRANG.reverse()
+TRANG.append(st.Page(trang_so_sach.hien_thi, title="Sổ sách", url_path="so-sach"))
 try:
     dieu_huong = st.navigation(TRANG, position="top")
 except TypeError:      # Streamlit cũ chưa có position="top": vẫn chạy được (thanh bên) – nâng cấp để có thanh trên cùng

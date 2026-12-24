@@ -64,6 +64,7 @@ for _cap in (_env("TELEGRAM_NCC_CHAT_IDS", "") or "").split(","):
 ZALO_BOT_TOKEN = _env("ZALO_BOT_TOKEN", "")       # tạo ở Zalo Bot Creator, để trống = không dùng Zalo
 ZALO_BOT_LINK = _env("ZALO_BOT_LINK", "")         # link chia sẻ của bot, để đưa vào lời mời NCC
 MA_WEB = _env("MA_WEB", "")                       # mã chủ quán nhập để mở khung chat trên web
+MA_NHAN_VIEN = _env("MA_NHAN_VIEN", "")           # mã cho nhân viên: nhập số bán, kiểm kho, gửi hóa đơn; không duyệt đơn, không xem tiền
 WEBHOOK_URL = _env("WEBHOOK_URL", "")             # chỉ dùng khi CHE_DO=server
 PORT = int(_env("PORT", "8080"))
 # Không có token → tin nhắn in ra màn hình (chế độ console)

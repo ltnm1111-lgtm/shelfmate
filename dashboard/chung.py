@@ -138,6 +138,11 @@ def du_bao_7_ngay(ngay, so_ngay=7):
     return du_bao(ngay, so_ngay)
 
 
+def vai():
+    """Ai đang dùng: "chu" = chủ quán, "nv" = nhân viên, None = chưa nhập mã. Không đặt MA_WEB (chạy máy riêng) thì là chủ quán."""
+    return st.session_state.get("vai") if cau_hinh.MA_WEB else "chu"
+
+
 def an_toan(ten_o: str, ham, *args, **kw):
     """Ô nào lỗi thì chỉ báo vàng ở ô đó, không làm sập cả trang."""
     try:

@@ -14,6 +14,7 @@ Không có TELEGRAM_TOKEN → mọi tin in ra màn hình (chế độ console) �
 """
 import asyncio
 import json
+from contextvars import ContextVar
 import re
 import threading
 
@@ -37,8 +38,11 @@ CHU_TREN_WEB = False
 HOP_THU = []           # [{"ai": "bot" | "chu", "tin": HTML, "nut": [[(chữ, mã)]] | None, "anh": JPEG | None}]
 
 
+NGUOI = ContextVar("nguoi", default="chu")     # đang trả lời ai: "chu" hay "nv". Nhân viên chỉ thấy phần chat của nhân viên, chủ quán thấy hết
+
+
 def vao_hop_thu(ai: str, tin: str, nut=None, anh: bytes = None) -> None:
-    HOP_THU.append({"ai": ai, "tin": tin, "nut": nut, "anh": anh})
+    HOP_THU.append({"ai": ai, "tin": tin, "nut": nut, "anh": anh, "vai": NGUOI.get()})
     del HOP_THU[:-200]
 
 
