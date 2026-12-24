@@ -19,14 +19,17 @@ CSS = f"""<style>
 .st-key-chat_mo button {{ background: {MAU["caramel"]}; color: {MAU["socola"]}; font-size: 17px; font-weight: 600; padding: 12px 24px;
   box-shadow: 0 8px 24px rgba(74,44,33,0.28); }}
 .st-key-chat_khung {{ position: fixed; right: 24px; bottom: 24px; z-index: 1000; width: 390px !important; max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 48px); overflow: auto; background: {MAU["the"]}; border: 1px solid {MAU["vien"]}; border-radius: 22px;
+  max-height: calc(100vh - 32px); overflow: auto; background: {MAU["the"]}; border: 1px solid {MAU["vien"]}; border-radius: 22px;
   padding: 14px 16px; box-shadow: 0 16px 48px rgba(74,44,33,0.30); gap: 10px; }}
 .chat-ten {{ font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 700; color: {MAU["socola"]}; }}
 .bong {{ font-size: 15px; line-height: 1.5; padding: 9px 13px; border-radius: 16px; width: fit-content; max-width: 92%; overflow-wrap: anywhere; }}
 .bong-bot {{ background: {MAU["kem"]}; border: 1px solid {MAU["vien"]}; color: {MAU["chu"]}; border-bottom-left-radius: 4px; }}
 .bong-chu {{ background: {MAU["socola"]}; color: {MAU["kem"]}; margin-left: auto; border-bottom-right-radius: 4px; }}
+.st-key-chat_tin, .st-key-chat_khung [data-testid="stLayoutWrapper"]:has(> .st-key-chat_tin) {{
+  height: auto !important; flex: none !important; min-height: 0 !important; max-height: min(380px, calc(100vh - 270px)) !important; }}
 .st-key-chat_khung .stButton {{ margin-top: 0; }}
-.st-key-chat_khung .stButton > button {{ font-size: 14px; padding: 4px 10px; width: 100%; min-height: 34px; }}
+.st-key-chat_khung .stButton > button {{ font-size: 13.5px; padding: 4px 9px; width: auto; min-height: 32px; white-space: nowrap; }}
+.st-key-chat_khung .stButton > button * {{ overflow: visible; text-overflow: clip; }}
 .st-key-chat_khung [class*="st-key-nhanh_"] button {{ background: {MAU["bot"]}; color: {MAU["socola"]}; }}
 @media (max-width: 560px) {{ .st-key-chat_khung {{ right: 8px; bottom: 8px; width: calc(100vw - 16px) !important; }}
   .st-key-chat_mo {{ right: 12px; bottom: 12px; }} }}
@@ -59,7 +62,7 @@ def _dung_ma() -> bool:
     nhap = st.text_input("Mã chủ quán", type="password", key="chat_ma")
     if nhap and hmac.compare_digest(nhap.encode(), cau_hinh.MA_WEB.encode()):
         st.session_state["chat_da_vao"] = True
-        return True
+        st.rerun()                               # vẽ lại để ô nhập mã biến mất
     if nhap:
         st.caption("Mã chưa đúng, chị thử lại nha.")
     return False
@@ -75,7 +78,7 @@ def _tin_nhan():
         st.rerun(scope="app")
     st.session_state["chat_so_tin"] = len(thu)
     cuoi_co_nut = max((i for i, t in enumerate(thu) if t["nut"]), default=-1)
-    with st.container(height=380, border=False, autoscroll=True):
+    with st.container(height=380, border=False, autoscroll=True, key="chat_tin"):
         if not thu:
             st.markdown(f'<div class="bong bong-bot">Chào chị, em là ShelfMate của {esc(cau_hinh.TEN_QUAN)}. '
                         'Chị nhắn “chạy ngay” để em lập đơn, hoặc bấm nút bên dưới nha.</div>', unsafe_allow_html=True)

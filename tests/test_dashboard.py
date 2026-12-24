@@ -49,6 +49,11 @@ def test_trang_chu_quan_sau_khi_gui_don(monkeypatch):
     st.cache_data.clear()
     chu = _mo("trang_chu_quan")
     assert "Đã gửi đơn 3 món" in chu and "Sắp hết · đã đặt bù" in chu
+    don["trang_thai"] = "da_duyet"                             # duyệt rồi nhưng tin chưa tới NCC
+    luu_tru.ghi_bang("DonDeXuat", don)
+    st.cache_data.clear()
+    chu = _mo("trang_chu_quan")
+    assert "3 món chưa gửi được" in chu and "Đã gửi đơn" not in chu
 
 
 def test_khung_chat_web(monkeypatch):

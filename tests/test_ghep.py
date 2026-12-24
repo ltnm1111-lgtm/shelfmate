@@ -259,3 +259,28 @@ def test_ai_treo_thi_bo_qua(monkeypatch, tmp_path):
     with pytest.raises(goi_ai.LoiAI):
         goi_ai.hoi("x")
     assert goi[0] == "flash-lite" and dong_ho[0] <= 35
+
+
+def test_gui_ncc_hong_thi_noi_ro_ly_do(may, monkeypatch):
+    may.nhan(CHU, "chạy ngay")
+    may.bam(CHU, "suamot:D20220703:NL01")
+    may.nhan(CHU, "300")
+    that = thong_bao.requests.post
+
+    def hong(url, data=None, **k):
+        if str(data["chat_id"]) == str(NCC):
+            return type("R", (), {"ok": False, "text": '{"ok":false,"description":"Bad Request: chat not found"}'})()
+        return that(url, data=data, **k)
+    monkeypatch.setattr(thong_bao.requests, "post", hong)
+    ra = may.bam(CHU, "duyet:D20220703")[-1][1]
+    assert "Lý do: số Chat ID của máy nhà cung cấp sai" in ra
+    assert set(_don()["trang_thai"]) == {"da_duyet"}
+
+    monkeypatch.setitem(cau_hinh.TELEGRAM_NCC_CHAT_IDS, "NCC04", "")
+    assert thong_bao._gui_ncc("NCC04", "x") is False and "chưa khai số máy" in thong_bao.LY_DO_NCC
+
+    def dut_mang(*_a, **_k):
+        raise thong_bao.requests.ConnectionError("https://api.telegram.org/bot1:a/sendMessage")
+    monkeypatch.setattr(thong_bao.requests, "post", dut_mang)
+    assert thong_bao._gui_ncc("NCC01", "x") is False and "mạng" in thong_bao.LY_DO_NCC
+    assert not luu_tru.doc_bang("NhatKy")["chi_tiet"].astype(str).str.contains("bot1:a").any()   # không lộ token

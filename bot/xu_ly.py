@@ -362,6 +362,7 @@ def _duyet(ma_don, *, thay_ncc=False):
         return _tin("⚠️ Đã duyệt, em chưa xác nhận được hết các tin.",
                     "Đã gửi: " + ", ".join(xong) + "." if xong else None,
                     "Chưa gửi được: " + ", ".join(chua) + "." if chua else None,
+                    f"Lý do: {thong_bao.LY_DO_NCC}." if getattr(thong_bao, "LY_DO_NCC", "") else None,
                     "Chị kiểm tra với nhà cung cấp giúp em để tránh đặt trùng nha.")
     luu_tru.ghi_bang("DonDeXuat", don)
     if callable(gui_ncc):

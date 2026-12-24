@@ -53,6 +53,15 @@ def da_gui_ncc(hom_nay) -> set:
     return set(don.loc[don["trang_thai"].isin(["da_duyet", "da_gui"]) & (giao > pd.Timestamp(hom_nay)), "ma_nl"])
 
 
+def chua_gui_duoc(hom_nay) -> int:
+    """Số món đã duyệt nhưng tin chưa tới nhà cung cấp."""
+    don = doc("DonDeXuat")
+    if don.empty or not {"trang_thai", "ngay_giao"} <= set(don.columns):
+        return 0
+    giao = pd.to_datetime(don["ngay_giao"], errors="coerce")
+    return int(((don["trang_thai"] == "da_duyet") & (giao > pd.Timestamp(hom_nay))).sum())
+
+
 KENH = "khung chat góc phải" if os.getenv("SHELFMATE_CHAT") == "1" else "Telegram"
 
 
@@ -142,7 +151,7 @@ def khoi_hero(hom_nay):
         st.rerun()
 
 
-def khoi_quyet_dinh(don, kho, tt, da_gui=frozenset()):
+def khoi_quyet_dinh(don, kho, tt, da_gui=frozenset(), ket=0):
     """Kết luận lớn: nên duyệt, nên sửa, hay chưa có việc. Có đơn thì kèm số tiền, ngân sách, ngày giao và việc cần làm."""
     chua_dat = []
     if kho is not None:
@@ -157,13 +166,15 @@ def khoi_quyet_dinh(don, kho, tt, da_gui=frozenset()):
         pct_sau = (tt["da_chi"] + don["tong"]) / tt["ngan_sach"]
 
     if don is None:
-        if da_gui:
+        if ket:
+            muc, tieu_de = "de_y", f"Đã duyệt, nhưng {ket} món chưa gửi được"
+        elif da_gui:
             muc, tieu_de = "on", f"Đã gửi đơn {len(da_gui)} món cho nhà cung cấp"
         elif chua_dat:
             muc, tieu_de = "de_y", f"Chưa có đơn, nhưng {len(chua_dat)} món sắp hết chưa được đặt"
         else:
             muc, tieu_de = "on", "Tối nay chưa có việc gì cần quyết định"
-        phu = ("Hàng đang chờ giao. Có gì thay đổi em sẽ báo anh/chị." if da_gui else
+        phu = (f"Tin chưa tới nhà cung cấp. Lý do nằm trong {KENH}." if ket else "Hàng đang chờ giao. Có gì thay đổi em sẽ báo anh/chị." if da_gui else
                f"Hệ thống sẽ lập đơn đề xuất vào 21h; khi đó anh/chị duyệt hoặc sửa qua {KENH}.")
     elif don["n_chan"]:
         muc, tieu_de = "can_sua", "Chưa nên duyệt đơn này"
@@ -336,7 +347,7 @@ def hien_thi():
     da_gui = lay("Đơn đã gửi", da_gui_ncc, hom_nay) or set()
 
     khoi_hero(hom_nay)
-    pct_sau = khoi_quyet_dinh(don, kho, tt, da_gui)
+    pct_sau = khoi_quyet_dinh(don, kho, tt, da_gui, lay("Đơn chưa gửi được", chua_gui_duoc, hom_nay) or 0)
     khoi_chuoi_logic(don, kho, tt, db, pct_sau)
     if kho is not None:
         dat_bu = set(kho.loc[num(kho["dang_ve"]).fillna(0) > 0, "ma_nl"]) | da_gui | (don["ma_nl_set"] if don else set())

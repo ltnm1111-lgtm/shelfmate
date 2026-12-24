@@ -80,21 +80,47 @@ _TIN_NCC = {}          # (chat_id, message_id) -> ma_ncc, để biết NCC đang
 _NCC_GAN_NHAT = {}     # chat_id -> ma_ncc được gửi tin gần nhất
 
 
+LY_DO_NCC = ""         # vì sao lần gửi NCC gần nhất không được, viết cho người đọc
+
+
+def _vi_sao(tra_loi: str) -> str:
+    t = tra_loi.lower()
+    if "chat not found" in t:
+        return "số Chat ID của máy nhà cung cấp sai, hoặc máy đó chưa bấm Start đúng con bot này"
+    if "blocked" in t or "deactivated" in t:
+        return "máy nhà cung cấp đã chặn bot, mở bot lên bấm Start lại"
+    if "unauthorized" in t or "not found" in t:
+        return "token Telegram trong file .env không đúng"
+    return "Telegram từ chối: " + tra_loi[:120]
+
+
+def _hong(ma_ncc: str, viec: str, chi_tiet: str, ly_do: str) -> bool:
+    global LY_DO_NCC
+    LY_DO_NCC = ly_do
+    print(f"⚠️ Không gửi được cho {ma_ncc}: {ly_do}")
+    luu_tru.ghi_nhat_ky("thong_bao", viec, f"{ma_ncc}: {chi_tiet}")
+    return False
+
+
 def _gui_ncc(ma_ncc: str, tin: str) -> bool:
-    """Gửi tin đặt hàng sang máy đóng vai NCC. False = NCC này chưa có máy."""
+    """Gửi tin đặt hàng sang máy đóng vai NCC. False = chưa gửi được, lý do nằm ở LY_DO_NCC."""
+    global LY_DO_NCC
+    LY_DO_NCC = ""
     chat_id = cau_hinh.TELEGRAM_NCC_CHAT_IDS.get(ma_ncc)
     if not chat_id:
-        luu_tru.ghi_nhat_ky("thong_bao", "gui_ncc_THIEU_MAY", ma_ncc)
-        return False
+        return _hong(ma_ncc, "gui_ncc_THIEU_MAY", "chưa khai máy",
+                     "chưa khai số máy của nhà cung cấp này trong file .env")
     if cau_hinh.TELEGRAM_CONSOLE:
         print(f"\n[TIN GỬI {ma_ncc}]\n{tin}")
         _NCC_GAN_NHAT[chat_id] = ma_ncc
         return True
-    r = requests.post(_API.format(token=cau_hinh.TELEGRAM_TOKEN, ham="sendMessage"),
-                      data={"chat_id": chat_id, "text": tin}, timeout=20)
+    try:
+        r = requests.post(_API.format(token=cau_hinh.TELEGRAM_TOKEN, ham="sendMessage"),
+                          data={"chat_id": chat_id, "text": tin}, timeout=20)
+    except requests.RequestException as loi:      # chỉ ghi tên lỗi: nội dung lỗi có kèm token
+        return _hong(ma_ncc, "gui_ncc_LOI", type(loi).__name__, "mạng tới Telegram bị ngắt, tin có thể đã đi hoặc chưa")
     if not r.ok:
-        luu_tru.ghi_nhat_ky("thong_bao", "gui_ncc_LOI", r.text)
-        return False
+        return _hong(ma_ncc, "gui_ncc_LOI", r.text, _vi_sao(r.text))
     _TIN_NCC[(chat_id, r.json()["result"]["message_id"])] = ma_ncc
     _NCC_GAN_NHAT[chat_id] = ma_ncc
     return True

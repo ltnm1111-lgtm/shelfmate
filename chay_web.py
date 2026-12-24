@@ -55,6 +55,7 @@ def main():
 
     from streamlit.web import bootstrap
     tuy_chon = {"server_fileWatcherType": "none", "browser_gatherUsageStats": False,
+                "client_toolbarMode": "minimal",       # ẩn nút Deploy cho khỏi đè khung chat
                 "server_port": cau_hinh.PORT if cau_hinh.CHE_DO == "server" else 8501,
                 "server_headless": cau_hinh.CHE_DO == "server"}
     bootstrap.load_config_options(tuy_chon)
