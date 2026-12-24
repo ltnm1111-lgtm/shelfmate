@@ -50,7 +50,7 @@ def test_anh_hd04_giao_thieu_bot(quan):
     tin, nut = quan[-1]
     assert "Phú Hưng giao khác đơn đã đặt" in tin
     assert "Bột mì số 11: đặt 50 kg, giao 25 kg, thiếu 25 kg" in tin
-    assert "Chưa thấy trên hóa đơn: Đường cát trắng 5 kg" in tin and "Không có trong đơn: Muối 1 kg" in tin
+    assert "Chưa thấy trên hóa đơn:\n• Đường cát trắng: 5 kg" in tin and "Không có trong đơn:\n• Muối: 1 kg" in tin
     assert _ton("NL01") == pytest.approx(bot - 25) and _ton("NL04") == pytest.approx(duong)
     ma = nut[0][0][1]
     assert "Đường cát trắng" in xu_ly.xu_ly_nut(ma)
@@ -76,3 +76,15 @@ def test_giao_hai_chuyen_thi_cong_lai(quan):
 
 def test_khong_co_don_thi_khong_so(quan):
     assert "đơn đã đặt" not in _dung(("NL09", "Hạt", 2, "kg", 92000), ncc="NCC03")
+
+
+def test_tin_nhan_moi_y_mot_dong(quan):
+    """Tiền tuần, lịch giao, tổng kết ngày: không dồn nhiều nhà cung cấp hay nhiều món vào một dòng."""
+    vong_21h.chay_vong()
+    xu_ly.xu_ly_nut("duyet:" + luu_tru.doc_bang("DonDeXuat")["ma_don"].iloc[-1])
+    tien, giao = xu_ly.xu_ly_chu("tiền tuần này"), xu_ly.xu_ly_chu("mai giao gì")
+    assert "\n• Phú Hưng: " in tien and "\n• Bơ Sữa Minh Anh: " in tien and "▓" not in tien
+    assert "\n• Bột mì số 11: 25 kg" in giao
+    ten_ncc = ["Phú Hưng", "Minh Anh", "Cô Ba", "Đại Phát"]
+    for dong in (tien + "\n" + giao).split("\n"):
+        assert sum(t in dong for t in ten_ncc) <= 1, dong

@@ -69,7 +69,7 @@ def test_lam_quen_roi_chay_tron(z):
     luu_tru.ghi_bang("DonDeXuat", luu_tru.doc_bang("DonDeXuat").iloc[0:0])
     luu_tru.ghi_bang("TinNhanNCC", luu_tru.doc_bang("TinNhanNCC").iloc[0:0])
     z.ra.clear()
-    assert "Đã gửi: Phú Hưng (2 món), Bơ Sữa Minh Anh (1 món)" in _duyet()
+    assert "Đã gửi:\n• Phú Hưng (2 món)\n• Bơ Sữa Minh Anh (1 món)" in _duyet()
     assert len(z.ra) == 2 and "Bột mì số 11: 300 kg" in z.ra[0][1]
     z.nhan("Phú Hưng xác nhận")
     assert "Phú Hưng xác nhận" in thong_bao.HOP_THU[-1]["tin"]

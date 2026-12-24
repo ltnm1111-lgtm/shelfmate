@@ -53,14 +53,14 @@ def _tong_ket(d: date, hom: pd.DataFrame) -> str:
     doan = vong_21h.du_bao.du_bao(d, so_ngay=1)["du_bao"].sum()
 
     def ke(cot):
-        return ", ".join(f"{ten.at[r.ma_nl, 'ten_nl']} {_so(getattr(r, cot))} {ten.at[r.ma_nl, 'don_vi_mua']}"
+        return "\n".join(f"• {ten.at[r.ma_nl, 'ten_nl']}: {_so(getattr(r, cot))} {ten.at[r.ma_nl, 'don_vi_mua']}"
                          for r in hom[hom[cot] >= 0.05].itertuples())
     ra = [f"<b>☀️ Hết ngày {d:%d/%m}: bán {_so(that)} cái</b> (em dự báo {_so(round(doan))})"]
     if ke("nhap"):
-        ra.append("🚚 Đã nhận: " + ke("nhap"))
-    ra.append("⚠️ Hụt: " + ke("thieu") if ke("thieu") else "✅ Không hụt món nào")
+        ra.append("\n🚚 Đã nhận:\n" + ke("nhap"))
+    ra.append("\n⚠️ Hụt:\n" + ke("thieu") if ke("thieu") else "\n✅ Không hụt món nào")
     if ke("huy"):
-        ra.append("🗑️ Hết hạn, phải bỏ: " + ke("huy"))
+        ra.append("\n🗑️ Hết hạn, phải bỏ:\n" + ke("huy"))
     return "\n".join(ra)
 
 

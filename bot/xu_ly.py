@@ -123,6 +123,12 @@ def _tin(dau, *dong):
     return "\n".join([f"<b>{esc(dau)}</b>", *chi_tiet])
 
 
+def _ke(nhan, mon):
+    """Một món thì viết liền sau nhãn, nhiều món thì mỗi món một gạch đầu dòng."""
+    mon = list(mon)
+    return [f"{nhan}: {mon[0]}"] if len(mon) == 1 and ": " not in mon[0] else [f"{nhan}:", *(f"• {m}" for m in mon)] if mon else []
+
+
 def gui(tin, nut=None):
     """Giữ điểm gọi cũ, tra hàm thực tế lúc gửi để dùng được cả bản thử."""
     return thong_bao.gui(tin, nut=nut)
@@ -218,7 +224,7 @@ def _nut_don(ma_don):
 
 
 def _mon(d):
-    return _sach(f"{d['ten_nl']} {_so(d['so_luong'])} {d['don_vi']}")
+    return _sach(f"{d['ten_nl']}: {_so(d['so_luong'])} {d['don_vi']}")
 
 
 def dinh_dang_don(ma_don: str) -> tuple:
@@ -358,8 +364,7 @@ def _duyet(ma_don, *, thay_ncc=False):
         _nhat_ky("gui_ncc_LOI", f"{ma_don}: {loi}")
         chua = [ten.get(ma, "Nhà cung cấp") for ma, _, _ in ds[len(xong):]]
         return _tin("⚠️ Đã duyệt, em chưa xác nhận được hết các tin.",
-                    "Đã gửi: " + ", ".join(xong) + "." if xong else None,
-                    "Chưa gửi được: " + ", ".join(chua) + "." if chua else None,
+                    *_ke("Đã gửi", xong), *_ke("Chưa gửi được", chua),
                     f"Lý do: {thong_bao.LY_DO_NCC}." if getattr(thong_bao, "LY_DO_NCC", "") else None,
                     "Chị kiểm tra với nhà cung cấp giúp em để tránh đặt trùng nha.")
     luu_tru.ghi_bang("DonDeXuat", don)
@@ -373,7 +378,7 @@ def _duyet(ma_don, *, thay_ncc=False):
                     f"{_mon(d)} · {_tien(d['thanh_tien'])}", chua_noi)
     nhan = "Đã gửi" if callable(gui_ncc) else "Đã ghi sổ"
     return _tin(f"✅ Đã duyệt đơn tối {_ngay_ngan(d['ngay_lap'])} · {_gon(dong['thanh_tien'].sum())}",
-                nhan + ": " + ", ".join(xong) + ".",
+                *_ke(nhan, xong),
                 "Chưa kết nối điện thoại nhà cung cấp." if chua_noi else None)
 
 
@@ -534,8 +539,7 @@ def _chi_tuan():
     ra = []
     if ns and ns > 0:
         muc = max(0, min(10, round(10 * chi / ns)))
-        thanh = "▓" * muc + "░" * (10 - muc)
-        ra.append(f"{thanh} {chi / ns:.0%} ngân sách {_gon(ns)}")
+        ra += [("🟩" if chi <= ns else "🟥") * muc + "⬜" * (10 - muc), f"{chi / ns:.0%} của ngân sách {_gon(ns)}"]
     elif ns == 0:
         ra.append("Ngân sách tuần này là 0đ.")
     else:
@@ -543,19 +547,19 @@ def _chi_tuan():
     if not da.empty:
         ten = _ten_ncc()
         tong = da.groupby("ma_ncc")["thanh_tien"].sum().sort_values(ascending=False)
-        ra.append("• " + " · ".join(f"{ten.get(k, 'Nhà cung cấp')} {_gon(v)}" for k, v in tong.items()))
+        ra += ["", "Đã chi cho:", *(f"• {ten.get(k, 'Nhà cung cấp')}: {_gon(v)}" for k, v in tong.items())]
     if not cho.empty:
         sau = chi + cho["thanh_tien"].sum()
         phan_tram = f" ({sau / ns:.0%})" if ns and ns > 0 else ""
         nhan = "đơn tối nay" if cho["ngay_lap"].astype(str).str[:10].eq(str(cau_hinh.hom_nay())).all() else "các đơn chờ"
-        ra.append(f"Nếu duyệt {nhan}: {_gon(sau)}{phan_tram}")
+        ra += ["", f"Nếu duyệt {nhan}: lên {_gon(sau)}{phan_tram}"]
     if ns is not None:
         ty = re.search(r"[\d.,]+\s*%", _chu(nguon))
         if "co dinh" in _bo_dau(nguon):
-            ra.append("Em dùng ngân sách cố định của quán.")
+            ra += ["", "Em dùng ngân sách cố định của quán."]
         else:
             pct = ty[0] if ty else f"{float(getattr(cau_hinh, 'TY_LE_NGAN_SACH', 0.30)):.0%}"
-            ra.append(f"Ngân sách = {pct} doanh thu dự kiến tuần này.")
+            ra += ["", f"Ngân sách = {pct} doanh thu dự kiến tuần này."]
     return _tin(f"💰 Tuần này đã chi {_gon(chi)}", *ra)
 
 
@@ -591,7 +595,7 @@ def _sua_don(chu):
     tu = m[1].strip().upper()
     ds = [tu] if tu in ten else _tim_ten(tu, ten)
     if not ds:
-        return _tin("Đơn này không có món chị muốn sửa.", "Đơn gồm: " + ", ".join(ten.values()) + ".")
+        return _tin("Đơn này không có món chị muốn sửa.", *_ke("Đơn gồm", ten.values()))
     if len(ds) > 1:
         return _chon_mon(ma)
     return _ap_dung_sua(ma, ds[0], _LUONG.fullmatch(m[2]))
@@ -669,13 +673,12 @@ def _giao_ngay_mai():
     for nhom, nhan in ((da, ""), (cho, " (chưa duyệt, chưa gửi NCC)"),
                        (dang, " (đã duyệt, cần kiểm tra việc gửi)")):
         for ma, ds in nhom.groupby("ma_ncc", sort=False):
-            mon = ", ".join(_mon(d) for d in ds.to_dict("records"))
-            ra.append(f"• {ten.get(ma, 'Nhà cung cấp')}{nhan}: {mon}")
+            ra += ["", f"🚚 {ten.get(ma, 'Nhà cung cấp')}{nhan}", *(f"• {_mon(d)}" for d in ds.to_dict("records"))]
     n = da["ma_ncc"].nunique()
     dau = f"có {n} nơi giao" if n else "chưa có lịch giao chính thức"
     if n and not callable(getattr(thong_bao, "gui_ncc", None)):
-        ra.append("Lịch dự kiến theo sổ, chưa kết nối điện thoại nhà cung cấp.")
-    return _tin(f"🚚 Sáng mai {mai:%d/%m} {dau}", *ra)
+        ra += ["", "Lịch dự kiến theo sổ, chưa kết nối điện thoại nhà cung cấp."]
+    return _tin(f"📅 Sáng mai {mai:%d/%m} {dau}", *ra)
 
 
 def _dien_dat(su_that):
@@ -845,7 +848,7 @@ def _xac_nhan_hoa_don(ma, dung):
         con = f", kho còn {_so(round(c['ton'], 2))} {c['don_vi']}" if "ton" in c else ""
         cau.append(f"• {c['ten_nl']}: +{_so(round(c['so_luong'], 2))} {c['don_vi']}{con}")
     if ra.get("chua_cong"):
-        cau.append("⚠️ Chưa cộng được: " + ", ".join(_sach(t) for t in ra["chua_cong"]) + ". Em chưa khớp được tên hoặc đơn vị.")
+        cau += ["", *_ke("⚠️ Chưa cộng được, em chưa khớp được tên hoặc đơn vị", [_sach(t) for t in ra["chua_cong"]])]
     if ra.get("cong") and not ra.get("da_tinh_ton"):
         cau.append("⚠️ Em đã lưu hóa đơn nhưng chưa tính lại được tồn kho.")
     if ra.get("da_tinh_ton") and _con_don_cho():
@@ -871,11 +874,11 @@ def _cau_so_don(lech):
             cau.append(f"• {d['ten_nl']}: đặt {luong(d['dat'], d['don_vi'])}, giao tới {luong(d['nhan'], d['don_vi'])}")
         else:
             cau.append(f"• {d['ten_nl']}: lúc đặt {_tien(d['gia_dat'])}, hóa đơn ghi {_tien(d['gia_moi'])}")
-    vang = [f"{d['ten_nl']} {luong(d['dat'], d['don_vi'])}" for d in lech["vang"]]
+    vang = [f"{d['ten_nl']}: {luong(d['dat'], d['don_vi'])}" for d in lech["vang"]]
     if vang:
-        cau.append("• Chưa thấy trên hóa đơn: " + ", ".join(vang))
+        cau += ["", *_ke("Chưa thấy trên hóa đơn", vang)]
     if lech["ngoai"]:
-        cau.append("• Không có trong đơn: " + ", ".join(f"{d['ten_nl']} {luong(d['so_luong'], d['don_vi'])}" for d in lech["ngoai"]))
+        cau += ["", *_ke("Không có trong đơn", [f"{d['ten_nl']}: {luong(d['so_luong'], d['don_vi'])}" for d in lech["ngoai"]])]
     if not cau:
         return ["", f"👍 {ten} giao đúng như đơn đã đặt."], []
     return ["", f"⚠️ {ten} giao khác đơn đã đặt:", *cau], vang
@@ -889,7 +892,7 @@ def _khong_giao(ma_don, ma_ncc):
         return _tin("⚠️ Em chưa sửa được kho.", "Chị thử lại giúp em nha.")
     if not mon:
         return _tin("Các món này đã xử lý rồi ạ.")
-    return _tin("✅ Em đã trừ ra khỏi kho: " + ", ".join(mon) + ".", "Tối nay lập đơn em sẽ tính lại từ số hàng thật.")
+    return _tin("✅ Em đã trừ ra khỏi kho", *(f"• {m}" for m in mon), "", "Tối nay lập đơn em sẽ tính lại từ số hàng thật.")
 
 
 def _con_don_cho():
