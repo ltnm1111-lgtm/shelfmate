@@ -107,3 +107,13 @@ def test_khong_dat_mot_lan_dung_ca_thang():
     for r in NHAT_KY:
         for x in r["don"]:
             assert x["so_luong"] <= 10 * dung[MA[x["ten_nl"]]], (r["ngay"], x["ten_nl"], x["so_luong"])
+
+
+def test_don_de_doc_moi_mon_mot_dong(quan):
+    xu_ly.xu_ly_chu("sang ngày mai")
+    dong = quan[-1].split("\n")
+    don = luu_tru.doc_bang("DonDeXuat")
+    don = don[don["ma_don"] == "D20220704"]
+    assert len(don) > 9 and sum(d.startswith("• ") for d in dong) == len(don)
+    assert sum(d.startswith("🚚") for d in dong) == don["ma_ncc"].nunique()
+    assert "• Bột mì số 11: <b>75 kg</b>" in dong

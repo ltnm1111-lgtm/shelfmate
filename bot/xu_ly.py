@@ -115,16 +115,11 @@ def _sach(x, ten=None):
 
 
 def _tin(dau, *dong):
-    """Chỉ thêm thẻ HTML ở đây. Ghép dòng dài theo nhóm, không bỏ cảnh báo."""
+    """Dòng đầu in đậm, mỗi ý một dòng riêng. Không dồn nhiều ý vào một dòng cho ngắn: rất khó đọc."""
     def esc(s):
         return html.escape(_sach(s), quote=False)
 
     chi_tiet = [esc(d) for d in dong if d is not None]
-    if len(chi_tiet) > 9:
-        chi_tiet = [d for d in chi_tiet if d]
-    if len(chi_tiet) > 9:
-        buoc = math.ceil(len(chi_tiet) / 9)
-        chi_tiet = [" · ".join(chi_tiet[i:i + buoc]) for i in range(0, len(chi_tiet), buoc)]
     return "\n".join([f"<b>{esc(dau)}</b>", *chi_tiet])
 
 
@@ -254,14 +249,17 @@ def dinh_dang_don(ma_don: str) -> tuple:
         else:
             tom = "✅ Kiểm soát: ổn"
         ten = _ten_ncc()
-        ra = [tom, ""]
+        esc = lambda x: html.escape(_sach(x), quote=False)
+        ra = [esc(tom)]
         for (ncc, giao), nhom in con.groupby(["ma_ncc", "ngay_giao"], sort=False, dropna=False):
-            ra.append(f"{ten.get(ncc, 'Nhà cung cấp')} · giao sáng {_ngay_ngan(giao)}")
+            ra += ["", f"🚚 <b>{esc(ten.get(ncc, 'Nhà cung cấp'))}</b> · giao sáng {_ngay_ngan(giao)} · {_gon(nhom['thanh_tien'].sum())}"]
             for d in nhom.to_dict("records"):
                 dau = {"chan": "⛔", "canh_bao": "⚠️"}.get(d["muc"])
-                ra.append(_mon(d) + (f"  {dau} {_ly_do_ngan(d)}" if dau else ""))
+                ra.append(f"• {esc(d['ten_nl'])}: <b>{esc(_so(d['so_luong']) + ' ' + str(d['don_vi']))}</b>")
+                if dau:
+                    ra.append(f"\u00a0\u00a0\u00a0{dau} {esc(_ly_do_ngan(d))}")
         tieu_de = f"🧾 Đơn tối {ngay} · {_gon(con['thanh_tien'].sum())}"
-        return _tin(tieu_de, *ra), _nut_don(ma_don) if cho else None
+        return "\n".join([_tin(tieu_de), *ra]), _nut_don(ma_don) if cho else None
     except Exception as loi:
         _nhat_ky("dinh_dang_don_LOI", loi)
         return _tin("⚠️ Em chưa đọc được đơn.", "Chị thử xem lại sau nha."), None
