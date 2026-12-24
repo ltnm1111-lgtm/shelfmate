@@ -18,7 +18,7 @@ from chung import MAU, THU_DAY, THU_NGAN, cau_ngan, doc, doc_hoac_rong, esc, nga
     so_gon, so_vn, tien
 from giao_dien import CHU_O_NGAY, chan_trang, hero, ic, o_icon, o_ngay, tieu_muc, thanh, ten_icon, ve
 
-SO_NGAY_SAP_HET = 2       # đủ dùng ≤ 2 ngày → "sắp hết"
+SO_NGAY_SAP_HET = 2       # không đủ dùng 2 ngày tới → "sắp hết", cùng mốc với agent Mua hàng
 NGAY_THANG = 7            # thanh tiến độ kho: đầy = đủ dùng 7 ngày
 MUC_NHAN = {"on": "Ổn", "de_y": "Để ý", "can_sua": "Cần sửa"}
 
@@ -48,7 +48,7 @@ def _don_xem_thu(hom_nay) -> pd.DataFrame:
     """Gọi đúng 3 agent Dự báo → Mua hàng → Kiểm soát, chỉ tính chứ không ghi vào sổ."""
     from agents import mua_hang
     from mo_phong.ton_kho import doc_ton_kho
-    du_bao = chung.du_bao_7_ngay(hom_nay + timedelta(days=1))
+    du_bao = chung.du_bao_7_ngay(hom_nay + timedelta(days=1), mua_hang.SO_NGAY_CAN_DU_BAO)
     don = kiem_soat.soat(mua_hang.lap_don(du_bao, doc_ton_kho(hom_nay), hom_nay))
     return pd.DataFrame([{**d, "ma_don": f"D{hom_nay:%Y%m%d}", "ngay_lap": str(hom_nay), "trang_thai": "cho_duyet"} for d in don])
 
@@ -146,20 +146,28 @@ def kho_hom_nay(hom_nay) -> pd.DataFrame:
     if that is not None:
         for cot in ("ton_hien_tai", "dang_ve"):
             d[cot] = d["ma_nl"].map(that[cot]).fillna(d[cot])
+        d["lo"] = d["ma_nl"].map(that["lo"])
+    else:
+        from mo_phong.ton_kho import MOC, doc_ton_kho
+        if hom_nay == MOC:
+            d["lo"] = d["ma_nl"].map(doc_ton_kho(hom_nay).set_index("ma_nl")["lo"])
     dung = num(d["dung_tb_ngay_theo_don_vi_mua"])
     d["ton"] = num(d["ton_hien_tai"])
     d["du_ngay"] = d["ton"] / dung.where(dung > 0)
+    d["sap_hu"] = 0.0
     try:                                # cùng dự báo, cùng cách đếm với agent Mua hàng nên hai bên không nói ngược nhau
-        from agents.mua_hang import du_dung_may_ngay
-        d["du_ngay"] = d["ma_nl"].map(du_dung_may_ngay(chung.du_bao_7_ngay(hom_nay + timedelta(days=1)), d)).fillna(d["du_ngay"])
+        from agents.mua_hang import du_dung_may_ngay, sap_hu
+        db = chung.du_bao_7_ngay(hom_nay + timedelta(days=1))
+        d["du_ngay"] = d["ma_nl"].map(du_dung_may_ngay(db, d)).fillna(d["du_ngay"])
+        d["sap_hu"] = d["ma_nl"].map(sap_hu(db, d)).fillna(0.0)
     except Exception as loi:
         print("⚠️ Trang kho chưa dùng được dự báo, tạm tính theo mức dùng trung bình:", loi)
 
     def tinh_trang(r):
-        if pd.notna(r["du_ngay"]) and r["du_ngay"] <= SO_NGAY_SAP_HET:
+        if pd.notna(r["du_ngay"]) and r["du_ngay"] < SO_NGAY_SAP_HET - 1e-6:
             return "het"
-        if pd.notna(r["du_ngay"]) and pd.notna(r["han_dung_ngay"]) and r["du_ngay"] > r["han_dung_ngay"]:
-            return "hu"          # tồn nhiều hơn lượng dùng hết được trước hạn dùng
+        if r["sap_hu"] >= 0.05:
+            return "hu"          # có lô sẽ hết hạn trước khi kịp dùng
         return "on"
     d["tinh_trang"] = d.apply(tinh_trang, axis=1)
     return d.sort_values("du_ngay", na_position="last")
@@ -312,8 +320,9 @@ def khoi_chuoi_logic(don, kho, tt, dbao, pct_sau):
     # 1. kho
     if kho is not None:
         n_het = int((kho["tinh_trang"] == "het").sum())
+        n_hu = int((kho["tinh_trang"] == "hu").sum())
         loai = "de_y" if n_het or (kho["tinh_trang"] == "hu").any() else "on"
-        b.append(("1 · KHO", "ke_kho", "hat_de", str(n_het), "món sắp hết", nhan(loai, MUC_NHAN[loai])))
+        b.append(("1 · KHO", "ke_kho", "hat_de", str(n_het or n_hu), "món sắp hết" if n_het or not n_hu else "món sắp hư", nhan(loai, MUC_NHAN[loai])))
     # 2. dự báo
     if dbao:
         dn = dbao["theo_ngay"].idxmax()
@@ -368,8 +377,7 @@ def khoi_kho(kho, hom_nay, dat_bu, co_don=False):
             chip = nhan("on", "Sắp hết · đã đặt bù") if bu else nhan("de_y", "Sắp hết · chưa đặt" if co_don else "Sắp hết · chờ đơn tối nay")
         elif tt == "hu":
             chip = nhan("de_y", "Sắp hư")
-            chi_tiet = (f"còn {so_gon(r['ton'])} {esc(r['don_vi_mua'])} · dùng hết sau {so_gon(r['du_ngay'], 1)} ngày, "
-                        f"hạn chỉ {so_gon(r['han_dung_ngay'], 0)} ngày")
+            chi_tiet += f" · {so_gon(r['sap_hu'], 1)} {esc(r['don_vi_mua'])} sẽ hết hạn trước khi kịp dùng"
         else:
             chip = nhan("on", "Ổn")
         mau = MAU["on"] if tt == "on" or (bu and tt == "het") else MAU["de_y"]
@@ -384,8 +392,8 @@ def khoi_kho(kho, hom_nay, dat_bu, co_don=False):
     on = kho[kho["tinh_trang"] == "on"]
     con_lai = (f'<details class="gap"><summary>Xem {len(on)} món đang ổn</summary>{"".join(dong(r) for _, r in on.iterrows())}</details>'
                if len(on) else "")
-    ve(f'<div class="the">{hang}<div class="chu-thich">Sắp hết = đủ dùng không quá {SO_NGAY_SAP_HET} ngày. '
-       f'Sắp hư = tồn nhiều hơn lượng dùng hết được trong hạn dùng. Thanh đầy = đủ dùng {NGAY_THANG} ngày.</div>{con_lai}</div>')
+    ve(f'<div class="the">{hang}<div class="chu-thich">Sắp hết = không đủ dùng {SO_NGAY_SAP_HET} ngày tới. '
+       f'Sắp hư = có hàng hết hạn trước khi kịp dùng, nên không tính là còn. Thanh đầy = đủ dùng {NGAY_THANG} ngày.</div>{con_lai}</div>')
 
 
 def khoi_tien(tt, don):

@@ -41,7 +41,7 @@ def test_mon_kho_bao_sap_het_thi_agent_phai_dat(quan):
         db = vong_21h.du_bao.du_bao(d + timedelta(days=1))
         dat = {x["ma_nl"] for x in mua_hang.lap_don(db, ton, d)}
         dang_ve = set(ton[ton["dang_ve"] > 0]["ma_nl"])
-        sap_het = {m for m, n in mua_hang.du_dung_may_ngay(db, ton).items() if n <= 2}
+        sap_het = {m for m, n in mua_hang.du_dung_may_ngay(db, ton).items() if n < 2 - 1e-6}
         assert sap_het <= dat | dang_ve, (r["ngay"], sap_het - dat - dang_ve)
 
 
@@ -101,12 +101,12 @@ def test_khong_nhin_truoc_tuong_lai(quan):
 
 
 def test_khong_dat_mot_lan_dung_ca_thang():
-    """Từng bù đơn tối thiểu bằng 66 kg muối. Không lần giao nào được vượt 10 ngày dùng trung bình."""
+    """Từng bù đơn tối thiểu bằng 66 kg muối. Hàng khô nhập mỗi tuần nên không lần giao nào được vượt 12 ngày dùng trung bình."""
     sl = pd.read_csv(cau_hinh.THU_MUC_GOC / "mo_phong/so_lieu_13_tuan.csv")
     dung = sl[sl["chinh_sach"] == "Agent"].groupby("ma_nl")["da_dung"].mean()
     for r in NHAT_KY:
         for x in r["don"]:
-            assert x["so_luong"] <= 10 * dung[MA[x["ten_nl"]]], (r["ngay"], x["ten_nl"], x["so_luong"])
+            assert x["so_luong"] <= 12 * dung[MA[x["ten_nl"]]], (r["ngay"], x["ten_nl"], x["so_luong"])
 
 
 def test_don_de_doc_moi_mon_mot_dong(quan):
@@ -116,4 +116,13 @@ def test_don_de_doc_moi_mon_mot_dong(quan):
     don = don[don["ma_don"] == "D20220704"]
     assert len(don) > 9 and sum(d.startswith("• ") for d in dong) == len(don)
     assert sum(d.startswith("🚚") for d in dong) == don["ma_ncc"].nunique()
-    assert "• Bột mì số 11: <b>75 kg</b>" in dong
+    assert "• Bột mì số 11: <b>325 kg</b>" in dong
+
+
+def test_nhip_dat_hang_giong_quan_that():
+    """Mẫn phát hiện: bột để được 180 ngày mà đêm nào cũng đặt. Hàng khô khoảng 1 lần/tuần, đồ lạnh 2-3 lần/tuần."""
+    dem = lambda ten: sum(any(x["ten_nl"] == ten for x in r["don"]) for r in NHAT_KY)
+    for ten in ("Bột mì số 11", "Muối", "Men nở khô (gói 500g)", "Đường cát trắng", "Hạt ngũ cốc trộn"):
+        assert 10 <= dem(ten) <= 18, (ten, dem(ten))
+    for ten in ("Bơ lạt", "Trứng gà"):
+        assert dem(ten) <= 40, (ten, dem(ten))

@@ -46,7 +46,7 @@ def chay_vong(ngay: date = None, tu_duyet: bool = False, don_mau: bool = False) 
             d["ngay_giao"] = str(ngay + timedelta(days=1))
         viec.append(("mua_hang", "Đơn sai cố ý để thử Kiểm soát", "Dựng sẵn, không phải agent lập"))
     else:
-        bang_du_bao = du_bao.du_bao(ngay + timedelta(days=1), so_ngay=7)
+        bang_du_bao = du_bao.du_bao(ngay + timedelta(days=1), so_ngay=mua_hang.SO_NGAY_CAN_DU_BAO)
         don = mua_hang.lap_don(bang_du_bao, ton_kho_hien_tai(ngay), ngay)
         mai = bang_du_bao[pd.to_datetime(bang_du_bao["ngay"]).dt.date == ngay + timedelta(days=1)]["du_bao"].sum()
         viec.append(("du_bao", "Dự báo ngày mai", f"{mai:.0f} cái"))

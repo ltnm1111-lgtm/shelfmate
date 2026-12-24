@@ -133,9 +133,9 @@ def doc_hoac_rong(ten: str) -> pd.DataFrame:
 
 
 @st.cache_data(ttl=300, show_spinner=False)
-def du_bao_7_ngay(ngay):
+def du_bao_7_ngay(ngay, so_ngay=7):
     from agents.du_bao import du_bao      # import trong hàm: agent chưa xong thì chỉ thẻ dự báo báo vàng
-    return du_bao(ngay)
+    return du_bao(ngay, so_ngay)
 
 
 def an_toan(ten_o: str, ham, *args, **kw):

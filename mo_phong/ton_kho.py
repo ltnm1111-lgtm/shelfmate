@@ -10,8 +10,8 @@ import luu_tru
 MOC = date(2022, 7, 3)             # TonKhoBanDau đã chốt cuối ngày này
 MOT = timedelta(days=1)
 EPS = 1e-9
-COT = ["ngay", "ma_nl", "ton_hien_tai", "dang_ve", "thieu", "huy"]
-COT_MUA = ["ma_nl", "ton_hien_tai", "dang_ve"]
+COT = ["ngay", "ma_nl", "ton_hien_tai", "dang_ve", "thieu", "huy", "lo"]      # lo = hạn từng lô, ví dụ "2022-07-09:1.5;2022-07-12:12"
+COT_MUA = ["ma_nl", "ton_hien_tai", "dang_ve", "lo"]
 DA_DUYET = ("da_duyet", "da_gui")
 
 
@@ -86,6 +86,10 @@ class SoKho:
 
     def ton(self, n):
         return sum(lo[1] for lo in self.lo[n])
+
+    def ghi_lo(self, n):
+        """Hạn từng lô còn trong kho, để agent Mua hàng không tính nhầm hàng sắp hư là còn dùng được."""
+        return ";".join(f"{han}:{q:.6g}" for han, q, _ in self.lo[n] if q > EPS)
 
     def chot(self, ngay, can):
         """Hủy lô quá hạn trước khi dùng, nhận đúng ngày, xuất lô cũ nhất trước."""
@@ -193,6 +197,7 @@ def tao_lai(ngay):
                 so_kho.dat(r.ma_nl, ngay_cua(r.ngay_giao), thuc.get(i, q), float(r.thanh_tien) / q)
         for r in dong:
             r["dang_ve"] = so_kho.dang_ve(r["ma_nl"])
+            r["lo"] = so_kho.ghi_lo(r["ma_nl"])
         ds.extend(dong)
         d += MOT
     return pd.DataFrame(ds)
@@ -206,7 +211,7 @@ def xem_ton(ngay):
 
 
 def cap_nhat_ton_kho(ngay):
-    """Ghi đúng 6 cột. Gọi lại không cộng trùng. Chạy lùi vẫn giữ các ngày sau."""
+    """Ghi đúng các cột COT. Gọi lại không cộng trùng. Chạy lùi vẫn giữ các ngày sau."""
     ngay = ngay_cua(ngay)
     if ngay < MOC:
         raise ValueError(f"Tồn đầu kỳ chỉ có từ {MOC}")
@@ -216,7 +221,7 @@ def cap_nhat_ton_kho(ngay):
     if not cu.empty:
         sau = cu[cu.ngay > ngay]
         if not sau.empty:
-            moi = pd.concat([moi, sau[COT]], ignore_index=True)
+            moi = pd.concat([moi, sau.reindex(columns=COT)], ignore_index=True)
     luu_tru.ghi_bang("TonKho", moi)
     return chi_tiet[chi_tiet.ngay == ngay].reset_index(drop=True)
 
@@ -247,7 +252,9 @@ def doc_ton_kho(ngay):
             ma = luu_tru.doc_bang("TonKhoBanDau").ma_nl
             if set(dung_ngay.ma_nl) != set(ma):
                 raise ValueError(f"TonKho thiếu hoặc thừa mã ngày {ngay}")
-            return dung_ngay[COT_MUA].reset_index(drop=True)
+            return dung_ngay.reindex(columns=COT_MUA).reset_index(drop=True)      # sổ cũ chưa có cột lo → để trống
     if ngay == MOC:
-        return luu_tru.doc_bang("TonKhoBanDau")[COT_MUA].copy()
+        dau = luu_tru.doc_bang("TonKhoBanDau")
+        han = luu_tru.doc_bang("NguyenLieu").set_index("ma_nl")["han_dung_ngay"]
+        return dau.assign(lo=[f"{MOC + MOT * (int(han[r.ma_nl]) // 2)}:{r.ton_hien_tai:.6g}" for r in dau.itertuples()])[COT_MUA]
     return cap_nhat_ton_kho(ngay)[COT_MUA]

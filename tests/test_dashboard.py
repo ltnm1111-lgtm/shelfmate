@@ -48,9 +48,9 @@ def _chu(a):
 @pytest.mark.parametrize("man, phai_co", [
     (1, ["51,6 triệu", "31,5 triệu"]),
     (2, ["770 cái", "AI học máy", "Bấm Duyệt", "Chụp hóa đơn"]),
-    (3, ["89 đêm: 84 đêm không hụt", "Đêm T4 13/07"]),
-    (4, ["5 lượt", "72 lượt", "6,9 triệu", "44,6 triệu", "36,2 triệu", "Nói thẳng"]),
-    (5, ["19,0%", "30,1%", "Đơn sai bị chặn", "Kaggle", "17 so với 63"]),
+    (3, ["89 đêm: không đêm nào hụt món gì", "Đêm T4 13/07"]),
+    (4, ["0 lượt", "72 lượt", "51,6 triệu", "6,6 triệu", "31,5 triệu", "Nói thẳng"]),
+    (5, ["19,0%", "30,1%", "Đơn sai bị chặn", "Kaggle", "2 so với 63", "không phải từ AI"]),
 ])
 def test_trang_ket_qua(man, phai_co):
     chu = _chu(_mo_man(man))
@@ -67,11 +67,12 @@ def test_bam_tiep_di_tung_man_mot():
     assert "Cái gì thật, cái gì giả định" in _chu(a)
 
 
-def test_dem_bi_hut_ke_tiep():
+def test_man_chay_thu_mo_duoc_ca_dem_khong_dat_gi():
     a = _mo_man(3)
-    next(b for b in a.button if "hụt kế tiếp" in b.label).click().run()
-    chu = _chu(a)
-    assert "Đêm T3 06/09" in chu and "Trái cây tươi" in chu
+    trong = next(r["ngay"] for r in __import__("chung").nhat_ky_89_dem() if not r["don"])
+    a.session_state["dem_xem"] = trong
+    a.run()
+    assert not a.exception and not any("hụt kế tiếp" in b.label for b in a.button)      # không đêm nào hụt thì ẩn nút
 
 
 def test_trang_chu_quan_co_don_bi_chan(monkeypatch):

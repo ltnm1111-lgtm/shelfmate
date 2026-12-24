@@ -74,7 +74,7 @@ def man_2(cac):
     py, ai, chu = '<span class="nhan nhan-trung">Python tính</span>', '<span class="nhan nhan-on">AI đọc hiểu</span>', '<span class="nhan nhan-chu">Chủ quán</span>'
     buoc = [
         ("21h", "xu_huong", "Dự báo", f"Đoán ngày mai bán {so_vn(r['du_bao'])} cái, học từ lịch sử bán.", hm),
-        ("", "gio", "Mua hàng", f"Đối chiếu kho, soạn đơn {len(r['don'])} món, {tien(sum(d['thanh_tien'] for d in r['don']))}.", py),
+        ("", "gio", "Mua hàng", f"Soạn đơn {len(r['don'])} món, {tien(sum(d['thanh_tien'] for d in r['don']))}. Đặt theo nhịp quán thật: hàng khô mỗi tuần, bơ trứng vài ngày, đồ tươi sát ngày.", py),
         ("", "khien", "Kiểm soát", f"Soát 4 luật: số lượng, ngân sách, hạn dùng, giá. Có {luu_y} món nhắc để ý." if luu_y else "Soát 4 luật: số lượng, ngân sách, hạn dùng, giá. Ổn.", py),
         ("Sau 21h", "chef", "Bấm Duyệt", "Xem đơn trên điện thoại, sửa nếu muốn. Chưa duyệt thì không gửi cho ai.", chu),
         ("", "thu", "Liên lạc NCC", f"Nhắn {', '.join(ten.get(m, m) for m in r['tin'])}. Họ trả lời “bơ hết rồi chị ơi” thì hiểu và tìm chỗ khác.", ai),
@@ -161,7 +161,7 @@ def _bang_don(r):
 
 def man_3(cac):
     on = sum(not r["thieu"] for r in cac)
-    loi(f"Cho đội chạy thử {len(cac)} đêm: {on} đêm không hụt món nào",
+    loi(f"Cho đội chạy thử {len(cac)} đêm: {'không đêm nào hụt món gì' if on == len(cac) else f'{on} đêm không hụt món nào'}",
         "Mỗi đêm agent chỉ được nhìn số bán tới tối đó, rồi mới mở số bán thật hôm sau ra chấm.")
     theo_ngay = {r["ngay"]: r for r in cac}
     if st.session_state.get("dem_xem") not in theo_ngay:
@@ -171,7 +171,8 @@ def man_3(cac):
         chon = st.select_slider("Kéo để chọn một đêm", list(theo_ngay), key="dem_xem", format_func=ngay_ngan)
         with st.container(key="nut_phu", horizontal=True):
             st.button("Đêm trước lễ 14/7", on_click=_chon_dem, args=(DEM_MAU,))
-            st.button("Đêm bị hụt kế tiếp", on_click=_dem_hut_ke_tiep, args=(cac,))
+            if on < len(cac):
+                st.button("Đêm bị hụt kế tiếp", on_click=_dem_hut_ke_tiep, args=(cac,))
     with trai:
         ve(_lich_89(cac, chon) + '<div class="chu-thich lo-chu-thich"><span class="lo lo-on"></span> không hụt <span class="lo lo-hut"></span> có món bị hụt '
            '<span class="lo lo-nghi"></span> tiệm nghỉ</div>')
@@ -328,11 +329,15 @@ def man_5(ms, cac):
           ("khien", "Đơn sai bị chặn" if muc == "chan" else "Đơn sai bị nhắc", f'Thử đặt 900 kg bột: {ly[:1].lower() + ly[1:]}. Trong {len(cac)} đêm chạy thử, Kiểm soát nhắc {s["canh_bao"]} trên {so_vn(s["dong"])} dòng đơn.')]
     ve('<div class="ba-o">' + "".join(f'<div class="the">{o_icon(i, "hat_de", 30, 54)}<div class="hang-ten" style="font-size:18px">{esc(t)}</div>'
                                       f'<div class="noi-dung">{esc(c)}</div></div>' for i, t, c in ba) + "</div>")
+    luot = sum(ms["cs"][KEY_SHELF]["luot_nl"].values())
     dau, cuoi = pd.Timestamp(kl["dau"]), pd.Timestamp(kl["cuoi"])
     dong = [("Thật", "on", "Số bán từng ngày", "Của một tiệm bánh ở Pháp, dữ liệu mở trên Kaggle. Vì vậy ngày lễ cũng là lễ của Pháp."),
             ("Thật", "on", "Quyết định của agent", "Chạy lại từng đêm bằng đúng đoạn code đang dùng, không sửa tay."),
             ("Kiểm lại", "de_y", f"Thử trên giai đoạn khác, {ngay_ngan(dau)} đến {ngay_ngan(cuoi)}",
              f'Lượt thiếu {kl["shelfmate"]["luot_thieu"]} so với {kl["don_gian"]["luot_thieu"]}. Đổi lại, hàng hư {tien(kl["shelfmate"]["huy"])} so với {tien(kl["don_gian"]["huy"])}.'),
+            ("Nói thẳng", "de_y", "Phần lớn kết quả đến từ luật đặt hàng, không phải từ AI",
+             f'Giữ nguyên luật, thay AI bằng cách nhẩm trung bình 14 ngày: hụt {kl["bo_ai_13_tuan"]["luot_thieu"]} lượt so với {luot} của ShelfMate; '
+             f'giai đoạn kia là {kl["bo_ai"]["luot_thieu"]} so với {kl["shelfmate"]["luot_thieu"]}. AI đáng giá hơn ở việc đọc hóa đơn và hiểu tin nhắn nhà cung cấp.'),
             ("Giả định", "trung", "Giá bán, giá nguyên liệu, công thức, nhà cung cấp", "Nhóm đặt theo giá tham khảo ở Việt Nam, tên nhà cung cấp là tên giả."),
             ("Giả định", "trung", "Chủ quán duyệt hết, nhà cung cấp giao đủ", "Đời thật sẽ khó hơn. Bước tiếp theo là thử ở một quán thật.")]
     ve('<div class="the"><div class="tieu-the">Cái gì thật, cái gì giả định</div>' + "".join(
@@ -354,7 +359,7 @@ def bd_du_bao_89(cac):
                              text=[", ".join(d["ten"] for d in cac[i]["thieu"]) for i in hut],
                              hovertemplate="%{x|%d/%m}: hụt %{text}<extra></extra>"))
     # Nhãn đặt trong vùng trống phía trên, bên phải (sau tháng 8 số bán thấp dần)
-    for k, (chu, mau) in enumerate((("Bán thật", MAU["phu"]), ("Agent đoán", MAU["shelf"]), ("● Ngày bị hụt hàng", MAU["can_sua"]), ("Chạm 0 = tiệm nghỉ", MAU["phu"]))):
+    for k, (chu, mau) in enumerate((("Bán thật", MAU["phu"]), ("Agent đoán", MAU["shelf"]), *([("● Ngày bị hụt hàng", MAU["can_sua"])] if hut else []), ("Chạm 0 = tiệm nghỉ", MAU["phu"]))):
         fig.add_annotation(xref="paper", yref="paper", x=0.99, y=0.98 - k * 0.09, text=f"<b>{chu}</b>", showarrow=False,
                            xanchor="right", font=dict(size=13, color=mau))
     khung_bieu_do(fig, f"Số bánh mỗi ngày: đoán lệch {so_vn(lech * 100, 1)}%", cao=340, ngat=110)

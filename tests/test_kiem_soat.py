@@ -245,3 +245,13 @@ def test_sach_nhieu_dong_moi_dong_tu_xet(env):      # 1 dòng cảnh báo không
 def test_bo_sung_dem_dau_dung_ton_kho_ban_dau(env):   # NL06: 4 ngày × 10 = 40
     assert soat_mot(dong("NL06", 41))["muc"] == "chan"
     assert soat_mot(dong("NL06", 40))["muc"] == "on"
+
+
+def test_hang_kho_dat_qua_12_ngay_thi_chan(env):
+    """NL04 hạn 365 ngày, dùng 10 kg/ngày. 110 kg = 11 ngày: ổn. 150 kg = 15 ngày, 1,5 triệu: chặn.
+    Cùng 15 ngày mà chỉ 150.000đ (muối, hạt...) thì không đáng chặn."""
+    env.bang["TonKhoBanDau"] = pd.DataFrame([{"ma_nl": "NL04", "dung_tb_ngay_theo_don_vi_mua": 10.0}])
+    assert "1 tuần" not in soat_mot(dong("NL04", 110, 10000))["ly_do_soat"]
+    r = soat_mot(dong("NL04", 150, 10000))
+    assert r["muc"] == "chan" and "đủ dùng tới 15 ngày" in r["ly_do_soat"]
+    assert "1 tuần" not in soat_mot(dong("NL04", 150, 1000))["ly_do_soat"]

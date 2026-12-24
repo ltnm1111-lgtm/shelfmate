@@ -9,6 +9,7 @@ Giao kèo:
 4 luật (dính nhiều luật → lấy mức nặng nhất, ghi đủ lý do):
     1. Số lượng > 3 lần trung bình 4 tuần trước của nguyên liệu đó      → canh_bao
        Gấp 10 lần trở lên (hay gặp khi gõ dư số 0)                       → chan
+       Hàng khô mà một lần đặt đủ dùng hơn 12 ngày (dòng từ 1 triệu)  → chan
     2. Tổng chi tuần > ngân sách co giãn theo doanh thu                  → canh_bao
        Tổng chi tuần > 130% ngân sách                                    → chan  (áp cho cả đơn)
     3. Số lượng > lượng dùng kịp trước hạn:
@@ -31,6 +32,9 @@ import luu_tru
 
 HE_SO_GAP_BA = 3            # luật 1
 HE_SO_GO_NHAM = 10          # luật 1: gấp 10 lần thường là gõ dư số 0 → chặn, dù ngân sách còn nhiều
+TRU_TOI_DA_NGAY = 12        # luật 1: hàng khô nhập khoảng 1 tuần/lần, lần lớn nhất trong 178 đêm chạy thử là 9 ngày dùng
+TRU_XET_TU_VND = 1_000_000  # dòng dưới 1 triệu (muối, hạt...) mua dư chút không đáng chặn
+HAN_HANG_KHO = 30           # hạn dùng trên 30 ngày thì coi là hàng khô
 SO_NGAY_LICH_SU = 28        # 4 tuần
 SO_NGAY_TOI_THIEU = 7       # ít hơn 7 ngày dữ liệu thì trung bình bị nhiễu → dùng TonKhoBanDau
 NGUONG_TANG_GIA = 0.05      # luật 4: 5%
@@ -319,6 +323,9 @@ def soat(don: list) -> list:
             han = _so(nguyen_lieu.loc[nguyen_lieu["ma_nl"] == ma_nl, "han_dung_ngay"]).dropna()
             dung_ngay = _dung_trung_binh_ngay(ma_nl, hom_nay, ton_kho, ton_ban_dau)
             min_ncc = _min_dat(ma_nl, ma_ncc, bang_gia)
+            if len(han) and float(han.iloc[0]) > HAN_HANG_KHO and dung_ngay and so_luong * don_gia >= TRU_XET_TU_VND and so_luong > max(TRU_TOI_DA_NGAY * dung_ngay, min_ncc or 0):
+                loi.append(("chan", f"{ten}: đặt {_sl(so_luong)} {dv}, đủ dùng tới {so_luong / dung_ngay:.0f} ngày, "
+                                    f"trong khi quán chỉ nhập khoảng 1 tuần một lần."))
             if len(han) and dung_ngay is not None and min_ncc is not None:
                 so_ngay_han = float(han.iloc[0])
                 dung_kip = so_ngay_han * dung_ngay

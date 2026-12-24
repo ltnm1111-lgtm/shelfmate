@@ -8,7 +8,7 @@ Bên trong làm sao tùy bạn. Nhưng **tên hàm, tham số, tên cột/trư�
 ## Luồng 1 vòng 21h
 
 ```
-du_bao.du_bao(ngay+1, 7) ──► mua_hang.lap_don(du_bao, ton_kho, ngay) ──► kiem_soat.soat(don)
+du_bao.du_bao(ngay+1, 10) ─► mua_hang.lap_don(du_bao, ton_kho, ngay) ──► kiem_soat.soat(don)
                                                                              │
              ghi bảng DonDeXuat ◄─────────────────────────────────────────────┘
                    │
@@ -53,7 +53,8 @@ Chỉ dùng dữ liệu bán **tới ngày `ngay - 1`**. Không gọi AI.
 
 `lap_don(du_bao: DataFrame, ton_kho: DataFrame, ngay: date) -> list[dict]`
 
-- `ton_kho` có cột `ma_nl`, `ton_hien_tai`, `dang_ve` (đơn vị mua).
+- `ton_kho` có cột `ma_nl`, `ton_hien_tai`, `dang_ve` (đơn vị mua), và `lo` (không bắt buộc): hạn từng lô, ví dụ `"2022-07-09:1.5;2022-07-12:12"`. Hàng sẽ hết hạn trước khi kịp dùng thì không tính là còn.
+- Nhịp đặt: hàng khô (hạn trên 30 ngày) đủ 7 ngày, đồ lạnh (8 tới 30 ngày) đủ 4 ngày, đồ tươi (tới 7 ngày) mua sát ngày. Đã gọi một nhà cung cấp thì gom luôn các món khác của họ.
 - `ngay` = ngày lập đơn (tối nay).
 
 Mỗi dòng trả về:
@@ -66,7 +67,7 @@ Mỗi dòng trả về:
 | `don_vi` | str | `"kg"` |
 | `don_gia`, `thanh_tien` | int | `21000`, `1050000` |
 | `ngay_giao` | str `YYYY-MM-DD` | `"2022-07-04"` |
-| `ly_do` | str | `"Tồn 3kg, 2 ngày tới dùng 7kg → đặt 1 bao 25kg"` |
+| `ly_do` | str | `"Tồn 3 kg, 7 ngày tới dùng 49 kg + dự phòng 2.6 kg → đặt 50 kg (2 gói × 25 kg)"` |
 
 Không cần đặt → không có dòng. Không gọi AI.
 

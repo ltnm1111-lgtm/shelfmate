@@ -80,7 +80,7 @@ def do_shelfmate(toi):
     for i, d in enumerate(NGAY, 1):
         # Lúc đặt đơn chỉ được thấy doanh số tới tối d. Sau đó mới mở ngày d+1.
         can_doi = ton.set_index("ma_nl")[["ton_hien_tai", "dang_ve"]]
-        thuc_te = vong_21h.ton_kho_hien_tai(d).set_index("ma_nl")
+        thuc_te = vong_21h.ton_kho_hien_tai(d).set_index("ma_nl")[["ton_hien_tai", "dang_ve"]]
         if not thuc_te.sort_index().astype(float).equals(can_doi.sort_index().astype(float)):
             raise ValueError("Kiểm tra hàm ton_kho_hien_tai trong vong_21h.py, tồn trả về sai.")
         t = cau_hinh.bay_gio()

@@ -78,9 +78,10 @@ def test_1_ngay_thuong(monkeypatch):
     Tính tay:
       NCC01 giá 22.000 trừ 5% = 20.900đ/kg; NCC02 21.000; NCC03 19.000 (dự phòng, bỏ qua)
       → chọn NCC01 (20.900 < 21.000). Hàng về Thứ Tư 6/7; lô sau (đặt tối mai) về Thứ Năm 7/7.
-      Phải phủ 1 ngày (Thứ Tư): dùng 7 kg; dự phòng = 1 × √1 = 1 kg.
-      Cần đặt = 7 + 1 − 3 = 5 kg → làm tròn lên gói 25 kg = 25 kg.
-      Thành tiền = 25 × 20.900 = 522.500đ (≥ 500.000 nên không phải bù).
+      Tồn 3 kg không đủ tới lô sau → tới lúc đặt. Bột là hàng khô nên đặt đủ 7 ngày (6/7 tới 12/7):
+      dùng 49 kg; dự phòng = 1 × √7 = 2,6 kg.
+      Cần đặt = 49 + 2,6 − 3 = 48,6 kg → làm tròn lên gói 25 kg = 50 kg.
+      Thành tiền = 50 × 20.900 = 1.045.000đ (≥ 500.000 nên không phải bù).
     """
     dat_du_lieu(monkeypatch, GIA_BOT_MI)
     ngay = date(2022, 7, 5)
@@ -90,9 +91,9 @@ def test_1_ngay_thuong(monkeypatch):
     d = don[0]
     assert set(d) == CAC_TRUONG
     assert (d["ma_nl"], d["ten_nl"], d["ma_ncc"], d["don_vi"]) == ("NL01", "Bột mì số 11", "NCC01", "kg")
-    assert d["so_luong"] == 25.0
+    assert d["so_luong"] == 50.0
     assert d["don_gia"] == 20900
-    assert d["thanh_tien"] == 522500
+    assert d["thanh_tien"] == 1045000
     assert d["ngay_giao"] == "2022-07-06"
     assert "Tồn 3 kg" in d["ly_do"]
 
@@ -105,8 +106,8 @@ def test_2a_toi_thu_bay_ton_du_cho_chu_nhat(monkeypatch):
       NCC01: đặt Thứ Bảy → Chủ nhật không giao → hàng về Thứ Hai 11/7.
       Trước khi hàng về phải dùng Chủ nhật 10/7 = 7 kg; tồn 8 ≥ 7 → kịp. Còn dư 8 − 7 = 1 kg.
       Lô sau: đặt Chủ nhật cũng về Thứ Hai (không sau lô này), đặt Thứ Hai mới về Thứ Ba 12/7.
-      Phải phủ Chủ nhật + Thứ Hai = 2 ngày: dùng 14 kg; dự phòng = 1 × √2 = 1,414 kg.
-      Cần đặt = 14 + 1,414 − 8 = 7,414 kg → 1 gói 25 kg. Thành tiền 25 × 20.900 = 522.500đ.
+      Hàng khô: đủ 7 ngày kể từ Thứ Hai, cộng Chủ nhật chờ hàng = 8 ngày: dùng 56 kg; dự phòng = 1 × √8 = 2,8 kg.
+      Cần đặt = 56 + 2,8 − 8 = 50,8 kg → 3 gói 25 kg = 75 kg. Thành tiền 75 × 20.900 = 1.567.500đ.
       Ngày giao phải là Thứ Hai 2022-07-11 (không phải Chủ nhật).
     """
     dat_du_lieu(monkeypatch, GIA_BOT_MI)
@@ -117,8 +118,8 @@ def test_2a_toi_thu_bay_ton_du_cho_chu_nhat(monkeypatch):
     d = don[0]
     assert d["ma_ncc"] == "NCC01"
     assert d["ngay_giao"] == "2022-07-11"
-    assert d["so_luong"] == 25.0
-    assert d["thanh_tien"] == 522500
+    assert d["so_luong"] == 75.0
+    assert d["thanh_tien"] == 1567500
     assert "Chủ nhật" in d["ly_do"] and "Thứ Hai" in d["ly_do"]
 
 
@@ -129,8 +130,8 @@ def test_2b_toi_thu_bay_ton_khong_du_cho_chu_nhat(monkeypatch):
       NCC01 về Thứ Hai, trước đó Chủ nhật dùng 7 kg > tồn 5 → KHÔNG kịp.
       NCC02 giao cả Chủ nhật: đặt tối nay, về sáng Chủ nhật 10/7 → kịp (không có ngày nào trước khi hàng về).
       NCC03 rẻ hơn (19.000) nhưng chỉ là dự phòng, và đã có NCC02 kịp → không dùng.
-      Lô sau (đặt Chủ nhật) về Thứ Hai, phủ thêm 1 ngày → 2 ngày: dùng 14 kg; dự phòng 1 × √2 = 1,4 kg.
-      Cần đặt = 14 + 1,4 − 5 = 10,4 kg → gói 10 kg = 20 kg. Thành tiền 20 × 21.000 = 420.000đ
+      Hàng khô: đủ 7 ngày kể từ Chủ nhật: dùng 49 kg; dự phòng 1 × √7 = 2,6 kg.
+      Cần đặt = 49 + 2,6 − 5 = 46,6 kg → gói 10 kg = 50 kg. Thành tiền 50 × 21.000 = 1.050.000đ
       (NCC02 không có mức đơn tối thiểu).
     """
     dat_du_lieu(monkeypatch, GIA_BOT_MI)
@@ -141,9 +142,9 @@ def test_2b_toi_thu_bay_ton_khong_du_cho_chu_nhat(monkeypatch):
     d = don[0]
     assert d["ma_ncc"] == "NCC02"
     assert d["ngay_giao"] == "2022-07-10"
-    assert d["so_luong"] == 20.0
+    assert d["so_luong"] == 50.0
     assert d["don_gia"] == 21000
-    assert d["thanh_tien"] == 420000
+    assert d["thanh_tien"] == 1050000
     assert "NCC01" in d["ly_do"] and "không kịp" in d["ly_do"]
 
 
@@ -152,12 +153,12 @@ def test_3_don_duoi_muc_toi_thieu(monkeypatch):
     """Tối Thứ Ba 5/7, tồn 3 kg, nhưng bột mì NCC01 rẻ nên đơn nhỏ.
 
     Tính tay:
-      NCC01 giá 15.000 trừ 5% = 14.250đ/kg (NCC02 21.000, NCC03 19.000) → chọn NCC01, gói 25 kg.
-      Cần đặt = 7 + 1 − 3 = 5 kg → 25 kg. Thành tiền = 25 × 14.250 = 356.250đ < 500.000đ.
-      Thiếu 500.000 − 356.250 = 143.750đ. Một gói trị 25 × 14.250 = 356.250đ ≥ 143.750 → bù 1 gói.
-      Kết quả: 25 + 25 = 50 kg; thành tiền = 50 × 14.250 = 712.500đ.
+      NCC01 giá 8.000 trừ 5% = 7.600đ/kg (NCC02 21.000, NCC03 19.000) → chọn NCC01, gói 25 kg.
+      Cần đặt đủ 7 ngày = 49 + 2,6 − 3 = 48,6 kg → 50 kg. Thành tiền = 50 × 7.600 = 380.000đ < 500.000đ.
+      Thiếu 120.000đ. Một gói trị 25 × 7.600 = 190.000đ ≥ 120.000 → bù 1 gói.
+      Kết quả: 50 + 25 = 75 kg; thành tiền = 75 × 7.600 = 570.000đ.
     """
-    gia_bot_mi = [gia("NL01", "NCC01", 15000, 25), gia("NL01", "NCC02", 21000, 10), gia("NL01", "NCC03", 19000, 10)]
+    gia_bot_mi = [gia("NL01", "NCC01", 8000, 25), gia("NL01", "NCC02", 21000, 10), gia("NL01", "NCC03", 19000, 10)]
     dat_du_lieu(monkeypatch, gia_bot_mi)
     ngay = date(2022, 7, 5)
     don = mua_hang.lap_don(tao_du_bao(ngay, {"M01": 70}), tao_ton("NL01", 3), ngay)
@@ -165,9 +166,9 @@ def test_3_don_duoi_muc_toi_thieu(monkeypatch):
     assert len(don) == 1
     d = don[0]
     assert d["ma_ncc"] == "NCC01"
-    assert d["don_gia"] == 14250
-    assert d["so_luong"] == 50.0
-    assert d["thanh_tien"] == 712500
+    assert d["don_gia"] == 7600
+    assert d["so_luong"] == 75.0
+    assert d["thanh_tien"] == 570000
     assert d["thanh_tien"] >= 500000
     assert "tối thiểu" in d["ly_do"]
 
@@ -216,4 +217,51 @@ def test_5_ton_kho_da_du(monkeypatch):
     assert mua_hang.lap_don(du_bao, tao_ton("NL01", 20), ngay) == []
     assert mua_hang.lap_don(du_bao, tao_ton("NL01", 3, dang_ve=17), ngay) == []
     assert len(mua_hang.lap_don(du_bao, tao_ton("NL01", 7), ngay)) == 1
-    
+
+
+# ===================================================================== (6) nhịp đặt hàng giống quán thật
+HAI_MON_KHO = pd.DataFrame([
+    {"ma_nl": "NL01", "ten_nl": "Bột mì số 11", "don_vi_mua": "kg", "quy_doi_1_don_vi_mua": 1000, "han_dung_ngay": 180},
+    {"ma_nl": "NL02", "ten_nl": "Đường", "don_vi_mua": "kg", "quy_doi_1_don_vi_mua": 1000, "han_dung_ngay": 365},
+])
+
+
+def _hai_mon(monkeypatch, ton_bot, ton_duong):
+    monkeypatch.setattr(sys.modules[__name__], "NGUYEN_LIEU", HAI_MON_KHO)
+    dat_du_lieu(monkeypatch, [gia("NL01", "NCC01", 22000, 25), gia("NL02", "NCC01", 22000, 5)])
+    ngay = date(2022, 7, 5)
+    ton = pd.concat([tao_ton("NL01", ton_bot), tao_ton("NL02", ton_duong)])
+    return {d["ma_nl"]: d for d in mua_hang.lap_don(tao_du_bao(ngay, {"M01": 70, "M02": 70}), ton, ngay)}
+
+
+def test_6a_da_goi_ncc_thi_gom_luon_mon_khac(monkeypatch):
+    """Đường (14 kg/ngày) còn 60 kg, đủ 4 ngày: chưa gấp. Bột còn 3 kg: phải đặt. Cùng Phú Hưng nên gom một chuyến.
+    Đường cần 7 × 14 + 2 × √7 − 60 = 43,3 kg → gói 5 kg = 45 kg."""
+    don = _hai_mon(monkeypatch, 3, 60)
+    assert don["NL01"]["so_luong"] == 50.0 and don["NL02"]["so_luong"] == 45.0
+    assert "gom chung chuyến" in don["NL02"]["ly_do"] and "gom chung" not in don["NL01"]["ly_do"]
+
+
+def test_6b_chua_mon_nao_gap_thi_khong_goi_ncc(monkeypatch):
+    assert _hai_mon(monkeypatch, 30, 60) == {}
+
+
+def test_6c_ncc_du_phong_chi_mua_du_qua_con(monkeypatch):
+    """Tồn 0, tối Thứ Bảy, chỉ Đại Phát kịp giao Chủ nhật (giá cao) → mua đủ 2 ngày, không ôm cả tuần."""
+    dat_du_lieu(monkeypatch, [gia("NL01", "NCC01", 22000, 25), gia("NL01", "NCC03", 24000, 1)])
+    ngay = date(2022, 7, 9)
+    d, = mua_hang.lap_don(tao_du_bao(ngay, {"M01": 70}), tao_ton("NL01", 0), ngay)
+    assert d["ma_ncc"] == "NCC03" and d["so_luong"] == 16.0            # 14 + √2 = 15,4 → 16 kg
+
+
+def test_7_hang_sap_het_han_khong_tinh_la_con(monkeypatch):
+    """Từng lỗi: tối còn 4,66 hộp sữa nên không đặt, sáng ra cả 4,66 hộp hết hạn, quán hết sữa.
+    Sữa 14 lít/ngày, còn 40 lít. Hạn còn dài: đủ, khỏi đặt. Hết hạn ngay tối nay: coi như còn 0, phải đặt."""
+    dat_du_lieu(monkeypatch, [gia("NL02", "NCC02", 41000, 1)])
+    ngay = date(2022, 7, 5)
+    dat = lambda lo: mua_hang.lap_don(tao_du_bao(ngay, {"M02": 70}), tao_ton("NL02", 40).assign(lo=lo), ngay)
+    assert dat("2022-07-20:40") == []
+    d, = dat("2022-07-05:40")
+    assert d["so_luong"] >= 14 and "sắp hết hạn nên không tính là còn" in d["ly_do"]
+    du = lambda lo: mua_hang.du_dung_may_ngay(tao_du_bao(ngay, {"M02": 70}), tao_ton("NL02", 40).assign(lo=lo))["NL02"]
+    assert du("2022-07-20:40") > 2.8 and du("2022-07-05:40") == 0
