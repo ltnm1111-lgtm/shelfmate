@@ -22,14 +22,20 @@ CSS = f"""<style>
 .st-key-chat_mo button {{ background: {MAU["caramel"]}; color: {MAU["socola"]}; font-size: 17px; font-weight: 600; padding: 12px 24px;
   box-shadow: 0 8px 24px rgba(74,44,33,0.28); }}
 .st-key-chat_khung {{ position: fixed; right: 24px; bottom: 24px; z-index: 1000; width: 390px !important; max-width: calc(100vw - 24px);
-  max-height: calc(100vh - 32px); overflow: auto; background: {MAU["the"]}; border: 1px solid {MAU["vien"]}; border-radius: 22px;
+  max-height: calc(100dvh - 92px); overflow: auto; background: {MAU["the"]}; border: 1px solid {MAU["vien"]}; border-radius: 22px;
   padding: 14px 16px; box-shadow: 0 16px 48px rgba(74,44,33,0.30); gap: 10px; }}
+/* thanh menu của web nằm đè lên mép trên màn hình và nuốt cú bấm: khung chat luôn dừng dưới nó (92px = 68 menu + 24 lề dưới).
+   Hàng tên + nút Thu nhỏ dính trên đầu khung, cuộn tới đâu cũng bấm được. */
+.st-key-chat_khung > [data-testid="stLayoutWrapper"]:first-child {{ position: sticky; top: -14px; z-index: 5; background: {MAU["the"]}; padding: 8px 0 6px; margin-top: -8px; }}
+.st-key-chat_khung [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap; }}
+.st-key-chat_khung [data-testid="stColumn"] {{ min-width: 0 !important; }}
+.st-key-nhanh_dong button {{ min-height: 40px !important; padding: 6px 14px !important; touch-action: manipulation; }}
 .chat-ten {{ font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 700; color: {MAU["socola"]}; }}
 .bong {{ font-size: 15px; line-height: 1.5; padding: 9px 13px; border-radius: 16px; width: fit-content; max-width: 92%; overflow-wrap: anywhere; }}
 .bong-bot {{ background: {MAU["kem"]}; border: 1px solid {MAU["vien"]}; color: {MAU["chu"]}; border-bottom-left-radius: 4px; }}
 .bong-chu {{ background: {MAU["socola"]}; color: {MAU["kem"]}; margin-left: auto; border-bottom-right-radius: 4px; }}
 .st-key-chat_tin, .st-key-chat_khung [data-testid="stLayoutWrapper"]:has(> .st-key-chat_tin) {{
-  height: auto !important; flex: none !important; min-height: 0 !important; max-height: min(380px, calc(100vh - {310 if zalo.bat() else 270}px)) !important; }}
+  height: auto !important; flex: none !important; min-height: 0 !important; max-height: clamp(110px, calc(100dvh - {420 if zalo.bat() else 376}px), 380px) !important; }}
 .st-key-chat_khung .stButton {{ margin-top: 0; }}
 .st-key-chat_khung .stButton > button {{ font-size: 13.5px; padding: 4px 9px; width: auto; min-height: 32px; white-space: nowrap; }}
 .st-key-chat_khung .stButton > button * {{ overflow: visible; text-overflow: clip; }}
