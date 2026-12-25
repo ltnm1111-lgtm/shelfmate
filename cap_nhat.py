@@ -104,6 +104,15 @@ def lui():
 def main():
     if "--lui" in sys.argv:
         return lui()
+    if (GOC / ".git").exists():                           # thư mục đang làm việc bằng Git / Claude Code: không bao giờ chép đè
+        print("Thư mục này dùng Git, đang lấy bản mới bằng git pull...")
+        try:
+            hong = subprocess.run(["git", "pull", "--ff-only"], cwd=GOC, timeout=60).returncode
+        except (OSError, subprocess.TimeoutExpired):
+            hong = True
+        if hong:
+            print("⚠️ Chưa lấy được bản mới, vẫn dùng bản đang có. Phần bạn đang sửa không bị đụng tới.")
+        return
     print("Đang hỏi GitHub có bản mới không...")
     try:
         tt = json.loads(_tai(f"https://api.github.com/repos/{KHO}/commits/main"))

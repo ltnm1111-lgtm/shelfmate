@@ -27,3 +27,6 @@ zalo_ncc.json
 # Của cap_nhat.py trên từng máy
 _ban_cu/
 .ban_hien_tai.json
+
+# Cài đặt Claude Code riêng từng máy
+.claude/settings.local.json
