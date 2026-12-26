@@ -63,7 +63,16 @@ Mỗi file agent đã có sẵn **bản giả** chạy được. Bạn giữ ngu
 
 ## Dữ liệu
 
-`du_lieu/ShelfMate_DuLieu_QuanAo.xlsx` – dữ liệu giả định của nhóm, xem sheet `HuongDan` trong file.
+`du_lieu/ShelfMate_DuLieu_QuanAo.xlsx`, xem sheet `HuongDan` trong file. Trong đó có hai loại số:
+
+- **Số thật: số bán mỗi món mỗi ngày.** Nguồn: *French Bakery Daily Sales*, tác giả **Matthieu Gimbert**, đăng trên Kaggle:
+  https://www.kaggle.com/datasets/matthieugimbert/french-bakery-daily-sales. Kaggle ghi "Data files © Original Authors",
+  nên quyền với dữ liệu thuộc về tác giả gốc. Nhóm cộng số bán theo ngày, chọn 10 món và đổi tên món sang tiếng Việt;
+  không đổi số lượng. Repo không chứa file gốc tải từ Kaggle.
+- **Số giả định của nhóm:** giá bán, giá nguyên liệu, công thức, nhà cung cấp, tồn kho đầu kỳ, chi phí cố định, ảnh hóa đơn.
+
+Các file lấy từ cùng nguồn này: `du_lieu/ban_hang_ngay/` (giờ bán và cách chia hóa đơn là giả định), `tham_khao/backtest_results.csv`,
+số liệu trong `mo_phong/`.
 **Không ai sửa file này** (không tra giá, không đổi số). Thấy số vô lý thì báo Mẫn. Google Sheet trên Drive chỉ là bản sao để xem. Hệ thống ghi thêm 4 bảng:
 `NhapKho`, `DonDeXuat`, `TinNhanNCC`, `NhatKy`. Ngày demo mặc định: tối 3/7/2022
 (đầu 13 tuần test). Đổi bằng `NGAY_GIA_LAP` trong `.env`.

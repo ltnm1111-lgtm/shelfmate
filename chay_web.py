@@ -58,8 +58,10 @@ def main():
     from streamlit.web import bootstrap
     tuy_chon = {"server_fileWatcherType": "none", "browser_gatherUsageStats": False,
                 "client_toolbarMode": "minimal",       # ẩn nút Deploy cho khỏi đè khung chat
+                "logger_hideWelcomeMessage": True,     # tắt ô quảng cáo "Install skills" của Streamlit, nó đè lên thanh 5 màn
                 "server_port": cau_hinh.PORT if cau_hinh.CHE_DO == "server" else 8501,
                 "server_headless": cau_hinh.CHE_DO == "server"}
+    print(f"Mở web ở: http://localhost:{tuy_chon['server_port']}")
     bootstrap.load_config_options(tuy_chon)
     bootstrap.run(str(cau_hinh.THU_MUC_GOC / "dashboard" / "app.py"), False, [], tuy_chon)
 

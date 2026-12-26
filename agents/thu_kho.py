@@ -24,6 +24,7 @@ from difflib import SequenceMatcher
 import pandas as pd
 
 import cau_hinh
+import don_vi
 import luu_tru
 from goi_ai import LoiAI
 from goi_ai import doc_anh as ai_doc_anh
@@ -62,7 +63,10 @@ def _doc_tien(chu):
     s = re.sub(r"(vnđ|vnd|đồng|đ|d)$", "", s)
     nghin = s.endswith("k")
     if nghin:
-        s = s[:-1].replace(",", ".")
+        s = s[:-1]
+        if re.fullmatch(r"\d{1,3}([.,]\d{3})+", s):      # '1.050k' = 1.050 nghìn = 1.050.000, không phải 1.050 đồng
+            return int(re.sub(r"[.,]", "", s)) * 1000
+        s = s.replace(",", ".")
         try:
             return int(round(float(s) * 1000))
         except ValueError:
@@ -166,6 +170,8 @@ def doc_anh(anh: bytes) -> dict:
         if not isinstance(d, dict):
             thieu += 1
             continue
+        if not any(str(d.get(k) or "").strip() for k in ("ten_tren_anh", "so_luong", "don_gia", "thanh_tien")):
+            continue       # dòng kẻ sẵn để trống trên phiếu, AI chép lại thành dòng rỗng. Sót hàng thật thì tổng tiền sẽ lệch
         ten = str(d.get("ten_tren_anh") or "").strip()
         don_gia = _doc_tien(d.get("don_gia"))
         thanh_tien = _doc_tien(d.get("thanh_tien"))
@@ -275,6 +281,26 @@ def _cong_kho(d, nl):
     return None
 
 
+def _nhan_va_phieu(d, nl):
+    """(lượng NHẬN THẬT, lượng phiếu tính tiền), theo đơn vị của kho. Chủ quán không sửa thì hai số bằng nhau. (None, None) = không đổi được."""
+    phieu = _cong_kho(d, nl)
+    if phieu is None or d.get("nhan") is None:
+        return phieu, phieu
+    return phieu * float(d["nhan"]) / float(d["so_luong"]), phieu
+
+
+def tinh_du(ket_qua: dict) -> list:
+    """Món phiếu tính tiền NHIỀU hơn số nhận thật → khoản cần nhà cung cấp trừ lại. [{ten_nl, don_vi, phieu, nhan, tien}]"""
+    nl = luu_tru.doc_bang("NguyenLieu").set_index("ma_nl")
+    ra = []
+    for d in ket_qua.get("dong", []):
+        nhan, phieu = _nhan_va_phieu(d, nl)
+        if phieu and phieu - nhan > 0.005:
+            ra.append({"ma_nl": d["ma_nl"], "ten_nl": nl.at[d["ma_nl"], "ten_nl"], "don_vi": nl.at[d["ma_nl"], "don_vi_mua"], "phieu": phieu, "nhan": nhan,
+                       "tien": round(float(d.get("thanh_tien") or 0) * (phieu - nhan) / phieu)})
+    return ra
+
+
 def da_nhap(ket_qua: dict):
     """Hóa đơn y hệt (cùng NCC, ngày, các dòng) đã ghi rồi → trả lúc ghi. Tránh gửi 2 lần thành cộng 2 lần."""
     cu = luu_tru.doc_bang("NhapKho")
@@ -294,8 +320,10 @@ def so_voi_don(ket_qua: dict) -> dict:
     """So hóa đơn vừa đọc với đơn đã đặt của cùng NCC, giao trong 2 ngày gần đây. Gọi TRƯỚC nhap_kho.
 
     Trả {"ma_don": ..., "lech": [{"loai": "thieu"|"du"|"gia", ...}], "vang": [món có trong đơn mà hóa đơn không có],
-         "ngoai": [món không có trong đơn], "khop": số món đúng}. Không có đơn nào để so → {}.
+         "ngoai": [món không có trong đơn], "khop": số món đúng, "gia_nhe": [món tăng giá dưới 5%],
+         "doi": khoản phiếu tính dư, xem tinh_du}. Không có đơn nào để so → {}.
     """
+    from mo_phong import ton_kho
     don, ngay, ma_ncc = luu_tru.doc_bang("DonDeXuat"), cau_hinh.hom_nay(), ket_qua.get("ma_ncc")
     if don.empty or not ma_ncc:
         return {}
@@ -304,18 +332,23 @@ def so_voi_don(ket_qua: dict) -> dict:
               & (giao <= ngay) & (giao >= ngay - timedelta(days=2))]
     if don.empty:
         return {}
-    don = don[don["ma_don"] == don["ma_don"].iloc[-1]].drop_duplicates("ma_nl", keep="last").set_index("ma_nl")
+    # Hàng giao bù về cùng buổi với đơn mới thì chung một phiếu: gộp mọi đơn giao cùng ngày của bên này
+    don = don[don["ngay_giao"].astype(str).str[:10] == str(don["ngay_giao"].iloc[-1])[:10]]
+    if pd.Timestamp(don["ngay_giao"].iloc[0]).date() < ngay and not set(don["ma_nl"]) & {d.get("ma_nl") for d in ket_qua.get("dong", [])}:
+        return {}                              # chuyến của hôm trước mà không trùng món nào: đây là hàng khác, đừng bắt lỗi thiếu chuyến cũ
+    ma_don = max(don["ma_don"].astype(str), key=lambda m: (not ton_kho.la_giao_bu(m), m))
+    don = don.groupby("ma_nl", sort=False).agg({"ten_nl": "last", "don_vi": "last", "so_luong": "sum", "thanh_tien": "sum", "ngay_giao": "last"})
     nl = luu_tru.doc_bang("NguyenLieu").set_index("ma_nl")
     nhan, gia, ngoai = {}, {}, []
     for d in ket_qua.get("dong", []):
-        q = _cong_kho(d, nl)
+        q, phieu = _nhan_va_phieu(d, nl)
         if q is None:
             continue
         if d["ma_nl"] not in don.index:
-            ngoai.append({"ten_nl": nl.at[d["ma_nl"], "ten_nl"], "so_luong": q, "don_vi": nl.at[d["ma_nl"], "don_vi_mua"]})
+            ngoai.append({"ma_nl": d["ma_nl"], "ten_nl": nl.at[d["ma_nl"], "ten_nl"], "so_luong": q, "don_vi": nl.at[d["ma_nl"], "don_vi_mua"]})
             continue
         nhan[d["ma_nl"]] = nhan.get(d["ma_nl"], 0) + q
-        gia[d["ma_nl"]] = float(d.get("thanh_tien") or 0) / q
+        gia[d["ma_nl"]] = float(d.get("thanh_tien") or 0) / phieu
     # NCC giao làm nhiều chuyến, mỗi chuyến một hóa đơn: cộng cả phần đã nhập trước đó
     cu = luu_tru.doc_bang("NhapKho")
     if len(cu) and "cong_kho" in cu.columns:
@@ -324,7 +357,7 @@ def so_voi_don(ket_qua: dict) -> dict:
         truoc = pd.to_numeric(cu["cong_kho"], errors="coerce").fillna(0).groupby(cu["ma_nl"]).sum().to_dict()
     else:
         truoc = {}
-    lech, vang, khop = [], [], 0
+    lech, vang, nhe, khop = [], [], [], 0
     for ma, o in don.iterrows():
         dat = float(o["so_luong"])
         co = nhan.get(ma, 0) + truoc.get(ma, 0)
@@ -341,17 +374,22 @@ def so_voi_don(ket_qua: dict) -> dict:
         if gia[ma] > gia_dat * 1.05:
             lech.append({**goc, "loai": "gia", "gia_dat": round(gia_dat), "gia_moi": round(gia[ma])})
             dung = False
+        elif gia[ma] > gia_dat * 1.005:                   # tăng ít: không coi là lỗi, nhưng chủ quán phải biết
+            nhe.append({**goc, "gia_dat": round(gia_dat), "gia_moi": round(gia[ma])})
         khop += dung
-    return {"ma_don": str(don["ma_don"].iloc[0]), "ma_ncc": ma_ncc, "lech": lech, "vang": vang, "ngoai": ngoai, "khop": khop}
+    return {"ma_don": ma_don, "ma_ncc": ma_ncc, "lech": lech, "vang": vang, "ngoai": ngoai, "khop": khop,
+            "gia_nhe": nhe, "doi": tinh_du(ket_qua)}
 
 
 def bao_khong_giao(ma_don: str, ma_ncc: str) -> list:
     """Chủ quán xác nhận NCC không giao các món chưa thấy trên hóa đơn → không tính vào kho nữa. Trả tên các món."""
     don, cu, ngay = luu_tru.doc_bang("DonDeXuat"), luu_tru.doc_bang("NhapKho"), cau_hinh.hom_nay()
-    don = don[(don["ma_don"] == ma_don) & (don["ma_ncc"] == ma_ncc) & don["trang_thai"].isin(["da_duyet", "da_gui"])]
-    if don.empty:
+    don = don[(don["ma_ncc"] == ma_ncc) & don["trang_thai"].isin(["da_duyet", "da_gui"])]
+    goc = don[don["ma_don"] == ma_don]
+    if goc.empty:
         return []
-    giao = pd.Timestamp(don["ngay_giao"].iloc[0]).date()
+    giao = pd.Timestamp(goc["ngay_giao"].iloc[0]).date()
+    don = don[don["ngay_giao"].astype(str).str[:10] == str(giao)].drop_duplicates("ma_nl")      # gồm cả hàng giao bù về cùng buổi
     co = set()
     if len(cu):
         co = set(cu[(cu["ma_ncc"] == ma_ncc) & (pd.to_datetime(cu["ngay_kho"], errors="coerce").dt.date >= giao)]["ma_nl"].dropna())
@@ -368,6 +406,135 @@ def bao_khong_giao(ma_don: str, ma_ncc: str) -> list:
     return vang["ten_nl"].tolist()
 
 
+DU_LAU, DU_TIEN = 14, 200_000          # phần dư đủ dùng hơn 14 ngày VÀ từ 200.000đ trở lên thì giữ là chôn tiền
+
+
+def _bot_lo(lo, bot: float, cu_truoc: bool):
+    """Bớt `bot` khỏi cột lo của sổ kho. cu_truoc=True: đem dùng (lô gần hết hạn trước). False: hàng vừa về chưa có thật (lô mới nhất)."""
+    if not isinstance(lo, str) or not lo:
+        return lo
+    con = sorted([a, float(q)] for a, q in (x.split(":") for x in lo.split(";")))
+    for l in con if cu_truoc else reversed(con):
+        lay = min(l[1], bot)
+        l[1], bot = l[1] - lay, bot - lay
+    return ";".join(f"{a}:{q:.6g}" for a, q in con if q > 1e-9)
+
+
+def khuyen_chot(lech: dict) -> dict:
+    """Phần giao sai nên chốt sao với nhà cung cấp. {"thieu": ("bu"|"khoi", vì sao), "du": ("giu"|"tra", vì sao)}, chỉ có mục nào đang lệch.
+
+    Thiếu: thử soạn đơn tối nay như thể không có hàng bù. Món thiếu mà tối nay BUỘC phải đặt lại thì xin bù (khỏi đặt lại, khỏi lo mức
+    tối thiểu), chưa tới lúc đặt thì khỏi bù. Dư: phần dư làm hàng hết hạn, quán không dùng, hoặc chôn tiền lâu thì trả, còn lại thì giữ.
+    """
+    import so_sach
+    from agents import du_bao, mua_hang
+    from mo_phong import ton_kho
+    thieu, du = phan_lech(lech)
+    if not thieu and not du:
+        return {}
+    nay = cau_hinh.hom_nay()
+    db, ton = du_bao.du_bao(ton_kho.ngay_chot(nay) + timedelta(days=1)), ton_kho.doc_ton_kho(nay)
+    can = mua_hang._nhu_cau_theo_nl(db, luu_tru.doc_bang("DinhLuong"), luu_tru.doc_bang("NguyenLieu").set_index("ma_nl"))
+    so = lambda x: f"{x:.1f}".removesuffix(".0").replace(".", ",")
+    ten = lambda d: d["ten_nl"].split(" (")[0].lower()
+    tien_chu = lambda t: so(t / 1e6) + " triệu" if t >= 1e6 else f"{round(t / 1000)}.000đ"
+
+    def bot(bang, theo, cu_truoc):
+        return bang.assign(ton_hien_tai=[max(0.0, float(r.ton_hien_tai) - theo.get(r.ma_nl, 0)) for r in bang.itertuples()],
+                           lo=[_bot_lo(r.lo, theo.get(r.ma_nl, 0), cu_truoc) for r in bang.itertuples()])
+    ra = {}
+    if thieu:
+        vang = {d["ma_nl"]: d["dat"] for d in lech["vang"]}      # chưa thấy trên phiếu thì sổ còn đang tạm tính là đã về
+        that = bot(ton, vang, False)
+        ngay = mua_hang.du_dung_may_ngay(db, that)
+        toi = bot(that, {m: v[nay][0] for m, v in can.items() if nay in v}, True)      # đang ca ngày: trừ phần sẽ bán hôm nay
+        mai = db[pd.to_datetime(db["ngay"]).dt.date > nay]
+        buoc = {d["ma_nl"] for d in mua_hang.lap_don(mai, toi, nay) if "chưa gấp" not in str(d["ly_do"])}
+        gap = min(thieu, key=lambda d: (d["ma_nl"] not in buoc, ngay.get(d["ma_nl"], 99)))
+        n = ngay.get(gap["ma_nl"])
+        if gap["ma_nl"] in buoc:
+            ra["thieu"] = ("bu", f"{ten(gap)} chỉ còn đủ dùng {so(n)} ngày, không bù thì tối nay cũng phải đặt lại")
+        elif n is None:
+            ra["thieu"] = ("khoi", f"mấy ngày tới quán chưa dùng tới {ten(gap)}")
+        else:
+            ra["thieu"] = ("khoi", f"{ten(gap)} còn đủ dùng {so(n)} ngày, chưa tới lúc phải đặt lại")
+    if du:
+        ngay, gia = mua_hang.du_dung_may_ngay(db, ton), so_sach.gia_mua()
+        hu, hu_goc = mua_hang.sap_hu(db, ton), mua_hang.sap_hu(db, bot(ton, {d["ma_nl"]: d["chenh"] for d in du}, False))
+        tra, giu = [], []
+        for d in du:
+            m = d["ma_nl"]
+            them, tien, n = hu.get(m, 0) - hu_goc.get(m, 0), d["chenh"] * float(gia.get(m, 0)), ngay.get(m)
+            if n is None:
+                tra.append((tien, f"mấy ngày tới quán chưa dùng tới {ten(d)}"))
+            elif them >= max(0.05, 0.1 * d["chenh"]):
+                tra.append((tien, f"khoảng {don_vi.luong(them, d['don_vi'], d['ten_nl'])} {ten(d)} sẽ hết hạn trước khi dùng kịp"))
+            elif n > DU_LAU and tien >= DU_TIEN:
+                tra.append((tien, f"{ten(d)} đã đủ dùng {so(n)} ngày, giữ thêm là nằm {tien_chu(tien)} trong kho"))
+            else:
+                giu.append((n, f"{ten(d)} dùng hết trong khoảng {so(n)} ngày, vẫn còn hạn"))
+        ra["du"] = ("tra", max(tra)[1]) if tra else ("giu", max(giu)[1])
+    return ra
+
+
+def phan_lech(lech: dict) -> tuple:
+    """(các món thiếu, các món dư) trong kết quả so_voi_don. Mỗi món: ma_nl, ten_nl, don_vi, chenh."""
+    mon = lambda d, chenh: {"ma_nl": d["ma_nl"], "ten_nl": d["ten_nl"], "don_vi": d["don_vi"], "chenh": chenh}
+    return ([mon(d, d["dat"] - d["nhan"]) for d in lech["lech"] if d["loai"] == "thieu"] + [mon(d, d["dat"]) for d in lech["vang"]],
+            [mon(d, d["nhan"] - d["dat"]) for d in lech["lech"] if d["loai"] == "du"] + [mon(d, d["so_luong"]) for d in lech["ngoai"]])
+
+
+def ngay_giao_bu(ma_ncc: str) -> date:
+    """Hẹn giao bù chuyến gần nhất nhà cung cấp chạy được."""
+    from agents import mua_hang
+    return mua_hang._ngay_ve(cau_hinh.hom_nay(), mua_hang._doc_ncc()[ma_ncc])
+
+
+def hen_giao_bu(lech: dict) -> date:
+    """Ghi phần thiếu thành một chuyến "đang về" riêng. Kho chưa cộng, agent Mua hàng thấy đang về nên không đặt lại món đó."""
+    from mo_phong import ton_kho
+    don, giao, ma_ncc = luu_tru.doc_bang("DonDeXuat"), ngay_giao_bu(lech["ma_ncc"]), lech["ma_ncc"]
+    ma = lech["ma_don"].removesuffix(ton_kho.DUOI_BU) + ton_kho.DUOI_BU
+    if ((don["ma_don"] == ma) & (don["ma_ncc"] == ma_ncc)).any():                # bù mà vẫn thiếu thì mở chuyến bù nữa
+        ma = f"{lech['ma_don'].split('-')[0]}-{cau_hinh.hom_nay():%d%m}{ton_kho.DUOI_BU}"
+    cu = don[(don["ma_ncc"] == ma_ncc)].drop_duplicates("ma_nl", keep="last").set_index("ma_nl")
+    dong = []
+    for d in phan_lech(lech)[0]:
+        gia = float(cu.at[d["ma_nl"], "don_gia"])
+        dong.append({"ma_don": ma, "ngay_lap": f"{cau_hinh.hom_nay()}", "ma_nl": d["ma_nl"], "ten_nl": d["ten_nl"], "ma_ncc": ma_ncc, "so_luong": round(d["chenh"], 3),
+                     "don_vi": d["don_vi"], "don_gia": gia, "thanh_tien": round(gia * d["chenh"]), "ngay_giao": str(giao), "ly_do": "Giao bù phần thiếu của chuyến trước",
+                     "muc": "on", "ly_do_soat": "", "trang_thai": "da_gui"})
+    luu_tru.them_dong("DonDeXuat", dong)
+    from mo_phong.ton_kho import cap_nhat_ton_kho
+    cap_nhat_ton_kho(cau_hinh.hom_nay())
+    luu_tru.ghi_nhat_ky("thu_kho", "hen_giao_bu", f"{ma} {ma_ncc}: {len(dong)} món, giao {giao}")
+    return giao
+
+
+def tra_lai_du(lech: dict) -> None:
+    """Trả phần dư: kho chỉ giữ đúng số đặt. Phiếu đã tính tiền phần này nên nó tự thành khoản chờ nhà cung cấp trừ lại."""
+    nhap = luu_tru.doc_bang("NhapKho")
+    cong = pd.to_numeric(nhap["cong_kho"], errors="coerce").fillna(0).astype(float)
+    if "cong_phieu" not in nhap:
+        nhap["cong_phieu"] = cong
+    for d in phan_lech(lech)[1]:
+        con = d["chenh"]
+        for i in reversed(nhap.index[(nhap["ma_ncc"] == lech["ma_ncc"]) & (nhap["ma_nl"] == d["ma_nl"])]):
+            bot = min(con, cong[i])
+            cong[i] -= bot
+            con -= bot
+            if cong[i] <= 0.0005:
+                cong[i] = 0.0
+                nhap.loc[i, "trang_thai"] = "khong_giao"
+            if con <= 0.0005:
+                break
+    nhap["cong_kho"] = cong
+    luu_tru.ghi_bang("NhapKho", nhap)
+    from mo_phong.ton_kho import cap_nhat_ton_kho
+    cap_nhat_ton_kho(cau_hinh.hom_nay())
+    luu_tru.ghi_nhat_ky("thu_kho", "tra_lai_du", f"{lech['ma_don']} {lech['ma_ncc']}")
+
+
 def nhap_kho(ket_qua: dict, ten_anh: str = "") -> dict:
     """Ghi bảng NhapKho rồi tính lại tồn. Trả {"cong": [...], "chua_cong": [tên], "da_tinh_ton": bool}."""
     luc = cau_hinh.bay_gio().strftime("%Y-%m-%d %H:%M:%S")
@@ -375,7 +542,7 @@ def nhap_kho(ket_qua: dict, ten_anh: str = "") -> dict:
     nl = luu_tru.doc_bang("NguyenLieu").set_index("ma_nl")
     dong, cong, chua = [], [], []
     for d in ket_qua.get("dong", []):
-        q = _cong_kho(d, nl)
+        q, phieu = _nhan_va_phieu(d, nl)
         if q is None:
             chua.append(d.get("ten_tren_anh") or "món chưa rõ tên")
         else:
@@ -387,7 +554,7 @@ def nhap_kho(ket_qua: dict, ten_anh: str = "") -> dict:
             "ten_tren_anh": d.get("ten_tren_anh"), "so_luong": d.get("so_luong"),
             "don_vi": d.get("don_vi"), "don_gia": d.get("don_gia"),
             "thanh_tien": d.get("thanh_tien"), "do_tin_cay": ket_qua.get("do_tin_cay"),
-            "trang_thai": "da_xac_nhan", "ngay_kho": f"{ngay:%Y-%m-%d}", "cong_kho": q or 0})
+            "trang_thai": "khong_giao" if q == 0 else "da_xac_nhan", "ngay_kho": f"{ngay:%Y-%m-%d}", "cong_kho": q or 0, "cong_phieu": phieu or 0, "doi": ""})
     luu_tru.them_dong("NhapKho", dong)
     da_tinh = False
     if cong:

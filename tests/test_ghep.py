@@ -85,6 +85,7 @@ def may(monkeypatch, tmp_path):
     shutil.copyfile(cau_hinh.FILE_EXCEL, sao)
     for ten, gt in {"FILE_EXCEL": sao, "AI_GIA": True, "TELEGRAM_TOKEN": "1:a", "TELEGRAM_CONSOLE": False,
                     "NGAY_GIA_LAP": "2022-07-03", "TELEGRAM_CHAT_ID": str(CHU),
+                    "ZALO_BOT_TOKEN": "",      # máy có Zalo thật thì tin không đi đường Telegram giả
                     "TELEGRAM_NCC_CHAT_IDS": {f"NCC0{i}": str(NCC) for i in range(1, 5)}}.items():
         monkeypatch.setattr(cau_hinh, ten, gt)
     monkeypatch.setattr(thong_bao, "gui_ncc", thong_bao._gui_ncc)

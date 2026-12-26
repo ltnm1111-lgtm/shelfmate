@@ -122,6 +122,23 @@ def _nap_mo_hinh() -> dict:
     return _mo_hinh_da_nap
 
 
+def chinh_tay() -> dict:
+    """{(ngày, ma_mon): (thêm bớt mấy cái, lý do)} chủ quán đã chỉnh. Chỉnh lại thì lần sau cùng thắng."""
+    b = luu_tru.doc_bang("ChinhDuBao")
+    kq = {(pd.Timestamp(r.ngay).date(), r.ma_mon): (int(r.them), str(r.ly_do)) for r in b.itertuples(index=False)}
+    return {k: v for k, v in kq.items() if v[0]}
+
+
+def cong_chinh_tay(bang: pd.DataFrame) -> pd.DataFrame:
+    """Cộng phần chủ quán chỉnh vào bảng dự báo. Tách khỏi du_bao() để lúc chấm điểm vẫn chấm đúng phần máy đoán."""
+    chinh = chinh_tay()
+    if not chinh:
+        return bang
+    ngay = pd.to_datetime(bang["ngay"]).dt.date
+    them = [chinh.get((n, m), (0,))[0] for n, m in zip(ngay, bang["ma_mon"])]
+    return bang.assign(du_bao=(bang["du_bao"] + them).clip(lower=0))
+
+
 # ------------------------------------------------------------------ Hàm giao kèo
 def du_bao(ngay: date, so_ngay: int = 7) -> pd.DataFrame:
     """Dự báo so_ngay ngày, bắt đầu từ `ngay`. Chỉ dùng dữ liệu bán trước `ngay`."""

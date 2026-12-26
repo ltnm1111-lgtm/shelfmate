@@ -16,6 +16,7 @@ import thong_bao
 import zalo
 from bot import xu_ly
 from chung import MAU, esc
+from mo_phong import viec_nen
 
 CSS = f"""<style>
 .st-key-chat_mo {{ position: fixed; right: 24px; bottom: 24px; z-index: 1000; width: auto !important; }}
@@ -35,18 +36,35 @@ CSS = f"""<style>
 .bong-bot {{ background: {MAU["kem"]}; border: 1px solid {MAU["vien"]}; color: {MAU["chu"]}; border-bottom-left-radius: 4px; }}
 .bong-chu {{ background: {MAU["socola"]}; color: {MAU["kem"]}; margin-left: auto; border-bottom-right-radius: 4px; }}
 .st-key-chat_tin, .st-key-chat_khung [data-testid="stLayoutWrapper"]:has(> .st-key-chat_tin) {{
-  height: auto !important; flex: none !important; min-height: 0 !important; max-height: clamp(110px, calc(100dvh - {420 if zalo.bat() else 376}px), 380px) !important; }}
+  height: auto !important; flex: none !important; min-height: 0 !important; max-height: clamp(110px, calc(100dvh - var(--bot-cao, 418px)), var(--cao-nhat, 380px)) !important; }}
+.st-key-goi_y_nut button {{ background: transparent !important; border: 0 !important; box-shadow: none !important; color: {MAU["phu"]} !important; }}
 .st-key-chat_khung .stButton {{ margin-top: 0; }}
-.st-key-chat_khung .stButton > button {{ font-size: 13.5px; padding: 4px 9px; width: auto; min-height: 32px; white-space: nowrap; }}
+.st-key-chat_khung .stButton > button {{ font-size: 14px; padding: 4px 9px; width: auto; min-height: 32px; white-space: nowrap; }}
 .st-key-chat_khung .stButton > button * {{ overflow: visible; text-overflow: clip; }}
+/* tên món dài thì xuống dòng, không bị cắt */
+.st-key-chat_khung .st-key-chat_tin [class*="nhanmon"] .stButton > button, .st-key-chat_khung .st-key-chat_tin [class*="nhanmon"] .stButton > button * {{ white-space: normal; max-width: 100%; text-align: left; }}
 .st-key-chat_khung [class*="st-key-nhanh_"] button {{ background: {MAU["bot"]}; color: {MAU["socola"]}; }}
 .st-key-chat_tin [class*="st-key-anh_"] {{ align-items: flex-end; gap: 4px; }}
 .st-key-chat_tin [class*="st-key-anh_"] img {{ border-radius: 14px; border: 1px solid {MAU["vien"]}; }}
 .st-key-chat_tin [class*="st-key-xem_"] button {{ background: transparent; color: {MAU["phu"]}; }}
 [data-testid="stDialog"] [data-testid="stImage"] img {{ max-height: 74vh; width: auto !important; max-width: 100%; margin: 0 auto; }}
 @media (max-width: 560px) {{ .st-key-chat_khung {{ right: 8px; bottom: 8px; width: calc(100vw - 16px) !important; }}
-  .st-key-chat_mo {{ right: 12px; bottom: 12px; }} }}
+  .st-key-chat_mo {{ right: 12px; bottom: 12px; }} .st-key-chat_mo button {{ width: 56px; height: 56px; padding: 0; border-radius: 50%; }} .st-key-chat_mo button p {{ font-size: 0; }} }}      /* điện thoại: nút tròn, khỏi che chữ */
 </style>"""
+
+
+def _tach_trang(tep) -> list:
+    """Ảnh → chính nó. PDF gom nhiều phiếu → mỗi trang một ảnh."""
+    goc = tep.getvalue()
+    if goc[:4] != b"%PDF":
+        return [goc]
+    import pypdfium2
+    ra = []
+    for trang in list(pypdfium2.PdfDocument(goc))[:TOI_DA_PHIEU]:
+        b = io.BytesIO()
+        trang.render(scale=1600 / max(trang.get_size())).to_pil().convert("RGB").save(b, "JPEG", quality=88)
+        ra.append(b.getvalue())
+    return ra
 
 
 def _xong(tra_loi):
@@ -55,7 +73,8 @@ def _xong(tra_loi):
     chung.doc.clear()                            # Dashboard phía sau thấy đơn mới ngay
 
 
-NV_DUOC_BAM = ("dung", "sai", "khonggiao")          # nhân viên chỉ xác nhận hóa đơn
+TOI_DA_PHIEU = 6                                    # mỗi lần gửi, đủ cho một buổi sáng nhận hàng
+NV_DUOC_BAM = ("dung", "sai", "khonggiao", "suanhan", "nhanmon")          # nhân viên chỉ xác nhận hóa đơn và số nhận thật
 NV_DUOC_HOI = ("🚚 Mai giao gì", "📷 Gửi hóa đơn")
 
 
@@ -64,6 +83,8 @@ def _khong_duoc() -> None:
 
 
 def _bam(chu, ma):
+    if viec_nen.dang_chay():             # đang dựng sổ: nút của trang cũ không còn đúng
+        return
     thong_bao.NGUOI.set(chung.vai() or "nv")
     if chung.vai() != "chu" and ma.split(":")[0] not in NV_DUOC_BAM:
         return _khong_duoc()
@@ -71,9 +92,18 @@ def _bam(chu, ma):
     _xong(xu_ly.xu_ly_nut(ma))
 
 
+def _dang_mo_goi_y() -> bool:
+    """Các nút hỏi nhanh: mới vào thì bày ra cho biết, nhắn hay bấm một lần rồi thì cuộn lại, ai cần thì bật lên."""
+    tu_chon = st.session_state.get("chat_goi_y")
+    return not any(t["ai"] == "chu" for t in thong_bao.HOP_THU) if tu_chon is None else tu_chon
+
+
 def _nhan(chu):
+    if viec_nen.dang_chay():
+        return
+    st.session_state["chat_goi_y"] = False
     thong_bao.NGUOI.set(chung.vai() or "nv")
-    if chung.vai() != "chu" and chu not in NV_DUOC_HOI:
+    if chung.vai() != "chu" and chu not in NV_DUOC_HOI and "hoa_don" not in xu_ly._CHO_NHAP_SO:
         return _khong_duoc()
     thong_bao.vao_hop_thu("chu", esc(chu))
     _xong(xu_ly.xu_ly_chu(chu))
@@ -98,6 +128,7 @@ def _xem_anh(anh):
 
 def _moi():
     """Lời mời kết nối Zalo cho từng nhà cung cấp chưa quen bot."""
+    st.session_state["chat_goi_y"] = False
     thong_bao.vao_hop_thu("chu", "🤝 Mời nhà cung cấp")
     moi = zalo.loi_moi()
     if not moi:
@@ -136,7 +167,20 @@ def _tin_nhan():
         chung.doc.clear()
         st.rerun(scope="app")
     st.session_state["chat_so_tin"] = len(thu)
-    cuoi_co_nut = max((i for i, t in enumerate(thu) if t["nut"]), default=-1)
+    # Chỉ để nút còn dùng được: phiếu đã bấm rồi thì ẩn, cùng một đơn thì giữ nút ở tin mới nhất.
+    con_nut, d = {}, chung.doc("DonDeXuat")
+    cho_duyet = set(d.loc[d["trang_thai"] == "cho_duyet", "ma_don"].astype(str)) if len(d) else set()
+    for i, t in enumerate(thu):
+        if t["nut"]:
+            viec, _, ma = t["nut"][0][0][1].partition(":")
+            if viec == "chot":
+                ma = ma.split(":")[0]                        # cùng một chuyến thì chỉ giữ nút ở câu hỏi mới nhất
+            if viec == "duyet" and ma not in cho_duyet:
+                continue                                     # đơn đã duyệt hoặc đã bỏ
+            if not (viec in ("dung", "nhanmon") and ma.split(":")[0] in xu_ly._DA_XAC_NHAN or viec in ("baoncc", "chot") and ma not in xu_ly._CHO_BAO):
+                con_nut.pop((viec, ma), None)
+                con_nut[viec, ma] = i
+    con_nut = set(list(con_nut.values())[-TOI_DA_PHIEU:])
     with st.container(height=380, border=False, autoscroll=True, key="chat_tin"):
         if not thu:
             st.markdown(f'<div class="bong bong-bot">Chào chị, em là ShelfMate của {esc(cau_hinh.TEN_QUAN)}. '
@@ -149,10 +193,12 @@ def _tin_nhan():
                     if st.button("🔍 Xem lớn", key=f"xem_{i}"):
                         st.session_state["chat_xem_anh"] = t["anh"]
                         st.rerun(scope="app")
-            if t["nut"] and i >= cuoi_co_nut - 2 and (chung.vai() == "chu" or t["nut"][0][0][1].split(":")[0] in NV_DUOC_BAM):           # nút cũ quá thì ẩn cho gọn
+            if i in con_nut:
                 for h, hang in enumerate(t["nut"]):
+                    if chung.vai() != "chu" and hang[0][1].split(":")[0] not in NV_DUOC_BAM:
+                        continue
                     for c, (cot, (chu, ma)) in enumerate(zip(st.columns(len(hang), gap="small"), hang)):
-                        cot.button(chu, key=f"nut_{i}_{h}_{c}_{ma}", on_click=_bam, args=(chu, ma))
+                        cot.button(chu, key=f"nut_{i}_{h}_{c}_{ma}", type="primary" if ma.split(":")[0] in ("duyet", "dung") else "secondary", on_click=_bam, args=(chu, ma))
 
 
 def hien():
@@ -161,10 +207,10 @@ def hien():
     st.markdown(CSS, unsafe_allow_html=True)
     if not st.session_state.get("chat_dang_mo"):
         with st.container(key="chat_mo"):
-            st.button("💬 Nhắn ShelfMate", on_click=_mo, args=(True,))
+            st.button("Nhắn ShelfMate", icon=":material/chat:", on_click=_mo, args=(True,))
         return
-    # màn rộng: đẩy trang sang trái để khung chat không che đơn
-    st.markdown("<style>@media (min-width:1200px){.block-container{margin-left:max(0px,calc((100vw - 1240px)/2)) !important}}</style>", unsafe_allow_html=True)
+    # màn rộng: trang co lại và nằm bên trái, khung chat không che gì
+    st.markdown("<style>@media (min-width:1100px){.block-container{max-width:min(960px,calc(100vw - 440px)) !important;margin-left:max(0px,calc((100vw - 1390px)/2)) !important;margin-right:auto !important}}</style>", unsafe_allow_html=True)
     if st.session_state.get("chat_xem_anh"):
         _xem_anh(st.session_state.pop("chat_xem_anh"))
     with st.container(key="chat_khung"):
@@ -174,21 +220,36 @@ def hien():
         if not _dung_ma():
             return
         _tin_nhan()
-        nut = xu_ly.NUT_DAY if chung.vai() == "chu" else [c for c in xu_ly.NUT_DAY if c in NV_DUOC_HOI]
+        mo_goi_y = _dang_mo_goi_y()
+        st.markdown(f"<style>.st-key-chat_khung {{ --bot-cao: {(462 if zalo.bat() else 418) if mo_goi_y else 322}px; --cao-nhat: {380 if mo_goi_y else 520}px }}</style>", unsafe_allow_html=True)
+        st.button("💡 Ẩn gợi ý ▾" if mo_goi_y else "💡 Gợi ý câu hỏi ▴", key="goi_y_nut", on_click=lambda: st.session_state.update(chat_goi_y=not mo_goi_y))
+        nut = [] if not mo_goi_y else xu_ly.NUT_DAY if chung.vai() == "chu" else [c for c in xu_ly.NUT_DAY if c in NV_DUOC_HOI]
         for r in range(0, len(nut), 2):
             for cot, chu in zip(st.columns(2, gap="small"), nut[r:r + 2]):
                 cot.button(chu, key=f"nhanh_{chu}", on_click=_nhan, args=(chu,))
-        if zalo.bat():
+        if mo_goi_y and zalo.bat():
             st.button("🤝 Mời nhà cung cấp kết nối Zalo", key="nhanh_moi", on_click=_moi)
-        nhap = st.chat_input("Nhắn hoặc gửi ảnh hóa đơn", key="chat_nhap", accept_file=True, file_type=["jpg", "jpeg", "png"])
-        if nhap:
-            if nhap.files:
-                goc = nhap.files[0].getvalue()
+        nhap = st.chat_input("Nhắn hoặc gửi ảnh hóa đơn", key="chat_nhap", accept_file="multiple", file_type=["jpg", "jpeg", "png", "pdf"])
+        cho_doc = st.session_state.pop("chat_gui_tep", None)          # phiếu mẫu gửi từ trang Chủ quán: đi đúng đường của phiếu thật
+        if nhap or cho_doc:
+            tep_gui = cho_doc or nhap.files
+            if tep_gui:
                 thong_bao.NGUOI.set(chung.vai() or "nv")
-                thong_bao.vao_hop_thu("chu", f"📷 {esc(nhap.files[0].name)}", anh=_thu_anh(goc))
-                with st.spinner("Đang đọc hóa đơn..."):
-                    _xong(xu_ly.xu_ly_anh(goc))
-            if nhap.text.strip():
+                trang = []
+                for tep in tep_gui:
+                    try:
+                        anh = _tach_trang(tep)
+                    except Exception:
+                        thong_bao.vao_hop_thu("bot", f"Em chưa mở được file {esc(tep.name)}, chị gửi ảnh giúp em nha.")
+                        continue
+                    trang += [(tep.name if len(anh) == 1 else f"{tep.name}, trang {k}", a) for k, a in enumerate(anh, 1)]
+                for k, (ten, goc) in enumerate(trang[:TOI_DA_PHIEU], 1):
+                    thong_bao.vao_hop_thu("chu", f"📷 {esc(ten)}", anh=_thu_anh(goc))
+                    with st.spinner(f"Đang đọc phiếu {k}/{min(len(trang), TOI_DA_PHIEU)}..."):
+                        _xong(xu_ly.xu_ly_anh(goc))
+                if len(trang) > TOI_DA_PHIEU:
+                    thong_bao.vao_hop_thu("bot", f"Mỗi lần em đọc {TOI_DA_PHIEU} phiếu thôi, chị gửi tiếp mấy phiếu còn lại nha.")
+            if nhap and nhap.text.strip():
                 _nhan(nhap.text)
             st.session_state["chat_so_tin"] = len(thong_bao.HOP_THU)
             st.rerun()

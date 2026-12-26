@@ -5,6 +5,7 @@ import math
 
 import pandas as pd
 
+import cau_hinh
 import luu_tru
 
 MOC = date(2022, 7, 3)             # TonKhoBanDau đã chốt cuối ngày này
@@ -13,6 +14,30 @@ EPS = 1e-9
 COT = ["ngay", "ma_nl", "ton_hien_tai", "dang_ve", "thieu", "huy", "lo"]      # lo = hạn từng lô, ví dụ "2022-07-09:1.5;2022-07-12:12"
 COT_MUA = ["ma_nl", "ton_hien_tai", "dang_ve", "lo"]
 DA_DUYET = ("da_duyet", "da_gui")
+
+
+DUOI_BU = "-bu"                    # đơn "D20220703-bu" = chuyến giao bù phần thiếu của đơn D20220703, tiền đã nằm trong đơn gốc
+MO_CUA, CHOT_KHO = "Mở cửa buổi sáng", "Chốt kho cuối ngày"
+
+
+def dang_ban_ngay(ngay):
+    """CA NGÀY: quán đã sang ngày này nhưng chưa tới 21h, số bán trong ngày CHƯA biết. Đọc từ nhật ký nên tắt mở lại vẫn đúng."""
+    if not cau_hinh.DANG_DEMO or ngay != cau_hinh.hom_nay():
+        return False
+    nk = luu_tru.doc_bang("NhatKy")
+    if nk.empty:
+        return False
+    viec = nk.loc[nk["luc"].astype(str).str[:10] == str(ngay), "viec"]
+    return bool((viec == MO_CUA).any() and not (viec == CHOT_KHO).any())
+
+
+def ngay_chot(hom_nay):
+    """Ngày gần nhất đã biết số bán: ca ngày thì là hôm qua, tối chốt sổ xong thì là hôm nay."""
+    return hom_nay - MOT if dang_ban_ngay(hom_nay) else hom_nay
+
+
+def la_giao_bu(ma_don):
+    return str(ma_don).endswith(DUOI_BU)
 
 
 def so(x, ten, duong=False):
@@ -154,6 +179,12 @@ def du_lieu():
     return nl, ton, gia, can
 
 
+def luong_phieu(r):
+    """Lượng mà phiếu tính tiền, dùng để ra đơn giá. Sổ cũ chưa có cột này thì bằng lượng cộng kho."""
+    q = pd.to_numeric(getattr(r, "cong_phieu", None), errors="coerce")
+    return float(q) if pd.notna(q) and q > 0 else float(pd.to_numeric(r.cong_kho, errors="coerce"))
+
+
 def _ghep_hoa_don(don, ngay):
     """Hàng về theo hóa đơn chủ quán đã bấm Đúng.
 
@@ -161,7 +192,7 @@ def _ghep_hoa_don(don, ngay):
     2 ngày gần đây) chỉ thay số đặt bằng số giao thật, không cộng thêm lần nữa. Còn lại là hàng mua thêm.
     Trả: {vị trí đơn: số giao thật}, {ngày: [(ma_nl, số lượng, đơn giá)]}
     """
-    thuc, them = defaultdict(float), defaultdict(list)
+    thuc, them, gom = {}, defaultdict(list), defaultdict(float)
     nhap = luu_tru.doc_bang("NhapKho")
     if nhap.empty or not {"ngay_kho", "cong_kho"} <= set(nhap.columns):
         return thuc, them
@@ -175,15 +206,23 @@ def _ghep_hoa_don(don, ngay):
         khop = [i for i, o in enumerate(don) if o.ma_nl == r.ma_nl and o.ma_ncc == r.ma_ncc
                 and d - MOT * 2 <= ngay_cua(o.ngay_giao) <= d]
         if khop:
-            thuc[khop[-1]] += float(q)
+            cuoi = max(ngay_cua(don[i].ngay_giao) for i in khop)
+            gom[tuple(i for i in khop if ngay_cua(don[i].ngay_giao) == cuoi)] += float(q)
         elif not khong_giao:
             tien = pd.to_numeric(r.thanh_tien, errors="coerce")
-            them[d].append((r.ma_nl, float(q), 0.0 if pd.isna(tien) else float(tien) / float(q)))
+            them[d].append((r.ma_nl, float(q), 0.0 if pd.isna(tien) else float(tien) / luong_phieu(r)))
+    for nhom, q in gom.items():                            # hàng giao bù đi chung chuyến với đơn mới: đắp đủ từng đơn, còn dư dồn vào đơn sau cùng
+        for i in nhom[:-1]:
+            thuc[i] = min(float(don[i].so_luong), q)
+            q -= thuc[i]
+        thuc[nhom[-1]] = q
     return thuc, them
 
 
-def tao_lai(ngay):
-    """Dựng lại từ mốc để giữ tuổi lô khi mở lại Python, kể cả khi sửa đơn cũ."""
+def tao_lai(ngay, ban_ngay=None):
+    """Dựng lại từ mốc để giữ tuổi lô khi mở lại Python, kể cả khi sửa đơn cũ.
+    ban_ngay: đang ca ngày thì hàng sáng nay đã vào kho nhưng chưa trừ phần bán, vì chưa biết bán bao nhiêu."""
+    ban_ngay = dang_ban_ngay(ngay) if ban_ngay is None else ban_ngay
     nl, ton, gia, can = du_lieu()
     so_kho = SoKho(nl, ton, gia)
     don = luu_tru.doc_bang("DonDeXuat")
@@ -209,7 +248,7 @@ def tao_lai(ngay):
                 raise ValueError(f"Chưa có BanHang ngày {d}, không tự điền 0")
             for n, q, g in them[d]:
                 so_kho.dat(n, d, q, g)
-            dong = so_kho.chot(d, can.loc[d])
+            dong = so_kho.chot(d, can.loc[d] * 0 if ban_ngay and d == ngay else can.loc[d])
         for r in dong:
             r["dieu_chinh"] = 0.0
             if r["ma_nl"] in dem.get(d, {}):

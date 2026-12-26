@@ -17,6 +17,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import cau_hinh  # noqa: E402
+import don_vi    # noqa: E402
 import luu_tru   # noqa: E402
 from agents import kiem_soat  # noqa: E402
 
@@ -49,13 +50,13 @@ MAU = {
     "chu": _mau_theme("textColor", "#3E2A21"),
     "shelf": _MAU_NHAN, "on": _MAU_NHAN, "on_nen": pha_trang(_MAU_NHAN, 0.2),
     # màu PHỤ: đổi tại đây
-    "vien": "#EBDDCB", "phu": "#8A7566", "luoi": "#F2E8DA", "don_gian": "#C9B8A6",
-    "de_y": "#C0711C", "can_sua": "#B8324F", "de_y_nen": "#FBEBD3", "can_sua_nen": "#FBE3E8",
+    "vien": "#EBDDCB", "phu": "#6B5749", "luoi": "#F2E8DA", "don_gian": "#C9B8A6", "o_nhap": "#A8917C",
+    "de_y": "#95500F", "can_sua": "#A82844", "de_y_nen": "#FBEBD3", "can_sua_nen": "#FBE3E8",
     # màu TRANG TRÍ (icon, vòm cửa, nền hero): socola · caramel · bột mì · hồng dâu · hạt dẻ cười · kem
     "socola": "#4A2C21", "caramel": "#D98A3D", "bot": "#F6DCC4", "hong": "#F4C9C2", "hat_de": "#DCE5C0", "kem": "#FFF1DF",
 }
 FONT = "Be Vietnam Pro, sans-serif"
-TRANG_CHU_QUAN = None      # app.py gán, để màn cuối trang Kết quả có nút sang trang chủ quán
+TRANG_DAU = TRANG_CHU_QUAN = TRANG_KET_QUA = TRANG_SO_SACH = None      # app.py gán, để trang này có nút sang trang kia
 TEN_SHELF = "ShelfMate"
 TEN_DON_GIAN = "Đặt đơn giản (tuần trước +10%)"
 TEN_DON_GIAN_NGAN = "Đặt đơn giản"
@@ -134,8 +135,8 @@ def doc_hoac_rong(ten: str) -> pd.DataFrame:
 
 @st.cache_data(ttl=300, show_spinner=False)
 def du_bao_7_ngay(ngay, so_ngay=7):
-    from agents.du_bao import du_bao      # import trong hàm: agent chưa xong thì chỉ thẻ dự báo báo vàng
-    return du_bao(ngay, so_ngay)
+    from agents.du_bao import cong_chinh_tay, du_bao      # import trong hàm: agent chưa xong thì chỉ thẻ dự báo báo vàng
+    return cong_chinh_tay(du_bao(ngay, so_ngay))
 
 
 def vai():
@@ -170,6 +171,11 @@ def so_gon(x, le=2) -> str:
     return (s or "0").replace(".", ",")
 
 
+def luong(x, dv="", ten="", kho=False) -> str:
+    """Số lượng kèm đơn vị, đọc như người trong bếp: 9 quả · 10 gói 460 g · 25 kg. Xem don_vi.py."""
+    return don_vi.luong(x, dv, ten, kho)
+
+
 def tien(x) -> str:
     """25,4 triệu hoặc 190.000đ."""
     x = float(x)
@@ -196,14 +202,20 @@ def nhan_muc(muc: str) -> str:
     return nhan(*NHAN_MUC.get(muc, ("on", "Ổn")))
 
 
+_RE_SO = re.compile(r"^\s*(?:[+−–-]?\s?\d[\d.,]*(?:\s*[^\d\s:/]+){0,3}\s*|[–-]|)$")
+
+
 def bang_html(tieu_de: list, dong: list) -> str:
     """Bảng chữ tự xuống dòng (không cắt chữ ở màn hình hẹp). Ô là HTML đã escape sẵn; dòng nhóm: ('nhom', 'Tên')."""
-    kq = ['<table class="bang"><thead><tr>' + "".join(f"<th>{esc(t)}</th>" for t in tieu_de) + "</tr></thead><tbody>"]
+    o = [d for d in dong if not (isinstance(d, tuple) and d[0] == "nhom")]
+    so = [i > 0 and bool(o) and "Ngày" not in t and any(re.sub("<[^>]+>", "", str(d[i])).strip() for d in o) and all(_RE_SO.match(re.sub("<[^>]+>", "", str(d[i]))) for d in o) for i, t in enumerate(tieu_de)]      # cột toàn số thì dồn phải cho thẳng hàng
+    lop = [' class="cot-so"' if x else "" for x in so]
+    kq = ['<table class="bang"><thead><tr>' + "".join(f"<th{l}>{esc(t)}</th>" for t, l in zip(tieu_de, lop)) + "</tr></thead><tbody>"]
     for d in dong:
         if isinstance(d, tuple) and d[0] == "nhom":
             kq.append(f'<tr class="nhom"><td colspan="{len(tieu_de)}">{esc(d[1])}</td></tr>')
         else:
-            kq.append("<tr>" + "".join(f"<td>{c}</td>" for c in d) + "</tr>")
+            kq.append("<tr>" + "".join(f"<td{l}>{c}</td>" for c, l in zip(d, lop)) + "</tr>")
     kq.append("</tbody></table>")
     return "".join(kq)
 
@@ -370,7 +382,7 @@ def su_kien_dem(ngay) -> list:
             ten = ten_ncc.get(getattr(r, "ma_ncc", ""), getattr(r, "ma_ncc", ""))
             if r.chieu == "di":
                 cac.append((1, _gio_cua(r.luc), {"gio": _gio_cua(r.luc), "agent": "lien_lac_ncc",
-                            "viec": f"Gửi tin đặt hàng cho {ten}", "ket_qua": f"Đơn {getattr(r, 'ma_don', '')}"}))
+                            "viec": f"{'Báo lỗi giao hàng cho' if str(getattr(r, 'loai', '')) == 'bao_loi' else 'Gửi tin đặt hàng cho'} {ten}", "ket_qua": f"Đơn {getattr(r, 'ma_don', '')}"}))
             else:
                 cac.append((1, _gio_cua(r.luc), {"gio": _gio_cua(r.luc), "agent": "nha_cung_cap",
                             "viec": f"{ten} trả lời", "ket_qua": f"“{str(r.noi_dung)[:80]}”"}))

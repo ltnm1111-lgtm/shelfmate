@@ -30,6 +30,10 @@ def ton_kho_hien_tai(ngay: date) -> pd.DataFrame:
 def chay_vong(ngay: date = None, tu_duyet: bool = False, don_mau: bool = False) -> list:
     ngay = ngay or cau_hinh.hom_nay()
     ma_don = f"D{ngay:%Y%m%d}"
+    from mo_phong import ton_kho
+    if not tu_duyet and ton_kho.dang_ban_ngay(ngay):      # còn ca ngày: phải chốt số bán hôm nay trước, không thì đơn tính trên kho chưa trừ
+        from mo_phong import dong_ho
+        return dong_ho.toi_21h(don_mau)
 
     if not tu_duyet:                       # đơn tối nay đã gửi NCC rồi thì không lập đè, tránh đặt trùng
         cu = luu_tru.doc_bang("DonDeXuat")
@@ -47,6 +51,7 @@ def chay_vong(ngay: date = None, tu_duyet: bool = False, don_mau: bool = False) 
         viec.append(("mua_hang", "Đơn sai cố ý để thử Kiểm soát", "Dựng sẵn, không phải agent lập"))
     else:
         bang_du_bao = du_bao.du_bao(ngay + timedelta(days=1), so_ngay=mua_hang.SO_NGAY_CAN_DU_BAO)
+        bang_du_bao = du_bao.cong_chinh_tay(bang_du_bao)
         don = mua_hang.lap_don(bang_du_bao, ton_kho_hien_tai(ngay), ngay)
         mai = bang_du_bao[pd.to_datetime(bang_du_bao["ngay"]).dt.date == ngay + timedelta(days=1)]["du_bao"].sum()
         viec.append(("du_bao", "Dự báo ngày mai", f"{mai:.0f} cái"))
