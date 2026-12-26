@@ -44,7 +44,7 @@ def _gemini(cau_lenh, anh=None, mime="image/jpeg", tra_json=True, model=None):
     from google import genai
     from google.genai import types
     client = genai.Client(api_key=cau_hinh.GEMINI_API_KEY, http_options=types.HttpOptions(
-        timeout=(12 if anh is None else 40) * 1000))
+        timeout=(12 if anh is None else 18) * 1000))       # đọc phiếu thường mất 3-8 giây, quá 18 giây là nghẽn
     noi_dung = [cau_lenh]
     if anh is not None:
         noi_dung.insert(0, types.Part.from_bytes(data=anh, mime_type=mime))
@@ -130,7 +130,10 @@ def _ghi_nho(duong_dan, kq):
 def _loi_tam_thoi(e):
     chu = str(e)
     return any(x in chu for x in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED",
-                                    "overloaded", "high demand", "timeout", "Timeout"))
+                                    "504", "DEADLINE_EXCEEDED", "overloaded", "high demand", "timeout", "Timeout", "timed out"))
+
+
+_NGHI = {}                     # model vừa nghẽn → nghỉ tới lúc nào, để phiếu sau khỏi chờ lại từ đầu
 
 
 # ------------------------------------------------------------------ Hàm dùng chung
@@ -164,7 +167,8 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
         cach_goi.append(("openrouter", lambda: _openrouter(cau_lenh, anh, mime, tra_json)))
 
     loi = []
-    for ten, ham in cach_goi:
+    cach_goi.sort(key=lambda c: _NGHI.get(c[0], 0) > bat_dau)      # model đang nghỉ thì xếp cuối
+    for thu_tu, (ten, ham) in enumerate(cach_goi):
         for lan in range(3):                      # bận thì chờ 2s, 4s rồi thử lại
             if loi and time.time() - bat_dau > (HAN_CHU if anh is None else HAN_ANH):
                 break
@@ -174,12 +178,17 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
                 luu_tru.ghi_nhat_ky(ai_goi, f"goi_ai_{ten}",
                                     f"{time.time() - bat_dau:.1f}s | {cau_lenh[:80]}")
                 print(f"[AI] {ten}: {time.time() - bat_dau:.1f} giây")
+                _NGHI.pop(ten, None)
                 if duong_dan is not None:
                     _ghi_nho(duong_dan, kq)
                 return kq
             except Exception as e:
                 print(f"[AI] {ten} chưa được sau {time.time() - bat_dau:.1f} giây: {str(e)[:80]}")
                 loi.append(f"{ten} lần {lan + 1}: {str(e)[:150]}")
+                if _loi_tam_thoi(e):
+                    _NGHI[ten] = time.time() + 600
+                    if thu_tu + 1 < len(cach_goi):
+                        break                     # còn model khác thì đổi ngay, không ngồi chờ
                 if _loi_tam_thoi(e) and lan < 2:
                     time.sleep(2 * (lan + 1))
                     continue

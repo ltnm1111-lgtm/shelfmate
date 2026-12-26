@@ -18,6 +18,7 @@ THU = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ 
 LY_DO_LECH = ["Đếm lại thấy lệch", "Hư, vỡ, đổ", "Dùng thử món mới", "Nhập thiếu sổ"]
 # Mức giả định của nhóm cho một tiệm bánh nhỏ ở TP.HCM, chủ quán sửa được ngay trên web
 CAI_DAT_MAC_DINH = {"thue": 25_000_000, "luong": 60_000_000, "dien_khac": 7_000_000,
+                    "von_tien_mat": 20_000_000, "von_ngan_hang": 100_000_000, "ban_ck": 50,      # tiền có tối 3/7, bao nhiêu % khách chuyển khoản
                     "dia_chi": "TP. Hồ Chí Minh", "dien_thoai": "", "nguoi_lap": ""}
 
 
@@ -42,6 +43,7 @@ def cai_dat() -> dict:
         if r.khoa in kq:
             kq[r.khoa] = int(float(r.gia_tri or 0)) if isinstance(CAI_DAT_MAC_DINH[r.khoa], int) else str(r.gia_tri).lstrip("'")
     kq["da_sua"] = bool(len(d)) and bool(d["khoa"].isin(["thue", "luong", "dien_khac"]).any())
+    kq["da_sua_von"] = bool(len(d)) and bool(d["khoa"].isin(["von_tien_mat", "von_ngan_hang", "ban_ck"]).any())
     return kq
 
 
@@ -73,7 +75,7 @@ def nhap_hang(den: date) -> pd.DataFrame:
     nhap = luu_tru.doc_bang("NhapKho")
     gia_hd = {}                                       # giá trên hóa đơn đã bấm Đúng, đổi về đơn vị mua
     for r in nhap.itertuples(index=False):
-        q, t = pd.to_numeric(r.cong_kho, errors="coerce"), pd.to_numeric(r.thanh_tien, errors="coerce")
+        q, t = ton_kho.luong_phieu(r), pd.to_numeric(r.thanh_tien, errors="coerce")
         if q > 0 and t > 0:
             gia_hd[str(r.ngay_kho)[:10], r.ma_ncc, r.ma_nl] = float(t) / float(q)
     dong = []
@@ -122,6 +124,162 @@ def cong_no(hom_nay: date) -> pd.DataFrame:
     return d[(d["mua"] > 0) | (d["tra"] > 0)]
 
 
+def hanh_trinh(hom_nay: date, don: pd.DataFrame = None) -> list:
+    """Mỗi đơn của mỗi nhà cung cấp đang ở bước nào, mới nhất đứng trước. Trang Chủ quán và Sổ sách cùng đọc từ đây.
+
+    buoc: 4 cặp (trạng thái, chữ) cho Duyệt, Gửi, Nhận hàng, Trả tiền. Trạng thái: xong | dang | loi | cho.
+    dong: từng món, nhan = None khi hàng chưa về, co_hd = đã thấy trên hóa đơn.
+    Trả tiền: tiền đã trả được trừ vào chuyến giao cũ nhất trước.
+    """
+    mau = don is not None                           # đơn xem thử, không có trong sổ
+    don = don if mau else luu_tru.doc_bang("DonDeXuat")
+    don = don[don["trang_thai"].isin(["cho_duyet", *ton_kho.DA_DUYET])] if len(don) else don
+    if don.empty:
+        return []
+    n = ncc()
+    giao_cua = {k: ton_kho.ngay_cua(g["ngay_giao"].iloc[0]) for k, g in don.groupby(["ma_don", "ma_ncc"])}
+    ve = nhap_hang(hom_nay) if not mau else pd.DataFrame(columns=["ngay", "ma_ncc", "ma_don", "ma_nl", "sl_dat", "sl_giao", "co_hoa_don", "thanh_tien", "ten_nl", "don_vi"])
+
+    def cua_don(r):                                 # hàng giao ngoài đơn thì xếp vào đơn giao cùng đợt của bên đó
+        if r.ma_don:
+            return r.ma_don
+        gan = [k[0] for k, g in giao_cua.items() if k[1] == r.ma_ncc and 0 <= (r.ngay - g).days <= 2]
+        return max(gan, default="")
+    ve = ve.assign(thuoc=[cua_don(r) for r in ve.itertuples()])
+    t = luu_tru.doc_bang("ThanhToanNCC")
+    con_tra = pd.to_numeric(t["so_tien"], errors="coerce").groupby(t["ma_ncc"]).sum().to_dict() if len(t) else {}
+    no = {}
+    for (_, ma_ncc, ma_don), g in ve.groupby(["ngay", "ma_ncc", "thuoc"]):
+        tien = float(g["thanh_tien"].sum())
+        tra = tien if ma_ncc in n.index and n.at[ma_ncc, "tien_mat"] else min(tien, con_tra.get(ma_ncc, 0))
+        con_tra[ma_ncc] = con_tra.get(ma_ncc, 0) - tra
+        no[ma_don, ma_ncc] = no.get((ma_don, ma_ncc), 0) + tien - tra
+    tin = luu_tru.doc_bang("TinNhanNCC")
+    chu = lambda x: "" if pd.isna(x) else str(x or "")
+    da_bao = [(r["ma_don"], r["ma_ncc"], chu(r.get("noi_dung")), chu(r.get("chi_tiet"))) for r in tin.to_dict("records") if r.get("loai") == "bao_loi"]       # cột loai chỉ có sau tin đầu tiên cần tới nó
+    kq = []
+    for (ma_don, ma_ncc), g in don.groupby(["ma_don", "ma_ncc"]):
+        giao, tt = giao_cua[ma_don, ma_ncc], set(g["trang_thai"])
+        v = ve[(ve["thuoc"] == ma_don) & (ve["ma_ncc"] == ma_ncc)]
+        da_ve = "cho_duyet" not in tt and giao <= hom_nay
+        dong = []
+        for r in g.to_dict("records"):
+            x = v[(v["ma_nl"] == r["ma_nl"]) & (v["ma_don"] != "")]
+            dong.append({**r, "nhan": float(x["sl_giao"].sum()) if da_ve and len(x) else None, "co_hd": bool(len(x) and x["co_hoa_don"].any())})
+        for r in v[v["ma_don"] == ""].itertuples():
+            dong.append({"ma_nl": r.ma_nl, "ten_nl": r.ten_nl, "don_vi": r.don_vi, "so_luong": 0.0, "nhan": float(r.sl_giao), "co_hd": True, "muc": "on", "ly_do": "", "ly_do_soat": ""})
+        for d in dong:
+            chenh = (d["nhan"] or 0) - float(d["so_luong"])
+            d["lech"] = 0.0 if d["nhan"] is None or abs(chenh) <= 0.01 * float(d["so_luong"]) else chenh
+        co_hd = any(d["co_hd"] for d in dong)
+        thieu, du = sum(d["lech"] < 0 for d in dong), sum(d["lech"] > 0 for d in dong)
+        chua_thay = sum(co_hd and not d["co_hd"] for d in dong)
+        bu = ton_kho.la_giao_bu(ma_don)
+        # Đơn mới và hàng bù về chung một phiếu thì chỉ nhắn một tin, ghi theo mã đơn mới. Tin đó có kể đủ món sai của đơn này thì cũng là đã báo.
+        sai = [d["ten_nl"] for d in dong if d["lech"] or (co_hd and not d["co_hd"])]
+        bao = [ct for m, n_, nd, ct in da_bao if n_ == ma_ncc and (m == ma_don or (sai and giao_cua.get((m, n_)) == giao and all(f"- {x}:" in nd for x in sai)))]
+        b1 = ("xong", "Hẹn giao bù") if bu else ("dang", "Chờ duyệt") if "cho_duyet" in tt else ("xong", "Đã duyệt")
+        b2 = ("cho", "Gửi đơn") if "cho_duyet" in tt else ("xong", "Đã gửi") if tt == {"da_gui"} else ("loi", "Chưa gửi được")
+        if not da_ve:
+            b3 = ("cho", f"Giao {giao:%d/%m}")
+        elif not co_hd:
+            b3 = ("dang", "Chờ hóa đơn")
+        elif thieu or du or chua_thay:
+            b3 = ("loi", "Nhận " + ", ".join(([f"thiếu {thieu + chua_thay} món"] if thieu + chua_thay else []) + ([f"dư {du} món"] if du else [])))
+        else:
+            b3 = ("xong", "Nhận đủ")
+        con_no = no.get((ma_don, ma_ncc), 0.0)
+        tien_mat = bool(n.at[ma_ncc, "tien_mat"])
+        b4 = ("cho", "Trả tiền") if not da_ve else ("xong", "Trả tiền mặt" if tien_mat else "Đã trả tiền") if con_no < 1 else ("dang", "Chưa trả tiền")
+        kq.append({"ma_don": ma_don, "ma_ncc": ma_ncc, "ten": n.at[ma_ncc, "ten"], "ngay_lap": ton_kho.ngay_cua(g["ngay_lap"].iloc[0]), "ngay_giao": giao, "cho_duyet": "cho_duyet" in tt,
+                   "tien_dat": float(pd.to_numeric(g["thanh_tien"]).sum()), "tien_nhan": float(v["thanh_tien"].sum()), "con_no": con_no, "da_ve": da_ve, "co_hd": co_hd,
+                   "da_bao": bool(bao), "chot": bao[-1] if bao else "", "giao_bu": bu, "lech": bool(thieu or du or chua_thay), "buoc": [b1, b2, b3, b4], "dong": dong})
+    return sorted(kq, key=lambda h: (-h["ngay_lap"].toordinal(), h["ma_ncc"]))
+
+
+def gom_chuyen(cac: list) -> list:
+    """Gom các đơn của hanh_trinh theo (nhà cung cấp, ngày giao): sáng đó bên này phải giao tổng cộng những gì, bao nhiêu là đơn mới, bao nhiêu là giao bù.
+
+    Trả [{ma_ncc, ten, ngay_giao, cac: [đơn], tien, cho_duyet, da_ve, co_hd, dong: [{ma_nl, ten_nl, don_vi, moi, bu, tong, nhan}]}], giữ thứ tự gặp trước.
+    """
+    nhom = {}
+    for h in cac:
+        nhom.setdefault((h["ma_ncc"], h["ngay_giao"]), []).append(h)
+    ra = []
+    for (ma, ngay), hs in nhom.items():
+        hs.sort(key=lambda h: h["giao_bu"])                # đơn mới trước, hàng bù sau
+        mon = {}
+        for h in hs:
+            for d in h["dong"]:
+                x = mon.setdefault(d["ma_nl"], {"ma_nl": d["ma_nl"], "ten_nl": d["ten_nl"], "don_vi": d["don_vi"], "moi": 0.0, "bu": 0.0, "nhan": None})
+                x["bu" if h["giao_bu"] else "moi"] += float(d["so_luong"])
+                if d["nhan"] is not None and h["co_hd"]:
+                    x["nhan"] = (x["nhan"] or 0.0) + float(d["nhan"])
+        ra.append({"ma_ncc": ma, "ten": hs[0]["ten"], "ngay_giao": ngay, "cac": hs, "tien": sum(h["tien_dat"] for h in hs), "cho_duyet": any(h["cho_duyet"] for h in hs),
+                   "da_ve": all(h["da_ve"] for h in hs), "co_hd": any(h["co_hd"] for h in hs), "dong": [{**x, "tong": x["moi"] + x["bu"]} for x in mon.values()]})
+    return ra
+
+
+def giao_dung(hom_nay: date) -> dict:
+    """{ma_ncc: (số chuyến đúng, số chuyến đã đối chiếu)}. Chỉ đếm chuyến CÓ hóa đơn; chưa có hóa đơn thì không biết nên không khen."""
+    h = nhap_hang(hom_nay)
+    h = h[(h["ma_don"] != "") & h["co_hoa_don"] & ~h["ma_don"].map(ton_kho.la_giao_bu).astype(bool)]
+    ra = {}
+    for (_, ma_ncc), g in h.groupby(["ma_don", "ma_ncc"]):
+        dung, tong = ra.get(ma_ncc, (0, 0))
+        ra[ma_ncc] = (dung + bool(((g["sl_giao"] - g["sl_dat"]).abs() <= 0.01 * g["sl_dat"]).all()), tong + 1)
+    return ra
+
+
+def gia_mua() -> pd.Series:
+    """Giá rẻ nhất đang có của một đơn vị mua, dùng để quy hàng trong kho ra tiền."""
+    return luu_tru.doc_bang("BangGia").groupby("ma_nl")["don_gia_vnd"].min().astype(float)
+
+
+def _cho_doi() -> pd.DataFrame:
+    n = luu_tru.doc_bang("NhapKho")
+    if n.empty or "cong_phieu" not in n:
+        return n.iloc[0:0]
+    du = pd.to_numeric(n["cong_phieu"], errors="coerce") - pd.to_numeric(n["cong_kho"], errors="coerce")
+    return n.assign(du=du)[(du > 0.005) & (n["doi"].fillna("").astype(str) != "xong")]
+
+
+def tien_doi(hom_nay: date) -> list:
+    """Phiếu tính tiền nhiều hơn hàng nhận thật, nhà cung cấp chưa trừ lại. Công nợ tính theo hàng thật nên ĐÃ không gồm các khoản này."""
+    nl = luu_tru.doc_bang("NguyenLieu").set_index("ma_nl")
+    return [{"ma_ncc": r.ma_ncc, "ngay": ton_kho.ngay_cua(r.ngay_kho), "ten_nl": nl.at[r.ma_nl, "ten_nl"], "don_vi": nl.at[r.ma_nl, "don_vi_mua"],
+             "thieu": float(r.du), "tien": round(float(r.thanh_tien) * float(r.du) / ton_kho.luong_phieu(r))}
+            for r in _cho_doi().itertuples() if ton_kho.ngay_cua(r.ngay_kho) <= hom_nay]
+
+
+def ghi_da_doi(ma_ncc: str) -> None:
+    n, cho = luu_tru.doc_bang("NhapKho"), _cho_doi()
+    n["doi"] = n["doi"].astype(object)
+    n.loc[cho.index[cho["ma_ncc"] == ma_ncc], "doi"] = "xong"
+    luu_tru.ghi_bang("NhapKho", n)
+    luu_tru.ghi_nhat_ky("chu_quan", "Đã đòi xong khoản tính dư", ma_ncc)
+
+
+def doan_va_ban(hom_nay: date, so_ngay: int = 7) -> list:
+    """Mỗi ngày gần đây: đoán bao nhiêu, bán bao nhiêu. Chỉ lấy ngày mô hình CHƯA học, để không khoe số đã biết trước.
+
+    [{ngay, doan, ban, mon: DataFrame(doan, ban) theo ma_mon}], ngày mới nhất đứng cuối."""
+    from agents import du_bao
+    moc = date.fromisoformat(str(du_bao._nap_mo_hinh()["ngay_cuoi_train"])[:10])
+    b = luu_tru.doc_bang("BanHang")
+    b["ngay"] = pd.to_datetime(b["ngay"]).dt.date
+    b = b[pd.to_numeric(b["dong_cua"], errors="coerce").fillna(0) == 0]
+    ra = []
+    for i in range(so_ngay - 1, -1, -1):
+        d = hom_nay - MOT * i
+        that = b[b["ngay"] == d]
+        if d <= moc or that.empty:
+            continue
+        m = pd.DataFrame({"doan": du_bao.du_bao(d, 1).set_index("ma_mon")["du_bao"], "ban": that.groupby("ma_mon")["so_luong"].sum()}).fillna(0)
+        ra.append({"ngay": d, "doan": float(m["doan"].sum()), "ban": float(m["ban"].sum()), "mon": m})
+    return ra
+
+
 # ------------------------------------------------------------------ chủ quán nhập tay
 def _luc() -> str:
     return cau_hinh.bay_gio().strftime("%Y-%m-%d %H:%M:%S")
@@ -140,6 +298,22 @@ def so_ban(ngay: date) -> pd.DataFrame:
 
 def ghi_so_ban(ngay: date, so_luong: dict) -> None:
     """so_luong: {ma_mon: số cái}. Ghi đè đúng ngày đó, các ngày khác giữ nguyên."""
+    ghi_nhieu_ngay({ngay: so_luong})
+
+
+def ghi_nhieu_ngay(cac_ngay: dict) -> None:
+    """{ngày: {ma_mon: số cái}}. Ghi một lần rồi tính lại tồn, để đơn soạn sau đó dùng đúng kho mới."""
+    for ngay, so_luong in sorted(cac_ngay.items()):
+        _ghi_mot_ngay(ngay, so_luong)
+    nay = cau_hinh.hom_nay()
+    if nay > ton_kho.MOC and min(cac_ngay) <= nay:
+        try:
+            ton_kho.cap_nhat_ton_kho(nay)
+        except ValueError as loi:                    # còn ngày chưa nhập số bán thì chưa tính được tồn, nhập đủ sẽ tính
+            print("Chưa tính lại tồn:", loi)
+
+
+def _ghi_mot_ngay(ngay: date, so_luong: dict) -> None:
     mon = luu_tru.doc_bang("DanhMucMon").set_index("ma_mon")["ten_mon"]
     if set(so_luong) != set(mon.index):
         raise ValueError("Phải có số của đủ mọi món (món không bán thì ghi 0)")
@@ -152,6 +326,24 @@ def ghi_so_ban(ngay: date, so_luong: dict) -> None:
     b = pd.concat([b[b["ngay"].dt.date != ngay], moi], ignore_index=True).sort_values(["ngay", "ma_mon"], ignore_index=True)
     luu_tru.ghi_bang("BanHang", b)
     luu_tru.ghi_nhat_ky("chu_quan", "Nhập số bán", f"{ngay}: {sum(so_luong.values())} cái")
+
+
+def da_nhap_ban(ngay: date):
+    """Số cái chủ quán đã tự nhập hoặc tải lên cho ngày này, None nếu chưa. Đọc nhật ký vì sổ demo có sẵn số bán mọi ngày."""
+    nk = luu_tru.doc_bang("NhatKy")
+    if nk.empty or not ((nk["viec"] == "Nhập số bán") & nk["chi_tiet"].astype(str).str.startswith(f"{ngay}:")).any():
+        return None
+    return int(so_ban(ngay)["so_luong"].sum())
+
+
+def sau_khi_ban(ngay: date) -> dict:
+    """Số bán của một ngày kéo theo những gì: {tong, doan (None nếu mô hình đã học ngày đó), tien, dung: [(tên, lượng, đơn vị)] nhiều tiền đứng trước}."""
+    b = so_ban(ngay)
+    d = doan_va_ban(ngay, 1)
+    nl, _, gia, can = ton_kho.du_lieu()
+    dung = [(nl.at[m, "ten_nl"], float(q), nl.at[m, "don_vi_mua"], float(q) * float(gia[m])) for m, q in can.loc[ngay].items() if q > 0]
+    return {"tong": int(b["so_luong"].sum()), "doan": round(d[0]["doan"]) if d else None, "tien": float((b["so_luong"] * b["gia_ban_vnd"]).sum()),
+            "dung": [x[:3] for x in sorted(dung, key=lambda x: -x[3])]}
 
 
 def doc_file_ban(ten_file: str, du_lieu: bytes) -> dict:
@@ -213,10 +405,24 @@ def ghi_kiem_kho(ngay: date, dem: dict, ly_do: str = "", nguoi: str = "") -> lis
     return [(nl.at[x["ma_nl"], "ten_nl"], x["so_sach"], x["so_dem"], nl.at[x["ma_nl"], "don_vi_mua"]) for x in lech]
 
 
-def ghi_tra_tien(ngay: date, ma_ncc: str, so_tien: int, ghi_chu: str = "") -> None:
+LY_DO_CHINH = ["Khách đặt riêng", "Khuyến mãi", "Thời tiết", "Lễ hoặc sự kiện gần quán", "Lý do khác"]
+
+
+def ghi_chinh(ngay: date, ma_mon: str, them: int, ly_do: str) -> None:
+    """Chủ quán biết điều máy không biết: thêm (hoặc bớt) mấy cái cho một món của một ngày. them = 0 là bỏ chỉnh."""
+    ten = luu_tru.doc_bang("DanhMucMon").set_index("ma_mon")["ten_mon"]
+    if ma_mon not in ten.index or int(them) != them or abs(them) > 10_000:
+        raise ValueError("Số thêm bớt phải là số nguyên, tối đa 10.000 cái")
+    if ly_do not in LY_DO_CHINH:
+        raise ValueError("Chọn lý do để sau này còn biết vì sao đã chỉnh")
+    luu_tru.them_dong("ChinhDuBao", dict(luc=_luc(), ngay=str(ngay), ma_mon=ma_mon, them=int(them), ly_do=ly_do))
+    luu_tru.ghi_nhat_ky("chu_quan", "Chỉnh số bánh", f"{ngay} {ten[ma_mon]}: {int(them):+d} cái, {ly_do}")
+
+
+def ghi_tra_tien(ngay: date, ma_ncc: str, so_tien: int, ghi_chu: str = "", quy: str = "ngan_hang") -> None:
     no = cong_no(ngay)
     if ma_ncc not in no.index or so_tien <= 0:
         raise ValueError("Số tiền trả phải lớn hơn 0")
     if so_tien > no.at[ma_ncc, "no"] + 0.5:
         raise ValueError(f"Chỉ còn nợ {no.at[ma_ncc, 'no']:,.0f}đ, không trả dư được".replace(",", "."))
-    luu_tru.them_dong("ThanhToanNCC", dict(luc=_luc(), ngay=str(ngay), ma_ncc=ma_ncc, so_tien=int(so_tien), ghi_chu=ghi_chu))
+    luu_tru.them_dong("ThanhToanNCC", dict(luc=_luc(), ngay=str(ngay), ma_ncc=ma_ncc, so_tien=int(so_tien), ghi_chu=ghi_chu, quy=quy))

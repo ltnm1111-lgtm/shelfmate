@@ -17,6 +17,7 @@ from threading import RLock
 import pandas as pd
 
 import cau_hinh
+import don_vi
 import goi_ai
 import luu_tru
 import thong_bao
@@ -29,7 +30,16 @@ _KHOA = RLock()
 _CHO_NHAP_SO = {}
 _CHO_XAC_NHAN = {}
 _DA_XAC_NHAN = {}      # mã hóa đơn -> True (đã ghi kho) / False (đã bỏ)
+_CHO_BAO = {}          # mã hóa đơn -> chỗ lệch so với đơn, chờ chủ quán bấm Báo nhà cung cấp
 _TOI_DA_CHO = 20
+
+
+def quen_het():
+    """Quán chạy lại từ đầu: quên phiếu đã đọc, nếu không gửi lại đúng phiếu cũ sẽ bị báo là đã ghi kho."""
+    for nho in (_CHO_NHAP_SO, _CHO_XAC_NHAN, _DA_XAC_NHAN, _CHO_BAO):
+        nho.clear()
+
+
 _DA_DUYET = ("da_duyet", "da_gui")
 _MA = re.compile(r"(?:NCC|NL)\d+|D\d{8}(?:-\d+)*", re.I)
 _LUONG = re.compile(r"([+-]?\d+(?:[.,]\d+)?)\s*([a-zA-ZÀ-ỹ]*)")
@@ -227,6 +237,17 @@ def _mon(d):
     return _sach(f"{d['ten_nl']}: {_so(d['so_luong'])} {d['don_vi']}")
 
 
+def _la_bu(ma_don) -> bool:
+    from mo_phong import ton_kho
+    return ton_kho.la_giao_bu(ma_don)
+
+
+def _hang_bu(don, ma_ncc, ngay_giao) -> list:
+    """Các món nhà cung cấp này đã hẹn giao bù đúng ngày đó."""
+    x = don[(don["ma_ncc"] == ma_ncc) & (don["ngay_giao"].astype(str).str[:10] == str(ngay_giao)[:10]) & don["trang_thai"].isin(_DA_DUYET)]
+    return [d for d in x.to_dict("records") if _la_bu(d["ma_don"])]
+
+
 def dinh_dang_don(ma_don: str) -> tuple:
     """Mẫu dùng chung cho vòng 21h, xem đơn, sửa món và đổi nhà cung cấp."""
     try:
@@ -264,6 +285,11 @@ def dinh_dang_don(ma_don: str) -> tuple:
                 ra.append(f"• {esc(d['ten_nl'])}: <b>{esc(_so(d['so_luong']) + ' ' + str(d['don_vi']))}</b>")
                 if dau:
                     ra.append(f"\u00a0\u00a0\u00a0{dau} {esc(_ly_do_ngan(d))}")
+            bu = _hang_bu(don, ncc, giao) if not _la_bu(ma_don) else []
+            if bu:
+                moi = nhom.groupby("ma_nl")["so_luong"].sum()
+                ra.append("🔁 Cùng chuyến còn giao bù, đã hẹn từ trước:")
+                ra += [f"• {esc(_mon(d))}" + (f", cả chuyến <b>{esc(_so(round(float(moi[d['ma_nl']]) + float(d['so_luong']), 3)))} {esc(d['don_vi'])}</b>" if d["ma_nl"] in moi.index else "") for d in bu]
         tieu_de = f"🧾 Đơn tối {ngay} · {_gon(con['thanh_tien'].sum())}"
         return "\n".join([_tin(tieu_de), *ra]), _nut_don(ma_don) if cho else None
     except Exception as loi:
@@ -331,7 +357,7 @@ def _duyet(ma_don, *, thay_ncc=False):
     ds = []
     try:
         for ma, nhom in dong.groupby("ma_ncc", sort=False):
-            tin = lien_lac_ncc.soan_tin(ma, nhom.to_dict("records"))
+            tin = lien_lac_ncc.soan_tin(ma, nhom.to_dict("records"), _hang_bu(don, ma, nhom["ngay_giao"].iloc[0]))
             if not isinstance(tin, str) or not tin.strip():
                 raise ValueError("Thiếu nội dung gửi nhà cung cấp")
             ds.append((ma, tin, len(nhom)))
@@ -518,7 +544,7 @@ def _so_tuan(don):
         _nhat_ky("ngan_sach_LOI", loi)
         ns = None
     tuan = _trong_tuan(don, nay)
-    da = tuan[tuan["trang_thai"].isin(_DA_DUYET)]
+    da = tuan[tuan["trang_thai"].isin(_DA_DUYET) & ~tuan["ma_don"].astype(str).str.endswith("-bu")]
     try:
         f = getattr(kiem_soat, "da_chi_tuan", None)
         cu = getattr(kiem_soat, "_da_duyet_trong_tuan", None)
@@ -670,12 +696,24 @@ def _giao_ngay_mai():
     dang = giao[giao["trang_thai"] == "da_duyet"]
     ten = _ten_ncc()
     ra = []
+    # Bên nào vừa giao đơn mới vừa giao bù thì cộng lại thành một mục: tổng trước, từng phần trong ngoặc
+    con = giao[giao["trang_thai"].isin(["da_gui", "da_duyet", "cho_duyet"])]
+    la_bu = con["ma_don"].map(_la_bu).astype(bool)
+    hai_phan = [m for m in con["ma_ncc"].unique() if la_bu[con["ma_ncc"] == m].nunique() == 2]
+    for ma in hai_phan:
+        x = con[con["ma_ncc"] == ma]
+        ra += ["", f"🚚 {ten.get(ma, 'Nhà cung cấp')}, đơn mới và giao bù chung một chuyến" + (" (đơn mới chưa duyệt)" if x["trang_thai"].eq("cho_duyet").any() else "")]
+        for _, g in x.groupby("ma_nl", sort=False):
+            b = float(g.loc[la_bu[g.index], "so_luong"].sum())
+            m = float(g["so_luong"].sum()) - b
+            ra.append(f"• {_mon({**g.iloc[0].to_dict(), 'so_luong': round(m + b, 3)})}" + (f" (đơn mới {_so(round(m, 3))}, bù {_so(round(b, 3))})" if m and b else " (bù)" if b else ""))
+    n = da["ma_ncc"].nunique()
+    da, cho, dang = (x[~x["ma_ncc"].isin(hai_phan)] for x in (da, cho, dang))
     for nhom, nhan in ((da, ""), (cho, " (chưa duyệt, chưa gửi NCC)"),
                        (dang, " (đã duyệt, cần kiểm tra việc gửi)")):
         for ma, ds in nhom.groupby("ma_ncc", sort=False):
             ra += ["", f"🚚 {ten.get(ma, 'Nhà cung cấp')}{nhan}", *(f"• {_mon(d)}" for d in ds.to_dict("records"))]
-    n = da["ma_ncc"].nunique()
-    dau = f"có {n} nơi giao" if n else "chưa có lịch giao chính thức"
+    dau = f"có {n} nơi giao" + (", còn đơn mới chờ chị duyệt" if giao["trang_thai"].eq("cho_duyet").any() else "") if n else "chưa có lịch giao chính thức"
     if n and not callable(getattr(thong_bao, "gui_ncc", None)):
         ra += ["", "Lịch dự kiến theo sổ, chưa kết nối điện thoại nhà cung cấp."]
     return _tin(f"📅 Sáng mai {mai:%d/%m} {dau}", *ra)
@@ -744,7 +782,7 @@ def _giai_thich(chu):
     ly = re.split(r"(?:→|->)\s*đặt\b", ly, flags=re.I)[0].strip()
     if ly.startswith("ĐƠN DEMO:"):
         ly = "Số lượng này thuộc đơn mẫu để chị kiểm tra trước khi duyệt."
-    ly = _sach(ly, ten)
+    ly = don_vi.trong_cau(_sach(ly, ten))
     ngay_phu = re.search(r"(\d+)\s*ngày\s*(?:tới|tiếp theo)", ly, re.I)
     han = f" cho {ngay_phu[1]} ngày tới" if ngay_phu else ""
     dau = f"{d['ten_nl']}: đặt {_so(d['so_luong'])} {d['don_vi']}{han}"
@@ -776,6 +814,19 @@ def xu_ly_anh(anh: bytes) -> str:
     dong = kq.get("dong") or []
     if not dong:
         return _tin("Em chưa thấy dòng hàng nào.", "Chị chụp rõ phần bảng hàng giúp em nha.")
+    ma = uuid.uuid4().hex[:12]
+    if not _gui(*_the_hoa_don(ma, kq)):
+        return _tin("Em chưa gửi được nút xác nhận.", "Chưa ghi kho, chị gửi lại ảnh giúp em nha.")
+    _CHO_XAC_NHAN[ma] = kq
+    while len(_CHO_XAC_NHAN) > _TOI_DA_CHO:
+        _CHO_XAC_NHAN.pop(next(iter(_CHO_XAC_NHAN)))
+    _nhat_ky("doc_anh", f"{len(dong)} dòng, tin cậy {do_tin_cay}")
+    return ""
+
+
+def _the_hoa_don(ma, kq):
+    """Bảng hàng đọc từ phiếu kèm nút xác nhận. Sửa số nhận thật xong thì gửi lại thẻ này."""
+    dong, do_tin_cay = kq["dong"], float(kq.get("do_tin_cay") or 0)
     ten = _ten_ncc()
     ncc = ten.get(kq.get("ma_ncc")) or _sach(kq.get("ten_ncc")) or "chưa rõ nhà cung cấp"
     ra = []
@@ -784,6 +835,8 @@ def xu_ly_anh(anh: bytes) -> str:
         if d.get("ma_nl"):
             ten[d["ma_nl"]] = mon
         sl = _so(d["so_luong"]) if _chu(d.get("so_luong")) else "?"
+        if d.get("nhan") is not None:
+            sl = f"nhận {_so(d['nhan'])} {_chu(d.get('don_vi'))}, phiếu ghi {sl}"
         gia = _tien(d["don_gia"]) if _chu(d.get("don_gia")) else "chưa rõ giá"
         tien = " = " + _tien(d["thanh_tien"]) if _chu(d.get("thanh_tien")) else ""
         ra.append(f"• {mon}: {sl} {_chu(d.get('don_vi'))} × {gia}{tien}")
@@ -797,16 +850,40 @@ def xu_ly_anh(anh: bytes) -> str:
         ra.append("Em đọc chưa chắc lắm, chị xem kỹ giúp em.")
     tong = _gon(kq["tong_tien"]) if _chu(kq.get("tong_tien")) else "chưa rõ tổng tiền"
     tin = _tin(f"🧾 Hóa đơn {ncc} · {_ngay_ngan(kq.get('ngay'))} · {tong}", *ra)
-    ma = uuid.uuid4().hex[:12]
-    nut = [[("✅ Đúng – ghi vào kho", f"dung:{ma}"), ("❌ Sai", f"sai:{ma}")]]
-    _CHO_XAC_NHAN[ma] = kq
-    if not _gui(tin, nut):
-        _CHO_XAC_NHAN.pop(ma, None)
-        return _tin("Em chưa gửi được nút xác nhận.", "Chưa ghi kho, chị gửi lại ảnh giúp em nha.")
-    while len(_CHO_XAC_NHAN) > _TOI_DA_CHO:
-        _CHO_XAC_NHAN.pop(next(iter(_CHO_XAC_NHAN)))
-    _nhat_ky("doc_anh", f"{len(dong)} dòng, tin cậy {do_tin_cay}")
-    return ""
+    return tin, [[("✅ Đúng – ghi vào kho", f"dung:{ma}"), ("❌ Sai", f"sai:{ma}")], [("✏️ Số nhận khác phiếu", f"suanhan:{ma}")]]
+
+
+def _chon_mon_nhan(ma):
+    """Phiếu ghi một đằng, hàng tới một nẻo: chọn món rồi nhắn số đếm được."""
+    kq = _CHO_XAC_NHAN.get(ma)
+    if kq is None:
+        return _xac_nhan_hoa_don(ma, True)               # đã ghi, đã bỏ, hoặc bot vừa khởi động lại: dùng chung câu trả lời
+    return _gui_kem_nut(_tin("Món nào nhận khác với phiếu?"), [
+        [(f"{_sach(d.get('ten_tren_anh'))}: phiếu ghi {_so(d['so_luong'])} {_chu(d.get('don_vi'))}", f"nhanmon:{ma}:{i}")]
+        for i, d in enumerate(kq["dong"]) if d.get("ma_nl") and float(d.get("so_luong") or 0) > 0])
+
+
+def _hoi_so_nhan(ma, i):
+    kq = _CHO_XAC_NHAN.get(ma)
+    if kq is None or not i.isdigit() or int(i) >= len(kq["dong"]):
+        return _tin("Phiếu này không còn chờ xác nhận ạ.")
+    d = kq["dong"][int(i)]
+    _CHO_NHAP_SO.update(hoa_don=ma, dong=int(i))
+    return _tin(f"Chị nhận thật bao nhiêu {_chu(d.get('don_vi'))} {_sach(d.get('ten_tren_anh')).lower()}?", "Chị nhắn một con số, không nhận được thì nhắn 0.")
+
+
+def _ghi_so_nhan(ma, i, nhap):
+    kq = _CHO_XAC_NHAN.get(ma)
+    if kq is None:
+        return _tin("Phiếu này không còn chờ xác nhận ạ.")
+    d, chu = kq["dong"][i], nhap[1].replace(",", ".")
+    dv = nhap[2].lower()
+    if chu[0] in "+-" or dv and dv != _chu(d.get("don_vi")).lower():
+        _CHO_NHAP_SO.update(hoa_don=ma, dong=i)
+        return _tin(f"Chị nhắn số {_chu(d.get('don_vi'))} nhận được giúp em, ví dụ {_so(d['so_luong'])}.")
+    nhan = float(chu)
+    d["nhan"] = None if nhan == float(d["so_luong"]) else nhan
+    return _gui_kem_nut(*_the_hoa_don(ma, kq))
 
 
 def _xac_nhan_hoa_don(ma, dung):
@@ -845,19 +922,154 @@ def _xac_nhan_hoa_don(ma, dung):
     ra = ra or {}
     cau = []
     for c in ra.get("cong", []):
-        con = f", kho còn {_so(round(c['ton'], 2))} {c['don_vi']}" if "ton" in c else ""
+        con = f", kho còn {don_vi.luong(c['ton'], c['don_vi'], c['ten_nl'], True)}" if "ton" in c else ""
         cau.append(f"• {c['ten_nl']}: +{_so(round(c['so_luong'], 2))} {c['don_vi']}{con}")
     if ra.get("chua_cong"):
         cau += ["", *_ke("⚠️ Chưa cộng được, em chưa khớp được tên hoặc đơn vị", [_sach(t) for t in ra["chua_cong"]])]
     if ra.get("cong") and not ra.get("da_tinh_ton"):
         cau.append("⚠️ Em đã lưu hóa đơn nhưng chưa tính lại được tồn kho.")
-    if ra.get("da_tinh_ton") and _con_don_cho():
-        cau.append("Đơn đang chờ duyệt được lập trước khi có hàng này. Chị nhắn “chạy ngay” nếu muốn em tính lại.")
     so, vang = _cau_so_don(lech)
+    khac = bool(lech and (lech["lech"] or vang or lech["ngoai"] or lech["doi"]))
+    doi = thu_kho.tinh_du(kq)
+    if doi and not lech:
+        so += ["", *_cau_doi(doi)]
+    if ra.get("da_tinh_ton") and _con_don_cho() and not khac:
+        cau.append("Đơn đang chờ duyệt được lập trước khi có hàng này. Chị nhắn “chạy ngay” nếu muốn em tính lại.")
+    nut = []
+    if khac:
+        hoi, nut = _hoi_chot(lech)
+        so += ["", *hoi]
     tin = _tin(f"✅ Đã ghi {len(kq['dong'])} dòng của hóa đơn vào kho.", *cau, *so)
-    if vang:
-        return _gui_kem_nut(tin, [[("🚫 Mấy món đó không giao", f"khonggiao:{lech['ma_don']}:{lech['ma_ncc']}")]])
-    return tin
+    return _gui_kem_nut(tin, nut) if nut else tin
+
+
+def _hoi_chot(lech):
+    """Kho đã ghi số nhận thật. Phần chênh là việc riêng với nhà cung cấp, chủ quán chọn cách chốt. Trả (các dòng, nút)."""
+    ma = f"{lech['ma_don']}.{lech['ma_ncc']}"
+    lech.setdefault("chot", {})
+    _CHO_BAO[ma] = lech
+    while len(_CHO_BAO) > _TOI_DA_CHO:
+        _CHO_BAO.pop(next(iter(_CHO_BAO)))
+    ten = _ten_ncc().get(lech["ma_ncc"], "nhà cung cấp")
+    if "khuyen" not in lech:
+        try:
+            lech["khuyen"] = thu_kho.khuyen_chot(lech)
+        except Exception as loi:
+            _nhat_ky("khuyen_chot_LOI", loi)
+            lech["khuyen"] = {}
+    thieu, du = thu_kho.phan_lech(lech)
+    dong, nut = [], []
+    for loai, mon, dau in (("thieu", thieu, "Phần thiếu"), ("du", du, "Phần dư")):
+        if not mon or loai in lech["chot"]:
+            continue
+        nen, vi_sao = lech["khuyen"].get(loai, ("", ""))
+        if nen:
+            dong.append(f"💡 {dau}: em khuyên {_CHOT[nen][1]}, vì {vi_sao}.")
+        nut.append([(f"⭐ {_CHOT[m][0].split(' ', 1)[1]}" if m == nen else _CHOT[m][0], f"chot:{ma}:{m}") for m in (("bu", "khoi") if loai == "thieu" else ("giu", "tra"))])
+    if not nut:
+        nut = [[(f"📨 Báo {ten}", f"baoncc:{ma}")]]
+    if thong_bao.NGUOI.get() != "chu":
+        return [f"Em đã chuyển chỗ lệch cho chủ quán. Chủ quán chọn xong thì em nhắn {ten}."], nut
+    return [*dong, f"Chị chọn xong thì em nhắn {ten}." if thieu or du else f"Chị bấm Báo để em nhắn {ten}."], nut
+
+
+_CHOT = {"bu": ("🔁 Giao bù", "xin giao bù"), "khoi": ("✋ Khỏi bù", "khỏi bù"), "giu": ("👍 Giữ phần dư", "giữ lại"), "tra": ("↩️ Trả phần dư", "trả lại")}
+
+
+def _chot_lech(ma, chon):
+    """Chủ quán chọn xong mọi phần lệch thì mới nhắn nhà cung cấp, một tin duy nhất."""
+    lech = _CHO_BAO.get(ma)
+    if lech is None or chon not in _CHOT:
+        return _bao_loi_ncc(ma) if lech is None else _tin("Em chưa hiểu nút này.")
+    lech["chot"]["thieu" if chon in ("bu", "khoi") else "du"] = chon
+    thieu, du = thu_kho.phan_lech(lech)
+    if (thieu and "thieu" not in lech["chot"]) or (du and "du" not in lech["chot"]):
+        dong, nut = _hoi_chot(lech)
+        return _gui_kem_nut(_tin("Còn một phần nữa chị chọn giúp em", *dong), nut)
+    return _bao_loi_ncc(ma)
+
+
+def chot_tu_so(h: dict) -> str:
+    """Mở lại việc chốt từ Sổ sách, phòng khi tin trong khung chat đã mất. h = một đơn trong so_sach.hanh_trinh."""
+    goc = lambda d: {"ma_nl": d["ma_nl"], "ten_nl": d["ten_nl"], "don_vi": d["don_vi"], "dat": float(d["so_luong"]), "nhan": float(d["nhan"] or 0)}
+    trong = [d for d in h["dong"] if d["so_luong"]]
+    lech = {"ma_don": h["ma_don"], "ma_ncc": h["ma_ncc"], "khop": 0, "gia_nhe": [], "doi": [],
+            "lech": [{**goc(d), "loai": "thieu" if d["lech"] < 0 else "du"} for d in trong if d["co_hd"] and d["lech"]],
+            "vang": [goc(d) for d in trong if not d["co_hd"]],
+            "ngoai": [{**goc(d), "so_luong": float(d["nhan"])} for d in h["dong"] if not d["so_luong"]]}
+    cau, _ = _cau_so_don(lech)
+    dong, nut = _hoi_chot(lech)
+    return _gui_kem_nut(_tin("🧾 Hàng giao sai cần chốt", *cau, "", *dong), nut)
+
+
+def _don_toi_nay_cho():
+    """Đơn tối nay đã lập và còn chờ duyệt thì mới được tính lại."""
+    don = _doc_don()
+    don = don[don["ma_don"] == f"D{cau_hinh.hom_nay():%Y%m%d}"]
+    return not don.empty and don["trang_thai"].eq("cho_duyet").all()
+
+
+def _bao_loi_ncc(ma):
+    """Chủ quán bấm Báo: nhắn nhà cung cấp chỗ lệch, trừ món không giao khỏi kho, tính lại đơn tối nay."""
+    lech = _CHO_BAO.pop(ma, None)
+    if lech is None:
+        return _tin("Phiếu này đã báo rồi, hoặc bot vừa khởi động lại ạ.", "Em không nhắn lần nữa để tránh báo trùng.")
+    ma_ncc, ten = lech["ma_ncc"], _ten_ncc().get(lech["ma_ncc"], "nhà cung cấp")
+    don, chot = _doc_don(), lech.get("chot", {})
+    if chot.get("thieu") == "bu":
+        lech["ngay_bu"] = str(thu_kho.ngay_giao_bu(ma_ncc))
+    giao = don[(don["ma_don"] == lech["ma_don"]) & (don["ma_ncc"] == ma_ncc)]["ngay_giao"]
+    tin = lien_lac_ncc.soan_bao_loi(lech, str(giao.iloc[0])[:10] if len(giao) else "")
+    gui_ncc = getattr(thong_bao, "gui_ncc", None)
+    if callable(gui_ncc) and gui_ncc(ma_ncc, tin) is False:
+        _CHO_BAO[ma] = lech                              # chưa đi thì cho bấm lại
+        return _gui_kem_nut(_tin(f"⚠️ Em chưa nhắn được cho {ten}.", f"Lý do: {thong_bao.LY_DO_NCC}." if thong_bao.LY_DO_NCC else None),
+                            [[(f"📨 Báo lại {ten}", f"baoncc:{ma}")]])
+    cach = [{"bu": f"Phần thiếu hẹn giao bù sáng {_ngay_ngan(lech.get('ngay_bu'))}", "khoi": "Phần thiếu khỏi bù, tính vào đơn sau"}.get(chot.get("thieu")),
+            {"giu": "Phần dư giữ lại, trả tiền theo số nhận", "tra": "Phần dư trả lại, chờ trừ tiền"}.get(chot.get("du"))]
+    luu_tru.them_dong("TinNhanNCC", {"luc": cau_hinh.bay_gio().isoformat(), "ma_don": lech["ma_don"], "ma_ncc": ma_ncc,
+                                     "chieu": "di", "noi_dung": tin, "loai": "bao_loi", "chi_tiet": ". ".join(c for c in cach if c)})
+    if lech["vang"]:
+        thu_kho.bao_khong_giao(lech["ma_don"], ma_ncc)
+    if chot.get("du") == "tra":
+        thu_kho.tra_lai_du(lech)
+    if chot.get("thieu") == "bu":
+        thu_kho.hen_giao_bu(lech)
+    dau = f"📨 Đã báo {ten}" if callable(gui_ncc) else f"📝 Đã ghi sổ tin báo {ten}, chưa gửi vì chưa kết nối điện thoại"
+    _gui(_tin(dau, *tin.split("\n")[1:-1]))
+    thieu = [d for d in lech["lech"] if d["loai"] == "thieu"] + lech["vang"]
+    if not _don_toi_nay_cho():
+        ket = []
+        if chot.get("thieu") == "bu":
+            ket.append(f"Kho chỉ tính hàng đã nhận. Phần thiếu em ghi là đang về sáng {_ngay_ngan(lech['ngay_bu'])}, nên đơn tối nay không đặt trùng.")
+        elif thieu:
+            ket.append("Kho đã trừ phần thiếu. Lần lập đơn tới em tự tính từ số hàng thật.")
+        if chot.get("du"):
+            ket.append("Phần dư đã trừ khỏi kho, em ghi khoản chờ trừ tiền trong Công nợ." if chot["du"] == "tra" else "Phần dư nằm trong kho, tiền tính theo số nhận thật.")
+        return _tin("✅ Kho và sổ đã khớp", *ket) if ket else ""
+    loi = _chay_ngay()
+    if loi or not thieu or chot.get("thieu") == "bu":
+        return loi
+    from mo_phong.ton_kho import doc_ton_kho
+    don = _doc_don()
+    moi = don[don["ma_don"] == f"D{cau_hinh.hom_nay():%Y%m%d}"].set_index("ma_nl")
+    ton = doc_ton_kho(cau_hinh.hom_nay()).set_index("ma_nl")["ton_hien_tai"]
+    return _tin(f"🔁 Phần {ten} giao thiếu, em tính lại rồi", *(
+        f"• {d['ten_nl']}: " + (f"đơn tối nay đặt {_so(moi.at[d['ma_nl'], 'so_luong'])} {d['don_vi']}" if d["ma_nl"] in moi.index
+                                else f"kho còn {don_vi.luong(ton[d['ma_nl']], d['don_vi'], d['ten_nl'], True)}, chưa cần đặt lại") for d in thieu),
+                "Đơn mới ở ngay trên, chị xem rồi duyệt nha.")
+
+
+def _cau_doi(doi):
+    return [*(f"• {d['ten_nl']}: phiếu tính {_so(round(d['phieu'], 2))} {d['don_vi']}, nhận {_so(round(d['nhan'], 2))} {d['don_vi']}, tính dư {_tien(d['tien'])}" for d in doi),
+            f"💵 Cần nhà cung cấp trừ lại {_tien(sum(d['tien'] for d in doi))}."]
+
+
+def _cau_gia(d):
+    """Giá tăng bao nhiêu, và một cái bánh tốn thêm bao nhiêu. Nhân viên chỉ thấy phần giá trên phiếu."""
+    cau = f"• {d['ten_nl']}: lúc đặt {_tien(d['gia_dat'])}, hóa đơn ghi {_tien(d['gia_moi'])}, tăng {_so(round((d['gia_moi'] / d['gia_dat'] - 1) * 100, 1))}%"
+    them = tu_van.ton_them(d["ma_nl"], d["gia_moi"] - d["gia_dat"]) if thong_bao.NGUOI.get() == "chu" else []
+    return cau + (f". Mỗi cái {them[0][0].lower()} tốn thêm khoảng {_tien(round(them[0][1]))}" if them and them[0][1] >= 1 else "")
 
 
 def _cau_so_don(lech):
@@ -873,15 +1085,18 @@ def _cau_so_don(lech):
         elif d["loai"] == "du":
             cau.append(f"• {d['ten_nl']}: đặt {luong(d['dat'], d['don_vi'])}, giao tới {luong(d['nhan'], d['don_vi'])}")
         else:
-            cau.append(f"• {d['ten_nl']}: lúc đặt {_tien(d['gia_dat'])}, hóa đơn ghi {_tien(d['gia_moi'])}")
+            cau.append(_cau_gia(d))
     vang = [f"{d['ten_nl']}: {luong(d['dat'], d['don_vi'])}" for d in lech["vang"]]
     if vang:
         cau += ["", *_ke("Chưa thấy trên hóa đơn", vang)]
     if lech["ngoai"]:
         cau += ["", *_ke("Không có trong đơn", [f"{d['ten_nl']}: {luong(d['so_luong'], d['don_vi'])}" for d in lech["ngoai"]])]
+    if lech["doi"]:
+        cau += ["", *_cau_doi(lech["doi"])]
+    nhe = ["", "ℹ️ Giá tăng nhẹ so với lúc đặt:", *(_cau_gia(d) for d in lech["gia_nhe"])] if lech["gia_nhe"] else []
     if not cau:
-        return ["", f"👍 {ten} giao đúng như đơn đã đặt."], []
-    return ["", f"⚠️ {ten} giao khác đơn đã đặt:", *cau], vang
+        return ["", f"👍 {ten} giao đúng như đơn đã đặt.", *nhe], []
+    return ["", f"⚠️ {ten} giao khác đơn đã đặt:", *cau, *nhe], vang
 
 
 def _khong_giao(ma_don, ma_ncc):
@@ -916,6 +1131,14 @@ def xu_ly_nut(ma: str) -> str:
             return _chon_mon(p[0])
         if viec in ("dung", "sai"):
             return _xac_nhan_hoa_don(p[0], viec == "dung")
+        if viec == "suanhan":
+            return _chon_mon_nhan(p[0])
+        if viec == "baoncc":
+            return _bao_loi_ncc(p[0])
+    if viec == "chot" and len(p) == 2 and all(p):
+        return _chot_lech(*p)
+    if viec == "nhanmon" and len(p) == 2 and all(p):
+        return _hoi_so_nhan(*p)
     if viec == "khonggiao" and len(p) == 2 and all(p):
         return _khong_giao(*p)
     if viec == "suamot" and len(p) == 2 and all(p):
@@ -965,12 +1188,17 @@ def xu_ly_chu(chu: str) -> str:
         cho = _CHO_NHAP_SO.copy()
         _CHO_NHAP_SO.clear()
         so = _LUONG.fullmatch(chu)
+        if so and "hoa_don" in cho:
+            return _ghi_so_nhan(cho["hoa_don"], cho["dong"], so)
         if so:
             return _ap_dung_sua(cho["ma_don"], cho["ma_nl"], so)
     t = _khoa(chu)
     if t == "chay ngay" or chu.lower() == "/chay":
         return _chay_ngay()
     if t in ("thu don loi", "thu don sai"):
+        from mo_phong import ton_kho
+        if ton_kho.dang_ban_ngay(cau_hinh.hom_nay()):
+            return _tin("Đang ca ngày nên đội soạn đơn chưa vào làm.", "Chị bấm “Tới 21h” trước rồi thử đơn sai nha.")
         return _chay_ngay(don_mau=True)
     tua = _tua_ngay(_bo_dau(chu).lower())
     if tua is not None:
@@ -982,10 +1210,11 @@ def xu_ly_chu(chu: str) -> str:
     if t == "gui hoa don":
         return _tin("Chị chụp thẳng tờ hóa đơn, đủ sáng, rồi gửi ảnh vào đây nha.")
     if t in ("giup", "help", "huong dan", "menu"):
-        return _tin("Em có thể giúp chị", "• Nhắn “chạy ngay” để lập đơn.",
+        return _tin("Em có thể giúp chị", "• Sáng: gửi ảnh phiếu giao, bấm Đúng để ghi kho, chốt phần giao sai.",
+                    "• Tối: nhắn “chạy ngay” để chốt ngày và lập đơn.",
                     "• Xem Đơn tối nay, rồi chọn Duyệt, Sửa món hoặc Bỏ.",
                     "• Hỏi tiền tuần này, mai giao gì, tuần này nên làm gì hoặc sao đặt nhiều bột.",
-                    "• Gửi ảnh hóa đơn, kiểm tra rồi bấm Đúng để ghi kho.")
+                    )
     if chu.lower().startswith("ncc "):
         return _tin_ncc(chu)
     if _bo_dau(chu).startswith("sua ") and not chu.lower().startswith("sữa "):

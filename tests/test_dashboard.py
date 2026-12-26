@@ -1,4 +1,4 @@
-"""Hai trang Dashboard mở được, không ô nào báo lỗi, và số khớp với lần chạy agent thật."""
+"""Các trang Dashboard mở được, không ô nào báo lỗi, và số khớp với lần chạy agent thật."""
 import re
 
 import pytest
@@ -24,55 +24,53 @@ import {trang}
     return re.sub(r"<[^>]+>", " ", " ".join(m.value for m in a.markdown))
 
 
-def _mo_man(man):
-    pytest.importorskip("plotly")
-    from streamlit.testing.v1 import AppTest
-    ma = f"""
-import sys
-sys.path.insert(0, {str(cau_hinh.THU_MUC_GOC / "dashboard")!r})
-import streamlit as st
-import trang_ket_qua
-trang_ket_qua.hien_thi()
-"""
-    a = AppTest.from_string(ma, default_timeout=120)
-    a.session_state["man"] = man
-    a.run()
-    assert not a.exception and not a.warning and not a.error, [x.value for x in a.warning]
-    return a
-
-
 def _chu(a):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", " ".join(m.value for m in a.markdown)))
 
 
-@pytest.mark.parametrize("man, phai_co", [
-    (1, ["51,6 triệu", "31,5 triệu"]),
-    (2, ["770 cái", "AI học máy", "Bấm Duyệt", "Chụp hóa đơn"]),
-    (3, ["89 đêm: không đêm nào hụt món gì", "Đêm T4 13/07"]),
-    (4, ["0 lượt", "72 lượt", "51,6 triệu", "6,6 triệu", "31,5 triệu", "Nói thẳng"]),
-    (5, ["19,0%", "30,1%", "Đơn sai bị chặn", "Kaggle", "2 so với 63", "không phải từ AI"]),
-])
-def test_trang_ket_qua(man, phai_co):
-    chu = _chu(_mo_man(man))
-    for c in phai_co:
-        assert c in chu, (man, c)
+def test_trang_ket_qua():
+    """Một trang gom đủ bằng chứng, và vẫn nói thẳng chỗ nào là giả định."""
+    chu = _mo("trang_ket_qua")
+    for c in ("0 lượt", "72 lượt", "51,6 triệu", "6,6 triệu", "31,5 triệu", "Nói thẳng", "19,0%", "30,1%", "đơn sai bị chặn", "Kaggle", "2 so với 63", "không phải từ AI"):
+        assert c in chu, c
 
 
-def test_bam_tiep_di_tung_man_mot():
-    """Từng lỗi: bấm Tiếp ở màn 4 nhảy qua luôn màn 5 vì hai nút trùng khóa."""
-    a = _mo_man(1)
-    for man in (2, 3, 4, 5):
-        a.button(key="man_sau").click().run()
-        assert a.session_state["man"] == man and not a.exception
-    assert "Cái gì thật, cái gì giả định" in _chu(a)
+def test_trang_dau():
+    chu = _mo("trang_dau")
+    assert "soạn sẵn mỗi tối" in chu and "72" in chu and "6,6 triệu" in chu and "giá nguyên liệu là giả định" in chu
 
 
-def test_man_chay_thu_mo_duoc_ca_dem_khong_dat_gi():
-    a = _mo_man(3)
-    trong = next(r["ngay"] for r in __import__("chung").nhat_ky_89_dem() if not r["don"])
-    a.session_state["dem_xem"] = trong
-    a.run()
-    assert not a.exception and not any("hụt kế tiếp" in b.label for b in a.button)      # không đêm nào hụt thì ẩn nút
+def test_tiem_3d_dung_dung_buoc_dang_cho(monkeypatch):
+    """Cảnh 3D phải theo việc thật: chờ duyệt thì dừng ở chủ quán, chưa duyệt thì không diễn cảnh gửi tin."""
+    from datetime import timedelta
+
+    import luu_tru
+    monkeypatch.syspath_prepend(str(cau_hinh.THU_MUC_GOC / "dashboard"))
+    import canh_3d
+    import streamlit as st
+    monkeypatch.setattr(vong_21h, "gui", lambda *a, **k: None)
+    for bang in ("DonDeXuat", "NhatKy"):
+        luu_tru.ghi_bang(bang, luu_tru.doc_bang(bang).iloc[0:0])
+    nay = cau_hinh.hom_nay()
+    st.cache_data.clear()
+    assert canh_3d.dem_nay(nay) == {}                          # chưa chạy 21h, chưa có hàng về: không có gì dở
+    don = vong_21h.chay_vong(nay)
+    st.cache_data.clear()
+    r = canh_3d.dem_nay(nay)
+    assert r["dung"] == "chu" and len(r["don"]) == len(don) and not r["nhan"]
+    d = canh_3d.du_lieu(r, {})
+    assert len(d["lich_su"]) == 7 and all(v > 0 for v in d["lich_su"]) and len(d["luat"]) == 4 and "do" not in d["luat"]
+    assert ("y" in d["luat"]) == bool(d["luu_y"]) and "ngày tới cần" in d["vi_du"]
+    b = luu_tru.doc_bang("DonDeXuat")
+    luu_tru.ghi_bang("DonDeXuat", b.assign(trang_thai="da_duyet"))
+    r = canh_3d.dem_nay(nay)
+    assert r["dung"] == "lien" and r["chua_gui"]               # duyệt rồi mà tin chưa đi thì nói thật
+    luu_tru.ghi_bang("DonDeXuat", b.assign(trang_thai="da_gui"))
+    assert not canh_3d.dem_nay(nay)["chua_gui"]
+    assert canh_3d.dem_nay(nay + timedelta(days=1))["dung"] == "kho"          # sáng hôm sau: hàng về, chờ hóa đơn
+    luu_tru.ghi_bang("DonDeXuat", b.assign(trang_thai="cho_duyet", muc="chan", ly_do_soat="Tổng chi tuần 20 triệu = 138% ngân sách"))
+    r = canh_3d.dem_nay(nay)
+    assert r["dung"] == "soat" and canh_3d.du_lieu(r, {})["luat"] == ["on", "do", "on", "on"]
 
 
 def test_trang_chu_quan_co_don_bi_chan(monkeypatch):
@@ -150,3 +148,32 @@ trang_chu_quan.hien_thi()
     a.button(key="toi_21h").click().run()
     assert not a.exception and len(luu_tru.doc_bang("DonDeXuat")) > 3
     assert any("Sang ngày mai" in b.label for b in a.button)
+
+
+def test_ngay_mai_va_kho_khop_so(tmp_path, monkeypatch):
+    """Khối Ngày mai cộng đúng bằng dự báo; Excel kho khớp kho trên web; mỗi lối tắt có đúng một chỗ để nhảy tới."""
+    import io
+    import sys
+    from datetime import timedelta
+
+    import pandas as pd
+    from streamlit.testing.v1 import AppTest
+    thu_muc = str(cau_hinh.THU_MUC_GOC / "dashboard")
+    monkeypatch.syspath_prepend(thu_muc)
+    a = AppTest.from_string(f"import sys\nsys.path.insert(0, {thu_muc!r})\nimport trang_chu_quan\ntrang_chu_quan.hien_thi()", default_timeout=120).run()
+    assert not a.exception and not a.warning, [x.value for x in a.warning]
+    html = " ".join(m.value for m in a.markdown)
+    neo = re.findall(r'<a href="#([\w-]+)"', html)
+    assert {"toi-nay", "ngay-mai", "kho", "ca-tuan"} <= set(neo) and all(html.count(f'id="{n}"') == 1 for n in neo)
+
+    import phieu
+    import trang_chu_quan
+    nay = cau_hinh.hom_nay()
+    me = trang_chu_quan.loi_khuyen(nay)["me"][nay + timedelta(days=1)].fillna(0).round().astype(int)
+    so = [int(x.replace(".", "")) for x in re.findall(r'class="lam-so">([\d.]+)<', html)]
+    assert sorted(so) == sorted(me) and f'{sum(so):,} cái'.replace(",", ".") in html
+    kho = trang_chu_quan.kho_hom_nay(nay)
+    x = pd.read_excel(io.BytesIO(phieu.excel_kho(kho, nay)), header=3).set_index("Mã")
+    assert len(x) == len(kho)
+    for r in kho.itertuples():
+        assert x.at[r.ma_nl, "Đang còn"] == pytest.approx(r.ton, abs=0.006)

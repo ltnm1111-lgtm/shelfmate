@@ -24,13 +24,16 @@ import cau_hinh
 BANG_MOI = {
     "NhapKho": ["luc", "anh", "ma_ncc", "ngay_hoa_don", "ma_nl", "ten_tren_anh",
                 "so_luong", "don_vi", "don_gia", "thanh_tien", "do_tin_cay", "trang_thai",
-                "ngay_kho", "cong_kho"],       # ngày của quán lúc nhập, lượng cộng vào tồn (đơn vị mua)
+                "ngay_kho", "cong_kho",        # ngày của quán lúc nhập, lượng NHẬN THẬT cộng vào tồn (đơn vị mua)
+                "cong_phieu", "doi"],          # lượng phiếu tính tiền (đơn vị mua); doi = "xong" khi khoản tính dư đã được trừ hoặc trả lại
     "DonDeXuat": ["ma_don", "ngay_lap", "ma_nl", "ten_nl", "ma_ncc", "so_luong", "don_vi",
                   "don_gia", "thanh_tien", "ngay_giao", "ly_do", "muc", "ly_do_soat", "trang_thai"],
     "TinNhanNCC": ["luc", "ma_don", "ma_ncc", "chieu", "noi_dung", "loai", "chi_tiet"],
     "NhatKy": ["luc", "ai", "viec", "chi_tiet"],
     "KiemKho": ["luc", "ngay", "ma_nl", "so_sach", "so_dem", "ly_do", "nguoi"],      # chủ quán đếm lại kho cuối ngày
-    "ThanhToanNCC": ["luc", "ngay", "ma_ncc", "so_tien", "ghi_chu"],
+    "ChinhDuBao": ["luc", "ngay", "ma_mon", "them", "ly_do"],                        # chủ quán thêm bớt số bánh của một ngày, dòng sau cùng thắng
+    "ThanhToanNCC": ["luc", "ngay", "ma_ncc", "so_tien", "ghi_chu", "quy"],               # quy = tien_mat | ngan_hang
+    "SoQuy": ["luc", "ngay", "loai", "quy", "so_tien", "ghi_chu"],                   # khoản thu chi chủ quán ghi tay, xem dong_tien.LOAI
     "CaiDat": ["khoa", "gia_tri"],                                                   # chi phí cố định, thông tin in trên phiếu
 }
 

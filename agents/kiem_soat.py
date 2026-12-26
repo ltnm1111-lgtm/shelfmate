@@ -78,7 +78,7 @@ def _tien(x) -> str:
 
 
 def _sl(x) -> str:
-    return f"{float(x):g}"
+    return f"{round(float(x), 2):g}"
 
 
 def _ty_le_ngan_sach() -> float:
@@ -148,6 +148,7 @@ def _da_duyet_trong_tuan(hom_nay, don_cu) -> float:
     """Tổng tiền các đơn đã duyệt/đã gửi từ thứ Hai tuần này tới hôm nay."""
     if not {"ngay_lap", "thanh_tien", "trang_thai"} <= set(don_cu.columns):
         return 0.0
+    don_cu = _bo_giao_bu(don_cu)
     thu_hai = pd.Timestamp(hom_nay - timedelta(days=hom_nay.weekday()))
     d = don_cu[don_cu["trang_thai"].isin(TRANG_THAI_DA_DUYET)
                & (_ngay(don_cu["ngay_lap"]) >= thu_hai)
@@ -232,6 +233,11 @@ def da_chi_tuan(hom_nay) -> float:
     return _da_duyet_trong_tuan(hom_nay, _doc("DonDeXuat"))
 
 
+def _bo_giao_bu(don):
+    """Chuyến giao bù không phải mua mới: tiền và lượng đã tính trong đơn gốc."""
+    return don[~don["ma_don"].astype(str).str.endswith("-bu")] if "ma_don" in don.columns else don
+
+
 # ------------------------------------------------------------------ luật 3: hạn dùng + đơn tối thiểu của NCC
 def _min_dat(ma_nl, ma_ncc, bang_gia):
     """Số lượng đặt tối thiểu của đúng NCC cho nguyên liệu. None nếu BangGia không có."""
@@ -273,7 +279,7 @@ def soat(don: list) -> list:
         return []
 
     hom_nay = cau_hinh.hom_nay()
-    don_cu = _doc("DonDeXuat")
+    don_cu = _bo_giao_bu(_doc("DonDeXuat"))
     ton_kho = _doc("TonKhoTheoNgay")
     nguyen_lieu = _doc("NguyenLieu")
     bang_gia = _doc("BangGia")

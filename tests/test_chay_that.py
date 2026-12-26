@@ -67,6 +67,8 @@ def test_sang_ngay_don_chua_duyet_thi_khong_gui(quan):
     xu_ly.xu_ly_chu("chạy ngay")
     assert xu_ly.xu_ly_chu("sang ngày mai") == ""
     assert any("chưa duyệt nên em không gửi" in t for t in quan)
+    assert set(luu_tru.doc_bang("DonDeXuat")["ma_don"]) == {"D20220703"}      # ban ngày chưa soạn đơn mới
+    xu_ly.xu_ly_chu("chạy ngay")
     don = luu_tru.doc_bang("DonDeXuat").set_index("ma_don")["trang_thai"]
     assert set(don["D20220703"]) == {"da_bo"} and set(don["D20220704"]) == {"cho_duyet"}
 
@@ -111,6 +113,7 @@ def test_khong_dat_mot_lan_dung_ca_thang():
 
 def test_don_de_doc_moi_mon_mot_dong(quan):
     xu_ly.xu_ly_chu("sang ngày mai")
+    xu_ly.xu_ly_chu("chạy ngay")
     dong = quan[-1].split("\n")
     don = luu_tru.doc_bang("DonDeXuat")
     don = don[don["ma_don"] == "D20220704"]
