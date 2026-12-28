@@ -40,4 +40,5 @@ def test_bam_hai_lan_chi_chay_mot_va_chay_toi_cung(quan):
     assert not viec_nen.bat_dau(lambda bao: 1 / 0)
     assert _cho() == "" and cau_hinh.hom_nay() == d - timedelta(days=1)
     don = luu_tru.doc_bang("DonDeXuat")
-    assert (don["trang_thai"] == "da_duyet").any() and len(luu_tru.doc_bang("NhatKy")) > 5
+    # Đơn các đêm tự dựng là đã gửi, không sót "da_duyet" (sổ sẽ hiện "Chưa gửi được")
+    assert (don["trang_thai"] == "da_gui").any() and not (don["trang_thai"] == "da_duyet").any() and len(luu_tru.doc_bang("NhatKy")) > 5

@@ -148,6 +148,10 @@ trang_chu_quan.hien_thi()
     a.button(key="toi_21h").click().run()
     assert not a.exception and len(luu_tru.doc_bang("DonDeXuat")) > 3
     assert any("Sang ngày mai" in b.label for b in a.button)
+    # Nút về tối 3/7 luôn có, kể cả khi đang ở đúng tối 3/7; bấm thì hỏi lại chứ chưa xóa gì
+    n = len(luu_tru.doc_bang("DonDeXuat"))
+    a.button(key="ve_dau").click().run()
+    assert not a.exception and a.button(key="chay_lai") and len(luu_tru.doc_bang("DonDeXuat")) == n
 
 
 def test_ngay_mai_va_kho_khop_so(tmp_path, monkeypatch):

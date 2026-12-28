@@ -31,12 +31,21 @@ def quan(monkeypatch, tmp_path):
 
 def test_quy_ngay():
     assert nb.quy_ngay(date(2022, 8, 18)) == (date(2022, 8, 18), "")
+    assert nb.quy_ngay(date(2022, 7, 3)) == (date(2022, 7, 3), "") and nb.quy_ngay(date(2026, 7, 3))[0] == date(2022, 7, 3)
     d, vi = nb.quy_ngay(date(2026, 12, 30))                              # ngày demo thật: mượn ngày cùng thứ
     assert d.weekday() == 2 and nb.NGAY_DAU <= d <= dong_ho.NGAY_CUOI and "mượn" in vi
     assert nb.quy_ngay(date(2025, 8, 9))[0] == date(2022, 8, 9)          # trùng ngày tháng thì lấy đúng ngày đó
     assert nb.quy_ngay(date(2022, 3, 1))[0] >= nb.NGAY_DAU
     assert nb.ngay_nghi() == {date(2022, 9, 1), date(2022, 9, 19)}
     assert nb.quy_ngay(date(2026, 9, 1))[0] not in nb.ngay_nghi()
+
+
+def test_chon_3_7_thi_mo_dung_toi_3_7(quan):
+    """Lỗi đã gặp: chọn 3/7 mà app bắt mượn 4/9."""
+    assert nb.toi_mo(date(2022, 7, 3)) == nb.toi_mo(date(2022, 7, 4)) == date(2022, 7, 3) and nb.toi_mo(date(2022, 8, 18)) == date(2022, 8, 17)
+    assert nb.dung_toi(date(2022, 7, 3)) == "" and cau_hinh.hom_nay() == date(2022, 7, 3)
+    don = luu_tru.doc_bang("DonDeXuat")
+    assert set(don["ma_don"]) == {"D20220703"} and "cho_duyet" in set(don["trang_thai"])
 
 
 def test_mo_ngay_9_7_di_tron_vong(quan):

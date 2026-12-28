@@ -25,13 +25,13 @@ THU = ("Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ 
 
 def quy_ngay(d: date) -> tuple:
     """(ngày demo được, lời giải thích). Ngày trong dữ liệu thì giữ nguyên, ngoài dữ liệu thì mượn một ngày có số bán thật và nói rõ."""
-    if NGAY_DAU <= d <= dong_ho.NGAY_CUOI:
+    if ton_kho.MOC <= d <= dong_ho.NGAY_CUOI:              # 3/7 là tối đầu tiên của sổ: chọn được, mở thẳng tối đó
         return d, ""
     vi = f"Số bán thật chỉ có tới {dong_ho.NGAY_CUOI:%d/%m/%Y}" if d > dong_ho.NGAY_CUOI else f"Sổ kho của quán bắt đầu từ tối {ton_kho.MOC:%d/%m/%Y}"
     nghi = ngay_nghi()
     cac = [NGAY_DAU + i * MOT for i in range((dong_ho.NGAY_CUOI - NGAY_DAU).days + 1)]
     cac = [x for x in cac if x not in nghi]
-    trung = [x for x in cac if (x.day, x.month) == (d.day, d.month)]
+    trung = [x for x in [ton_kho.MOC, *cac] if (x.day, x.month) == (d.day, d.month)]
     if trung:
         return trung[0], f"{vi}, nên mượn đúng ngày này của năm 2022."
     m = min((x for x in cac if x.weekday() == d.weekday()), key=lambda x: (abs(x.day - d.day), -x.toordinal()))
@@ -49,16 +49,21 @@ def ngay_nghi() -> set:
     return {n for n, q in s.items() if q == 0 and NGAY_DAU <= n <= dong_ho.NGAY_CUOI}
 
 
+def toi_mo(d: date) -> date:
+    """Chọn ngày d thì sổ mở ở tối nào: tối hôm trước, để duyệt đơn rồi sang ngày d nhận hàng. Riêng 3/7 không có hôm trước nên mở đúng tối 3/7."""
+    return max(d - MOT, ton_kho.MOC)
+
+
 def dung_toi(d: date, bao=None) -> str:
-    """Cất sổ đang dùng, dựng sổ mới tới TỐI HÔM TRƯỚC ngày d, đơn đang chờ chủ quán duyệt. Trả câu báo lỗi, hoặc "" nếu ổn."""
-    if not NGAY_DAU <= d <= dong_ho.NGAY_CUOI:
-        return f"Chọn ngày từ {NGAY_DAU:%d/%m} tới {dong_ho.NGAY_CUOI:%d/%m/%Y} giúp em nha."
+    """Cất sổ đang dùng, dựng sổ mới tới toi_mo(d), đơn đang chờ chủ quán duyệt. Trả câu báo lỗi, hoặc "" nếu ổn."""
+    if not ton_kho.MOC <= d <= dong_ho.NGAY_CUOI:
+        return f"Chọn ngày từ {ton_kho.MOC:%d/%m} tới {dong_ho.NGAY_CUOI:%d/%m/%Y} giúp em nha."
     loi = dong_ho.chay_lai()
     if loi:
         return loi
     import thong_bao
     thong_bao.HOP_THU.clear()                              # lời chỉ đường của "chạy lại từ 3/7" không còn đúng
-    if d == NGAY_DAU:
+    if toi_mo(d) == ton_kho.MOC:
         dong_ho.vong_21h.chay_vong(ton_kho.MOC)
         return ""
     loi = dong_ho.tua_toi(d - MOT, bao)

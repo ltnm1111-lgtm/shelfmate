@@ -2,6 +2,7 @@
 
     python chay_web.py           # dữ liệu thật
     python chay_web.py --demo    # chạy trên bản sao Excel, tua ngày được
+    python chay_web.py --tiep    # như --demo, nhưng mở tiếp sổ đang dở lần trước (máy tắt đột ngột cũng còn)
 
 Chủ quán chat ngay trên web. Nhà cung cấp nhắn qua Zalo (ZALO_BOT_TOKEN) hoặc Telegram (TELEGRAM_TOKEN).
 Đừng chạy cùng lúc với chay_local.py: hai chương trình dùng chung một bot sẽ đá nhau.
@@ -13,6 +14,7 @@ import threading
 import cau_hinh
 import chay_local
 import luu_tru
+import so_dang_mo
 import thong_bao
 import vong_21h
 import zalo
@@ -36,13 +38,32 @@ def _hen_gio():
         time.sleep(20)
 
 
+def _dang_chay() -> bool:
+    import socket
+    with socket.socket() as s:
+        s.settimeout(1)
+        return s.connect_ex(("127.0.0.1", 8501)) == 0
+
+
 def main():
-    if "--demo" in sys.argv:
+    may_minh = cau_hinh.CHE_DO != "server"
+    if may_minh and _dang_chay():                       # mở hai lần là hai bên giành một con bot Zalo
+        import webbrowser
+        print("ShelfMate đang chạy sẵn rồi, mở lại trang web thôi: http://localhost:8501")
+        webbrowser.open("http://localhost:8501")
+        return
+    if "--tiep" in sys.argv and so_dang_mo.mo_tiep():
+        print(f"MỞ TIẾP SỔ ĐANG DỞ: ngày {cau_hinh.hom_nay():%d/%m/%Y}. Khung chat trống, sổ thì còn đủ.")
+    elif "--demo" in sys.argv or "--tiep" in sys.argv:
+        if may_minh:
+            so_dang_mo.cat_so_cu()
         chay_local.dung_ban_sao()
         print("CHẾ ĐỘ DEMO: bắt đầu từ tối 03/07/2022, tua ngày được tới 30/09. Tắt rồi bật lại là về từ đầu.")
     thong_bao.CHU_TREN_WEB = True
     os.environ["SHELFMATE_CHAT"] = "1"
     luu_tru.bat_ghi_nen()
+    if cau_hinh.DANG_DEMO and may_minh:
+        so_dang_mo.bat_canh()
     print(cau_hinh.tom_tat())
     if not cau_hinh.MA_WEB:
         print("⚠️ Chưa đặt MA_WEB trong .env: ai mở được web cũng duyệt được đơn. Chỉ nên dùng trên máy mình.")

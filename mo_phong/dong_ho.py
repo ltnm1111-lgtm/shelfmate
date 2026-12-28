@@ -157,6 +157,15 @@ def chay_lai() -> str:
     return ""
 
 
+def _dem_tu_dung(d: date) -> None:
+    """Một đêm app tự dựng khi tua: đơn coi như đã duyệt và đã gửi. Để "da_duyet" thì sổ hiện "Chưa gửi được" như bị lỗi."""
+    vong_21h.chay_vong(d, tu_duyet=True)
+    don = luu_tru.doc_bang("DonDeXuat")
+    if len(don):
+        don.loc[(don["ma_don"].astype(str) == f"D{d:%Y%m%d}") & (don["trang_thai"] == "da_duyet"), "trang_thai"] = "da_gui"
+        luu_tru.ghi_bang("DonDeXuat", don)
+
+
 def tua_toi(dich: date, bao=None) -> str:
     """Tua nhiều ngày. Các đêm ở giữa coi như chủ quán duyệt đơn (trừ món bị chặn), nhà cung cấp giao đủ."""
     loi = _kiem_tra(dich)
@@ -172,7 +181,7 @@ def tua_toi(dich: date, bao=None) -> str:
     da_gui = len(don) and ((don["ma_don"].astype(str) == f"D{d:%Y%m%d}") & don["trang_thai"].isin(["da_duyet", "da_gui"])).any()
     with luu_tru.gom_ghi():
         if not da_gui:
-            vong_21h.chay_vong(d, tu_duyet=True)
+            _dem_tu_dung(d)
         while d < dich:
             d += MOT
             hom = _chot_ngay(d)
@@ -181,7 +190,7 @@ def tua_toi(dich: date, bao=None) -> str:
             if n:
                 hop.append(f"{d:%d/%m}")
             if d < dich:
-                vong_21h.chay_vong(d, tu_duyet=True)
+                _dem_tu_dung(d)
             if bao:
                 bao((d - dau).days / (dich - dau).days, d)
     tin = f"<b>⏩ Đã tua từ {dau:%d/%m} tới {dich:%d/%m}</b>\nCác đêm ở giữa coi như chị duyệt đơn và nhà cung cấp giao đủ.\n"

@@ -13,7 +13,8 @@ ShelfMate là đội 5 agent đặt nguyên liệu cho một tiệm bánh nhỏ 
 ## Chạy
 | Lệnh | Việc |
 |---|---|
-| `py chay_web.py --demo` | Web + khung chat, chạy trên bản sao Excel, mở lại là về tối 3/7/2022 (hoặc trang Chủ quán → Thêm → “Cất sổ rồi chạy lại”, sổ cũ cất vào `so_da_luu/`). Xem ở http://localhost:8501. Dùng lệnh này khi thử và khi demo |
+| `py chay_web.py --demo` | Web + khung chat, chạy trên bản sao Excel, mở lại là về tối 3/7/2022 (hoặc trang Chủ quán → “Về tối 03/07”, lúc nào cũng bấm được, sổ cũ cất vào `so_da_luu/`). Xem ở http://localhost:8501. Dùng lệnh này khi thử và khi demo |
+| `py chay_web.py --tiep` | Như trên nhưng mở tiếp sổ đang dở, dùng khi máy vừa tắt hay khởi động lại. Người dùng bấm đúp `MO_TIEP.bat` |
 | `py -m pytest tests -q` | Toàn bộ test, khoảng 5 phút. Lúc đang sửa thì chạy riêng file test liên quan |
 | `py mo_phong/xuat_dashboard.py` | Tính lại số liệu 89 đêm cho trang Kết quả. Bắt buộc sau khi đổi Dự báo, Mua hàng hoặc Kiểm soát |
 | `py mo_phong/kiem_lai.py` | Kiểm lại trên giai đoạn khác (4/4 tới 1/7/2022) |

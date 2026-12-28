@@ -248,7 +248,7 @@ def _tien_do():
     st.progress(phan, chu)
 
 
-def _xong_dieu_khien(loi):
+def _xong_dieu_khien(loi, nhay=True):
     """Vừa đổi ngày của quán xong: vẽ lại cả trang, hộp thoại tự đóng. Có lỗi thì báo ngay trong hộp thoại."""
     if loi:
         st.error(loi)
@@ -256,24 +256,28 @@ def _xong_dieu_khien(loi):
     st.cache_data.clear()
     for k in ("vua_ghi", "xem_ngay", "bo_phieu"):
         st.session_state.pop(k, None)
-    st.session_state.update(chat_dang_mo=True, nhay_toi="toi-nay")
+    st.session_state["chat_dang_mo"] = True
+    if nhay:
+        st.session_state["nhay_toi"] = "toi-nay"
     st.rerun()
 
 
 @st.dialog("Demo một ngày bất kì")
 def chon_ngay_demo():
-    """Thầy chỉ ngày nào cũng chạy được: dựng sổ tới tối hôm trước, từ đó đi tiếp như thường."""
+    """Thầy chỉ ngày nào cũng chạy được: dựng sổ tới tối hôm trước (3/7 thì đúng tối 3/7), từ đó đi tiếp như thường."""
     from mo_phong import ngay_bat_ki as nb
     chon = st.date_input("Muốn xem ngày nào?", date(2022, 8, 18), min_value=date(2021, 1, 1), max_value=date(2030, 12, 31), format="DD/MM/YYYY", key="ngay_demo")
     d, vi = nb.quy_ngay(chon)
     if vi:
         ve(f'<div class="nhac" style="margin:0 0 10px">{esc(vi)}</div>')
-    ve(f'<div class="noi-dung">Quán mở ở <b>tối {ngay_ngan(d - timedelta(days=1))}</b>, đơn cho sáng {THU_DAY[d.weekday()].lower()} {ngay_ngan(d)} đang chờ duyệt. '
-       'Duyệt xong bấm Sang ngày mai là tới ngày đó.</div>'
+    toi = nb.toi_mo(d)
+    ve((f'<div class="noi-dung">Mở thẳng <b>tối {ngay_ngan(d)}</b>, tối đầu tiên của sổ. Duyệt đơn xong bấm Sang ngày mai là tới sáng {ngay_ngan(d + timedelta(days=1))}.</div>' if toi == d else
+        f'<div class="noi-dung">Bắt đầu từ <b>tối {ngay_ngan(toi)}</b> để duyệt đơn giao sáng hôm sau. '
+        f'Bấm Sang ngày mai là tới <b>{THU_DAY[d.weekday()].lower()} {ngay_ngan(d)}</b>: nhận hàng, rồi Tới 21h chốt ngày.</div>')
        + (f'<div class="noi-dung"><b>Ngày {ngay_ngan(d)} tiệm đóng cửa</b>, bán 0 cái. Vẫn nhận hàng và chốt ngày được.</div>' if d in _ngay_nghi() else "")
        + '<div class="chu-thich" style="margin-top:10px"><b>Thật:</b> số bán từng ngày. <b>Giả lập:</b> các đêm trước đó coi như anh/chị duyệt đơn, nhà cung cấp giao đủ, tiền trả đều mỗi tuần; phiếu giao do app vẽ. '
          'Sổ đang dùng được cất vào thư mục so_da_luu.</div>')
-    if st.button(f"Mở ngày {ngay_ngan(d)}", key="mo_ngay_demo", type="primary"):
+    if st.button(f"Mở tối {ngay_ngan(d)}" if toi == d else f"Mở để demo ngày {ngay_ngan(d)}", key="mo_ngay_demo", type="primary"):
         viec_nen.bat_dau(lambda bao: nb.dung_toi(d, bao))       # chạy nền: bấm chỗ khác giữa chừng cũng không làm dở sổ
         st.rerun()
 
@@ -296,10 +300,21 @@ def them_dieu_khien(hom_nay):
             import thong_bao
             thong_bao.vao_hop_thu("bot", tra)
         _xong_dieu_khien("")
-    if hom_nay > dong_ho.ton_kho.MOC:
-        ve(f'<div class="hd-ten cach-nho2">Chạy lại từ {ngay_ngan(dong_ho.ton_kho.MOC)}</div><div class="chu-thich">Quán về lại tối đầu tiên. Sổ hiện tại được cất thành file Excel trong thư mục so_da_luu, tin trong khung chat sẽ xóa.</div>')
-        if st.button("Cất sổ rồi chạy lại", key="chay_lai", icon=":material/restart_alt:"):
-            _xong_dieu_khien(dong_ho.chay_lai())
+
+
+@st.dialog("Quay lại tối 03/07?")
+def hoi_ve_dau():
+    from mo_phong import dong_ho
+    ve('<div class="noi-dung">Quán về lại tối đầu tiên, chưa có đơn nào. Bấm Tới 21h là đội soạn đơn lại từ đầu.</div>'
+       '<div class="chu-thich" style="margin-top:10px">Sổ đang dùng được cất vào thư mục so_da_luu, không mất. Tin trong khung chat sẽ xóa.</div>')
+    if st.button("Quay lại tối 03/07", key="chay_lai", type="primary", icon=":material/restart_alt:"):
+        _xong_dieu_khien(dong_ho.chay_lai(), nhay=False)            # đứng yên ở đầu trang, nút kế tiếp là Tới 21h
+
+
+def nut_ve_dau():
+    """Luôn hiện cho chủ quán, sổ đang ở ngày nào, ca nào cũng bấm được. Hỏi lại một lần để khỏi lỡ tay."""
+    if st.button("Về tối 03/07", key="ve_dau", icon=":material/restart_alt:"):
+        hoi_ve_dau()
 
 
 def phieu_mau(hom_nay, co_hang):
@@ -371,6 +386,7 @@ def may_thoi_gian(hom_nay):
                 st.date_input("Hoặc chọn ngày", value=None, min_value=dong_ho.ton_kho.MOC, max_value=qua, format="DD/MM/YYYY", key=khoa, on_change=_chon_ngay_cu, args=(khoa, hom_nay))
         if st.button("Demo ngày bất kì", key="mo_demo", icon=":material/event:"):
             chon_ngay_demo()
+        nut_ve_dau()
         if st.button("Thêm", key="mo_them", icon=":material/more_horiz:"):
             them_dieu_khien(hom_nay)
     if loi:

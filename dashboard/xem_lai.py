@@ -42,6 +42,8 @@ def thanh_ngay(d, hom_nay):
         b.date_input("Xem ngày", value=d, min_value=MOC, max_value=hom_nay, format="DD/MM/YYYY", key=khoa, on_change=_chon, args=(khoa,))
         c.button("Ngày sau ›", key="xem_sau", on_click=_toi, args=(d + MOT,))
         e.button("Về hôm nay", key="xem_xong", type="primary", on_click=_ve_hom_nay)
+        import trang_chu_quan
+        trang_chu_quan.nut_ve_dau()
 
 
 def khoi_ban(d):
