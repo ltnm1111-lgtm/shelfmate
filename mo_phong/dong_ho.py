@@ -14,6 +14,7 @@ import pandas as pd
 
 import cau_hinh
 import luu_tru
+import phong
 import vong_21h
 from mo_phong import ton_kho
 
@@ -142,17 +143,20 @@ def chay_lai() -> str:
     import thong_bao
     cat = cau_hinh.THU_MUC_GOC / "so_da_luu" / f"so_ngay_{cau_hinh.hom_nay():%d-%m}_luu_{datetime.now():%Y%m%d_%H%M%S}.xlsx"
     try:
-        cat.parent.mkdir(exist_ok=True)
-        shutil.copyfile(cau_hinh.FILE_EXCEL, cat)
-        moi = Path(tempfile.mkdtemp()) / cau_hinh.FILE_EXCEL_GOC.name
+        if not phong.hien_tai():                     # bản web: sổ thử của khách thì không cất
+            cat.parent.mkdir(exist_ok=True)
+            shutil.copyfile(cau_hinh.FILE_EXCEL, cat)
+        moi = Path(tempfile.mkdtemp(dir=phong.thu_muc())) / cau_hinh.FILE_EXCEL_GOC.name
         shutil.copyfile(cau_hinh.FILE_EXCEL_GOC, moi)
     except OSError as loi:
         print("⚠️ Chưa chạy lại được:", loi)
         return "Em chưa lưu được sổ hiện tại nên chưa chạy lại. Sổ vẫn giữ nguyên."
+    if phong.hien_tai():
+        luu_tru.quen(cau_hinh.FILE_EXCEL)
     cau_hinh.FILE_EXCEL, cau_hinh.NGAY_GIA_LAP = moi, str(ton_kho.MOC)
     xu_ly.quen_het()
     thong_bao.HOP_THU.clear()
-    vong_21h.gui(f"<b>↺ Quán đã về tối {ton_kho.MOC:%d/%m}</b>\nSổ cũ em cất ở so_da_luu/{cat.name}.\n\nĐể tới ca sáng {ton_kho.MOC + MOT:%d/%m}:\n"
+    vong_21h.gui(f"<b>↺ Quán đã về tối {ton_kho.MOC:%d/%m}</b>\n{'' if phong.hien_tai() else f'Sổ cũ em cất ở so_da_luu/{cat.name}.' + chr(10)}\nĐể tới ca sáng {ton_kho.MOC + MOT:%d/%m}:\n"
                  "• Bấm Tới 21h\n• Bấm Duyệt trong khung chat\n• Bấm Sang ngày mai\n• Gửi phiếu giao vào đây")
     return ""
 

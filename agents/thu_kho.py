@@ -26,7 +26,7 @@ import pandas as pd
 import cau_hinh
 import don_vi
 import luu_tru
-from goi_ai import LoiAI
+from goi_ai import HetLuot, LoiAI
 from goi_ai import doc_anh as ai_doc_anh
 
 CAU_LENH = """Bạn đọc ảnh hóa đơn/phiếu giao hàng nguyên liệu làm bánh.
@@ -154,8 +154,10 @@ def doc_anh(anh: bytes) -> dict:
     mime = "image/png" if anh[:4] == b"\x89PNG" else "image/jpeg"
     try:
         tho = ai_doc_anh(anh, CAU_LENH, mime=mime, mau_gia=_MAU_GIA, ai_goi="thu_kho")
+    except HetLuot as loi:
+        return {**_ket_qua_loi(str(loi)), "loi_ai": True}
     except LoiAI:
-        return _ket_qua_loi("AI đang bận hoặc lỗi, gửi lại ảnh sau ít phút")
+        return {**_ket_qua_loi("AI đang bận hoặc lỗi, gửi lại ảnh sau ít phút"), "loi_ai": True}
     if not isinstance(tho, dict):
         return _ket_qua_loi("AI trả sai định dạng, chụp lại giúp mình")
 

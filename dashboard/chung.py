@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import cau_hinh  # noqa: E402
 import don_vi    # noqa: E402
 import luu_tru   # noqa: E402
+import phong     # noqa: E402
 from agents import kiem_soat  # noqa: E402
 
 # ------------------------------------------------------------------ màu, chữ, tên gọi
@@ -121,9 +122,16 @@ class dem_gia_lap:
 
 
 # ------------------------------------------------------------------ đọc dữ liệu
-@st.cache_data(ttl=60, show_spinner=False)
-def doc(ten: str) -> pd.DataFrame:
+@st.cache_data(ttl=60, show_spinner=False, max_entries=400)
+def _doc(ten: str, ma_phong: str) -> pd.DataFrame:
     return luu_tru.doc_bang(ten)
+
+
+def doc(ten: str) -> pd.DataFrame:
+    return _doc(ten, phong.ma())             # bản web: mỗi khách một sổ nên cũng phải nhớ riêng
+
+
+doc.clear = _doc.clear
 
 
 def doc_hoac_rong(ten: str) -> pd.DataFrame:
@@ -133,15 +141,38 @@ def doc_hoac_rong(ten: str) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@st.cache_data(ttl=300, show_spinner=False)
-def du_bao_7_ngay(ngay, so_ngay=7):
+@st.cache_data(ttl=300, show_spinner=False, max_entries=200)
+def _du_bao_7_ngay(ngay, so_ngay, ma_phong):
     from agents.du_bao import cong_chinh_tay, du_bao      # import trong hàm: agent chưa xong thì chỉ thẻ dự báo báo vàng
     return cong_chinh_tay(du_bao(ngay, so_ngay))
+
+
+def du_bao_7_ngay(ngay, so_ngay=7):
+    return _du_bao_7_ngay(ngay, so_ngay, phong.ma())
+
+
+du_bao_7_ngay.clear = _du_bao_7_ngay.clear
+
+
+COOKIE = "shelfmate_so"
 
 
 def vai():
     """Ai đang dùng: "chu" = chủ quán, "nv" = nhân viên, None = chưa nhập mã. Không đặt MA_WEB (chạy máy riêng) thì là chủ quán."""
     return st.session_state.get("vai") if cau_hinh.MA_WEB else "chu"
+
+
+def vao_phong():
+    """Bản web nhiều người: đưa khách vào đúng sổ của mình. Trên máy quán thì không làm gì."""
+    if phong.NHIEU_NGUOI and not phong.vao(st.context.cookies.get(COOKIE, "")):
+        st.info("Web đang có nhiều người thử cùng lúc. Anh/chị tải lại trang sau ít phút giúp em nha.")
+        st.stop()
+
+
+def nho_phong():
+    """Ghi mã phòng vào trình duyệt để tải lại trang vẫn mở đúng sổ đang thử."""
+    if phong.NHIEU_NGUOI and st.context.cookies.get(COOKIE) != phong.ma():
+        st.html(f'<script>document.cookie="{COOKIE}={phong.ma()};path=/;max-age=86400;SameSite=Lax"+(location.protocol==="https:"?";Secure":"")</script>', unsafe_allow_javascript=True)
 
 
 def an_toan(ten_o: str, ham, *args, **kw):
@@ -270,8 +301,12 @@ TEP_SO_LIEU = Path(__file__).resolve().parent.parent / "mo_phong" / "so_lieu_13_
 TEP_DON = TEP_SO_LIEU.with_name("don_13_tuan.csv")
 
 
-@st.cache_data(ttl=300, show_spinner=False)
 def mo_phong() -> dict:
+    return _mo_phong(phong.ma())
+
+
+@st.cache_data(ttl=300, show_spinner=False, max_entries=30)
+def _mo_phong(ma_phong) -> dict:
     """So 2 cách đặt hàng trên cùng dòng khách, bằng lần chạy agent THẬT 89 đêm (mo_phong/xuat_dashboard.py).
 
     Chi nguyên liệu = phần ĐÃ DÙNG + phần HỦY (theo giá thấp nhất trong BangGia), KHÔNG tính hàng còn nằm kho:

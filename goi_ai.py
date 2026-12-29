@@ -18,10 +18,15 @@ import time
 
 import cau_hinh
 import luu_tru
+import phong
 
 
 class LoiAI(Exception):
     pass
+
+
+class HetLuot(LoiAI):
+    """Bản web: hết lượt hoặc chưa có khóa. Câu lỗi viết sẵn cho người đọc."""
 
 
 def _tach_json(van_ban: str):
@@ -139,6 +144,8 @@ _NGHI = {}                     # model vừa nghẽn → nghỉ tới lúc nào,
 # ------------------------------------------------------------------ Hàm dùng chung
 def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
     bat_dau = time.time()
+    if cau_hinh.AI_GIA and phong.NHIEU_NGUOI:            # web công khai mà không có khóa thì nói thật, không trả kết quả mẫu
+        raise HetLuot("Bản web chưa gắn khóa AI nên em chưa đọc được")
     if cau_hinh.AI_GIA:
         luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_GIA", cau_lenh[:80])
         if mau_gia is None:
@@ -151,6 +158,9 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
         if kq is not None:
             luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_NHO", cau_lenh[:80])
             return kq
+
+    if not phong.xin_luot_ai():
+        raise HetLuot("Bản web hết lượt AI của hôm nay rồi, mai có lại")
 
     # Thang dự phòng, thử lần lượt: Gemini (các model) → Mistral → Groq → OpenRouter.
     # Ai không có khóa của tầng nào thì tầng đó tự bỏ qua.

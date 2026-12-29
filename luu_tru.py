@@ -129,6 +129,17 @@ def ghi_het() -> bool:
     return on
 
 
+def quen(cho) -> None:
+    """Bỏ khỏi RAM cuốn sổ này, hoặc mọi sổ trong thư mục này (bản web dọn chỗ của khách đã về)."""
+    trong = lambda p: p == cho or cho in p.parents
+    with _khoa:
+        for kho in (_cho_ghi, _mtime):
+            for p in [p for p in kho if trong(p)]:
+                del kho[p]
+        for k in [k for k in _nho if trong(k[0])]:
+            del _nho[k]
+
+
 def bat_ghi_nen() -> None:
     """Gọi 1 lần khi bật bot."""
     global _GHI_NEN

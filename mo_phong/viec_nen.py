@@ -11,9 +11,10 @@ from threading import Lock, Thread
 
 import cau_hinh
 import luu_tru
+import phong
 
 _khoa = Lock()
-_v = {"chay": False, "phan": 0.0, "chu": "", "kq": None}
+_v = phong.TuDien("viec_nen", {"chay": False, "phan": 0.0, "chu": "", "kq": None})
 
 
 def dang_chay() -> bool:
@@ -37,7 +38,7 @@ def bat_dau(ham, chu: str = "Đang dựng sổ, chờ tối đa khoảng 1 phút
         if _v["chay"]:
             return False
         _v.update(chay=True, phan=0.0, chu=chu, kq=None)
-    Thread(target=_lam, args=(ham,), daemon=True).start()
+    Thread(target=phong.mang_theo(_lam), args=(ham,), daemon=True).start()
     return True
 
 
@@ -48,7 +49,7 @@ def _lam(ham) -> None:
         if not luu_tru.ghi_het():
             loi = "Em chưa lưu được sổ hiện tại nên chưa chạy. Chị đóng file Excel đang mở rồi bấm lại giúp em nha."
             return
-        sao = Path(tempfile.mkdtemp()) / Path(cu[0]).name
+        sao = Path(tempfile.mkdtemp(dir=phong.thu_muc())) / Path(cu[0]).name
         shutil.copyfile(cu[0], sao)
         cau_hinh.FILE_EXCEL = sao
         loi = ham(lambda p, n: _v.update(phan=p, chu=f"Đang chạy tối {n:%d/%m}"))
@@ -58,5 +59,7 @@ def _lam(ham) -> None:
         if loi:
             cau_hinh.FILE_EXCEL, cau_hinh.NGAY_GIA_LAP = cu
             thong_bao.HOP_THU[:] = tin
+        elif phong.hien_tai():
+            luu_tru.quen(cu[0])
         with _khoa:
             _v.update(chay=False, kq=loi)

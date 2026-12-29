@@ -6,6 +6,7 @@
 Số lượng lấy theo đơn thật của bản demo (duyệt tối 3/7 thì 4/7 có phiếu). Bốn nhà cung cấp đều là tên giả,
 logo tự vẽ, số điện thoại là số không có thật. Cần Chrome hoặc Edge để vẽ, Pillow và numpy để làm ảnh chụp.
 """
+import os
 import random
 import subprocess
 import sys
@@ -23,7 +24,9 @@ from phieu import bang_chu  # noqa: E402
 
 RA = GOC / "du_lieu" / "hoa_don_moi"
 CHROME = [Path(p) for p in (r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-                            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")]
+                            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                            "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome")]
+MAY_CHU = os.name != "nt"          # máy chủ Linux: không có chữ Segoe Script, và Chrome phải tắt sandbox
 
 BOT, BO_LAT, MEN = "Bột mì số 11 (bao 25kg)", "Bơ lạt", "Men nở khô (gói 500g)"
 DUONG, MUOI, HAT = "Đường cát trắng", "Muối", "Hạt ngũ cốc trộn"
@@ -66,6 +69,9 @@ def tien(n):
 
 def luong(x):
     return f"{x:g}".replace(".", ",")
+
+
+CHU_WEB = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=block">'
 
 
 # ------------------------------------------------------------------ Logo tự vẽ
@@ -204,7 +210,7 @@ def co_ba(ngay, so, dong, hat, *_):
     hang += "<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>" * (7 - len(dong))
     return 860, 1010, f"""<style>body{{font:18px 'Times New Roman';color:#a5222a;padding:52px 42px 36px;background:#fffdf4}}
      body:before{{content:'';position:absolute;left:0;right:0;top:20px;border-top:3px dotted #b9b09a}}
-     .tay{{font-family:'Segoe Script';color:#1a35a0;font-size:25px;line-height:1.1;white-space:nowrap}}.dau{{display:flex;gap:18px;align-items:center}}.dau svg{{width:104px}}
+     .tay{{font-family:'Segoe Script','Patrick Hand',cursive;color:#1a35a0;font-size:25px;line-height:1.1;white-space:nowrap}}.dau{{display:flex;gap:18px;align-items:center}}.dau svg{{width:104px}}
      .ten{{font:bold 34px 'Times New Roman'}}.dau p{{margin:2px 0}}h1{{text-align:center;font-size:36px;margin:18px 0 10px}}.d{{border-bottom:1.6px dotted #a5222a;margin:9px 0;display:flex;gap:12px;align-items:baseline}}
      table{{width:100%;border-collapse:collapse;margin-top:16px;border:2.4px solid #a5222a;table-layout:fixed}}th{{border:1.4px solid #a5222a;padding:8px 2px}}td{{border:1.4px solid #a5222a;border-top:1px dotted #a5222a;border-bottom:0;height:47px;padding:0 7px}}
      .g{{text-align:center}}.p{{text-align:right}}.ky{{display:flex;justify-content:space-between;padding:0 50px;text-align:center;margin-top:20px}}</style>
@@ -244,14 +250,14 @@ def ve(mau, ngay, so, dong, hat, tam: Path, ten, dat, bu=False) -> Image.Image:
     """Vẽ một phiếu bất kì. dat = ngày đặt đơn (None thì không in, AI hay đọc nhầm nó thành ngày giao), bu = chuyến này có kèm hàng giao bù."""
     w, h, than = MAU[mau](ngay, so, dong, hat, dat, bu)
     html = tam / f"{ten}.html"
-    html.write_text(f"""<!doctype html><meta charset="utf-8"><style>*{{box-sizing:border-box}}body{{margin:0;width:{w}px;height:{h}px;position:relative;overflow:hidden}}
-      .tay{{font-family:'Segoe Script';white-space:nowrap}}.gia{{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:11.5px Arial;color:#8a8a8a}}</style>
+    html.write_text(f"""<!doctype html><meta charset="utf-8">{CHU_WEB if MAY_CHU else ""}<style>*{{box-sizing:border-box}}body{{margin:0;width:{w}px;height:{h}px;position:relative;overflow:hidden}}
+      .tay{{font-family:'Segoe Script','Patrick Hand',cursive;white-space:nowrap}}.gia{{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:11.5px Arial;color:#8a8a8a}}</style>
       <body data-hat="{hat}">{than}<div class="gia">{GIA}</div>{CHU_TAY}""", encoding="utf-8")
     trinh = next((p for p in CHROME if p.exists()), None)
     if not trinh:
         raise RuntimeError("Cần Chrome hoặc Edge để vẽ phiếu.")
     png = tam / f"{ten}.png"
-    subprocess.run([str(trinh), "--headless=new", "--hide-scrollbars", f"--user-data-dir={tam / ('cr_' + ten)}", "--force-device-scale-factor=2",
+    subprocess.run([str(trinh), "--headless=new", *(["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu", "--virtual-time-budget=6000"] if MAY_CHU else []), "--hide-scrollbars", f"--user-data-dir={tam / ('cr_' + ten)}", "--force-device-scale-factor=2",
                     f"--window-size={w},{h}", f"--screenshot={png}", html.as_uri()], check=True, capture_output=True, timeout=60)
     return Image.open(png).convert("RGB")
 

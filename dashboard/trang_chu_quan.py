@@ -13,7 +13,9 @@ import streamlit as st
 
 import cau_hinh
 import chung
+import phong
 import so_sach
+import zalo
 from agents import du_bao, kiem_soat, tu_van
 from chung import MAU, THU_DAY, THU_NGAN, cau_ngan, doc, doc_hoac_rong, esc, ngay_day_du, ngay_ngan, nhan, nhan_muc, num, \
     so_gon, so_vn, tien
@@ -121,14 +123,14 @@ def _ton_that(hom_nay):
     if not (co_don or co_nhap):
         return None
     try:
-        return _tinh_ton(hom_nay, nhap.to_csv(), don.to_csv(), ton_kho.dang_ban_ngay(hom_nay)).set_index("ma_nl")
+        return _tinh_ton(hom_nay, nhap.to_csv(), don.to_csv(), ton_kho.dang_ban_ngay(hom_nay), phong.ma()).set_index("ma_nl")
     except Exception as loi:
         print("⚠️ Dashboard chưa tính được tồn mới, đang hiện tồn đầu kỳ:", loi)
         return None
 
 
-@st.cache_data(show_spinner=False, max_entries=5)
-def _tinh_ton(hom_nay, nhap, don, ban_ngay):          # ban_ngay chỉ để nhớ riêng hai ca
+@st.cache_data(show_spinner=False, max_entries=30)
+def _tinh_ton(hom_nay, nhap, don, ban_ngay, ma_phong):          # ban_ngay, ma_phong chỉ để nhớ riêng từng ca, từng khách
     from mo_phong.ton_kho import xem_ton
     return xem_ton(hom_nay)
 
@@ -198,6 +200,8 @@ def khoi_hero(hom_nay):
            'Mỗi tối đội đoán ngày mai bán bao nhiêu, soạn sẵn đơn, chủ quán chỉ cần xem và duyệt. Trang này là thứ chủ quán nhìn thấy.</div></div>')
     elif cau_hinh.DANG_DEMO:
         may_thoi_gian(hom_nay)
+        if phong.NHIEU_NGUOI:
+            _huong_dan(hom_nay)
     elif st.button("Làm mới"):
         st.cache_data.clear()
         st.rerun()
@@ -276,7 +280,7 @@ def chon_ngay_demo():
         f'Bấm Sang ngày mai là tới <b>{THU_DAY[d.weekday()].lower()} {ngay_ngan(d)}</b>: nhận hàng, rồi Tới 21h chốt ngày.</div>')
        + (f'<div class="noi-dung"><b>Ngày {ngay_ngan(d)} tiệm đóng cửa</b>, bán 0 cái. Vẫn nhận hàng và chốt ngày được.</div>' if d in _ngay_nghi() else "")
        + '<div class="chu-thich" style="margin-top:10px"><b>Thật:</b> số bán từng ngày. <b>Giả lập:</b> các đêm trước đó coi như anh/chị duyệt đơn, nhà cung cấp giao đủ, tiền trả đều mỗi tuần; phiếu giao do app vẽ. '
-         'Sổ đang dùng được cất vào thư mục so_da_luu.</div>')
+         + ('Sổ đang dùng sẽ được thay bằng sổ mới.</div>' if phong.NHIEU_NGUOI else 'Sổ đang dùng được cất vào thư mục so_da_luu.</div>'))
     if st.button(f"Mở tối {ngay_ngan(d)}" if toi == d else f"Mở để demo ngày {ngay_ngan(d)}", key="mo_ngay_demo", type="primary"):
         viec_nen.bat_dau(lambda bao: nb.dung_toi(d, bao))       # chạy nền: bấm chỗ khác giữa chừng cũng không làm dở sổ
         st.rerun()
@@ -306,7 +310,7 @@ def them_dieu_khien(hom_nay):
 def hoi_ve_dau():
     from mo_phong import dong_ho
     ve('<div class="noi-dung">Quán về lại tối đầu tiên, chưa có đơn nào. Bấm Tới 21h là đội soạn đơn lại từ đầu.</div>'
-       '<div class="chu-thich" style="margin-top:10px">Sổ đang dùng được cất vào thư mục so_da_luu, không mất. Tin trong khung chat sẽ xóa.</div>')
+       '<div class="chu-thich" style="margin-top:10px">' + ('Sổ và khung chat của riêng bạn được làm mới, người khác không bị ảnh hưởng.' if phong.NHIEU_NGUOI else 'Sổ đang dùng được cất vào thư mục so_da_luu, không mất. Tin trong khung chat sẽ xóa.') + '</div>')
     if st.button("Quay lại tối 03/07", key="chay_lai", type="primary", icon=":material/restart_alt:"):
         _xong_dieu_khien(dong_ho.chay_lai(), nhay=False)            # đứng yên ở đầu trang, nút kế tiếp là Tới 21h
 
@@ -356,10 +360,24 @@ class TepGui:
         self.name, self.getvalue = name, lambda: du_lieu
 
 
+BUOC_THU = ["Nhập mã ở khung chat góc phải", "Bấm <b>Tới 21h</b>: đội agent soạn đơn cho sáng mai", "Trong khung chat, xem đơn rồi bấm <b>Duyệt</b>",
+            "Đóng vai nhà cung cấp: bấm <b>Đồng ý</b> hoặc <b>Báo hết 1 món</b>", "Bấm <b>Sang ngày mai</b>: hàng về",
+            "Ở ô phiếu giao mẫu, chọn kiểu phiếu rồi <b>Gửi vào khung chat</b>, AI đọc và so với đơn", "Bấm <b>Đúng</b>, chốt phần giao sai, rồi <b>Tới 21h</b> cho vòng kế tiếp"]
+
+
+def _huong_dan(hom_nay):
+    """Bản web: người mở link lần đầu không có ai ngồi cạnh chỉ."""
+    with st.expander("Thử một vòng trong 7 bước", expanded=hom_nay == ton_kho.MOC, icon=":material/route:"):
+        ve('<ol class="noi-dung" style="margin:0;padding-left:22px;line-height:1.75">' + "".join(f"<li>{b}</li>" for b in BUOC_THU) + "</ol>"
+           '<div class="chu-thich" style="margin-top:8px">Sổ này là của riêng anh/chị, bấm sai cứ chọn “Về tối 03/07” để làm lại. Tin cho nhà cung cấp hiện trong khung chat'
+           + (", muốn thử Zalo thật thì bấm Mời nhà cung cấp kết nối Zalo ở đó." if zalo.bat() else ", không gửi Zalo thật.")
+           + " Lâu không dùng hoặc web khởi động lại thì sổ thử mất, bắt đầu lại từ tối 3/7.</div>")
+
+
 def may_thoi_gian(hom_nay):
     """Chỉ hiện khi --demo: cho quán sống tiếp từng ngày trên số bán thật, agent tự lập đơn mỗi tối."""
     if chung.vai() != "chu":
-        if chung.vai() is None:
+        if chung.vai() is None and not phong.NHIEU_NGUOI:
             ve('<div class="chu-thich">Mở khung chat và nhập mã chủ quán để tua ngày.</div>')
         return
     from mo_phong import dong_ho
@@ -777,13 +795,13 @@ def khoi_ngay_mai(t):
 
 
 @st.cache_data(ttl=300, show_spinner=False)
-def _doan_va_ban(hom_nay, so_dong):
+def _doan_va_ban(hom_nay, so_dong, ma_phong):
     return so_sach.doan_va_ban(hom_nay)
 
 
 def khoi_doan_trung(hom_nay):
     """Số trên đáng tin tới đâu: đoán và bán của ngày vừa rồi, kèm món lệch nhiều nhất để không khoe riêng con số tổng."""
-    cac = _doan_va_ban(hom_nay, len(doc("BanHang")))
+    cac = _doan_va_ban(hom_nay, len(doc("BanHang")), phong.ma())
     if not cac:
         return
     c, m = cac[-1], cac[-1]["mon"]

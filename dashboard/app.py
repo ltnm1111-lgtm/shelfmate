@@ -344,6 +344,8 @@ for _tu, _khoa in {"@NEN@": "nen", "@CHU@": "chu", "@PHU@": "phu", "@NHAN@": "sh
     CSS = CSS.replace(_tu, chung.MAU[_khoa])
 st.markdown(CSS, unsafe_allow_html=True)
 
+import chung           # noqa: E402
+chung.vao_phong()
 import trang_chu_quan  # noqa: E402
 import trang_dau       # noqa: E402
 import trang_ket_qua   # noqa: E402
@@ -376,3 +378,4 @@ dieu_huong.run()
 import khung_chat  # noqa: E402
 if dieu_huong.title != chung.TRANG_DAU.title:      # tiệm 3D cần cả bề ngang; muốn nhắn thì bấm vào tiệm là tới trang Chủ quán
     khung_chat.hien()
+chung.nho_phong()

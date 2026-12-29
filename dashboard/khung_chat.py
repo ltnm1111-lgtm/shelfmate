@@ -12,6 +12,8 @@ from PIL import Image, ImageOps
 
 import cau_hinh
 import chung
+import ncc_man_hinh
+import phong
 import thong_bao
 import zalo
 from bot import xu_ly
@@ -34,6 +36,7 @@ CSS = f"""<style>
 .chat-ten {{ font-family: 'Playfair Display', Georgia, serif; font-size: 20px; font-weight: 700; color: {MAU["socola"]}; }}
 .bong {{ font-size: 15px; line-height: 1.5; padding: 9px 13px; border-radius: 16px; width: fit-content; max-width: 92%; overflow-wrap: anywhere; }}
 .bong-bot {{ background: {MAU["kem"]}; border: 1px solid {MAU["vien"]}; color: {MAU["chu"]}; border-bottom-left-radius: 4px; }}
+.bong-ncc {{ background: {MAU["bot"]}; border: 1px dashed {MAU["de_y"]}; color: {MAU["chu"]}; border-bottom-left-radius: 4px; }}
 .bong-chu {{ background: {MAU["socola"]}; color: {MAU["kem"]}; margin-left: auto; border-bottom-right-radius: 4px; }}
 .st-key-chat_tin, .st-key-chat_khung [data-testid="stLayoutWrapper"]:has(> .st-key-chat_tin) {{
   height: auto !important; flex: none !important; min-height: 0 !important; max-height: clamp(110px, calc(100dvh - var(--bot-cao, 418px)), var(--cao-nhat, 380px)) !important; }}
@@ -88,6 +91,8 @@ def _bam(chu, ma):
     thong_bao.NGUOI.set(chung.vai() or "nv")
     if chung.vai() != "chu" and ma.split(":")[0] not in NV_DUOC_BAM:
         return _khong_duoc()
+    if ma.startswith(ncc_man_hinh.NUT):              # bản web: người xem đóng vai nhà cung cấp
+        return _xong(ncc_man_hinh.bam(ma))
     thong_bao.vao_hop_thu("chu", esc(chu))
     _xong(xu_ly.xu_ly_nut(ma))
 
@@ -205,6 +210,8 @@ def hien():
     if os.getenv("SHELFMATE_CHAT") != "1":
         return
     st.markdown(CSS, unsafe_allow_html=True)
+    if phong.NHIEU_NGUOI:
+        st.session_state.setdefault("chat_dang_mo", True)       # khách mở link lần đầu thấy ngay chỗ nhập mã
     if not st.session_state.get("chat_dang_mo"):
         with st.container(key="chat_mo"):
             st.button("Nhắn ShelfMate", icon=":material/chat:", on_click=_mo, args=(True,))

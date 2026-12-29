@@ -12,7 +12,6 @@ import uuid
 from datetime import timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from functools import wraps
-from threading import RLock
 
 import pandas as pd
 
@@ -20,17 +19,18 @@ import cau_hinh
 import don_vi
 import goi_ai
 import luu_tru
+import phong
 import thong_bao
 from agents import kiem_soat, lien_lac_ncc, thu_kho, tu_van
 
 NUT_DAY = ["📋 Đơn tối nay", "💰 Tiền tuần này", "🚚 Mai giao gì", "📷 Gửi hóa đơn", "💡 Tuần này nên làm gì"]
 
 # Bot dành cho một chủ quán. Khóa ngăn hai lần bấm cùng xử lý một đơn.
-_KHOA = RLock()
-_CHO_NHAP_SO = {}
-_CHO_XAC_NHAN = {}
-_DA_XAC_NHAN = {}      # mã hóa đơn -> True (đã ghi kho) / False (đã bỏ)
-_CHO_BAO = {}          # mã hóa đơn -> chỗ lệch so với đơn, chờ chủ quán bấm Báo nhà cung cấp
+_KHOA = phong.Khoa()
+_CHO_NHAP_SO = phong.TuDien("cho_nhap_so")
+_CHO_XAC_NHAN = phong.TuDien("cho_xac_nhan")
+_DA_XAC_NHAN = phong.TuDien("da_xac_nhan")      # mã hóa đơn -> True (đã ghi kho) / False (đã bỏ)
+_CHO_BAO = phong.TuDien("cho_bao")          # mã hóa đơn -> chỗ lệch so với đơn, chờ chủ quán bấm Báo nhà cung cấp
 _TOI_DA_CHO = 20
 
 
@@ -809,6 +809,8 @@ def xu_ly_anh(anh: bytes) -> str:
     except Exception as loi:
         _nhat_ky("doc_anh_LOI", loi)
         return _tin("Em chưa đọc được hóa đơn.", "Chị gửi lại ảnh sau ít phút nha.")
+    if kq.get("loi_ai"):                 # lỗi của AI thì nói là AI, đừng đổ cho ảnh mờ
+        return _tin("Em chưa đọc được phiếu này.", f"{kq['ghi_chu']}. Kho chưa ghi gì.")
     if not 0.7 <= do_tin_cay <= 1:
         return _tin("Ảnh hơi mờ, chị chụp lại giúp em nha.")
     dong = kq.get("dong") or []

@@ -176,7 +176,7 @@ def ve_bo_phieu(d: date, kieu: str = "dung") -> bytes:
             so = {"NCC01": f"PH-{d:%m%d}/{hat % 90 + 10:03d}", "NCC02": f"{2400 + (d - NGAY_DAU).days * 14 + hat % 9:07d}", "NCC03": f"BL{d:%y%m%d}-{hat % 90 + 10:04d}"}.get(p["ma_ncc"], "")
             anh = hd.ve(MAU[p["ma_ncc"]], d, so, p["dong"], hat, Path(t), f"p{i}", dat=None, bu=p["bu"])
             return hd.chup(anh, BAN[(hat + i) % 3], hat)
-        with ThreadPoolExecutor(3) as tho:
+        with ThreadPoolExecutor(1 if hd.MAY_CHU else 3) as tho:      # máy chủ miễn phí ít RAM: vẽ lần lượt
             trang = list(tho.map(lam, range(len(cac))))
     ra = io.BytesIO()
     trang[0].save(ra, "PDF", save_all=True, append_images=trang[1:], resolution=150, quality=88)

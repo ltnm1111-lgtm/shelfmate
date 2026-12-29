@@ -4,11 +4,14 @@ Luật vàng: không file nào khác được tự đọc .env, tự ghi đườ
 hay tự gọi datetime.now() / date.today(). Muốn biết "bây giờ" → cau_hinh.bay_gio().
 """
 import os
+import sys
 from datetime import datetime, date
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
+
+import phong
 
 THU_MUC_GOC = Path(__file__).resolve().parent
 load_dotenv(THU_MUC_GOC / ".env")
@@ -81,19 +84,24 @@ DANG_DEMO = False       # chay_*.py --demo bật lên: đang chạy trên bản 
 NGAY_GIA_LAP = _env("NGAY_GIA_LAP", "2022-07-03")  # tối 3/7 = điểm bắt đầu 13 tuần test; trống = ngày thật
 
 
+_toi = sys.modules[__name__]
+if phong.NHIEU_NGUOI:                   # bản web nhiều người: ba biến này mỗi khách một giá trị (xem phong.py)
+    _toi.__class__ = phong.mo_dun_rieng("FILE_EXCEL", "NGAY_GIA_LAP", "DANG_DEMO")
+
+
 def bay_gio() -> datetime:
     """Giờ hiện tại theo giờ Việt Nam. Đang giả lập thì lấy ngày của quán, để sổ sách ghi đúng ngày của quán."""
     gio = datetime.now(MUI_GIO)
-    if NGAY_GIA_LAP:
-        n = date.fromisoformat(NGAY_GIA_LAP)
+    if _toi.NGAY_GIA_LAP:
+        n = date.fromisoformat(_toi.NGAY_GIA_LAP)
         gio = gio.replace(year=n.year, month=n.month, day=n.day)
     return gio
 
 
 def hom_nay() -> date:
     """'Hôm nay' của quán. Demo trên dữ liệu 2022 thì lấy NGAY_GIA_LAP."""
-    if NGAY_GIA_LAP:
-        return date.fromisoformat(NGAY_GIA_LAP)
+    if _toi.NGAY_GIA_LAP:
+        return date.fromisoformat(_toi.NGAY_GIA_LAP)
     return bay_gio().date()
 
 
