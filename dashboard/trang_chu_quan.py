@@ -367,8 +367,8 @@ BUOC_THU = ["Nhập mã ở khung chat góc phải", "Bấm <b>Tới 21h</b>: đ
 
 def _huong_dan(hom_nay):
     """Bản web: người mở link lần đầu không có ai ngồi cạnh chỉ."""
-    with st.expander("Thử một vòng trong 7 bước", expanded=hom_nay == ton_kho.MOC, icon=":material/route:"):
-        ve('<ol class="noi-dung" style="margin:0;padding-left:22px;line-height:1.75">' + "".join(f"<li>{b}</li>" for b in BUOC_THU) + "</ol>"
+    with st.expander(f"Thử một vòng trong {len(BUOC_THU) - (not cau_hinh.MA_WEB)} bước", expanded=hom_nay == ton_kho.MOC, icon=":material/route:"):
+        ve('<ol class="noi-dung" style="margin:0;padding-left:22px;line-height:1.75">' + "".join(f"<li>{b}</li>" for b in (BUOC_THU if cau_hinh.MA_WEB else BUOC_THU[1:])) + "</ol>"
            '<div class="chu-thich" style="margin-top:8px">Sổ này là của riêng anh/chị, bấm sai cứ chọn “Về tối 03/07” để làm lại. Tin cho nhà cung cấp hiện trong khung chat'
            + (", muốn thử Zalo thật thì bấm Mời nhà cung cấp kết nối Zalo ở đó." if zalo.bat() else ", không gửi Zalo thật.")
            + " Lâu không dùng hoặc web khởi động lại thì sổ thử mất, bắt đầu lại từ tối 3/7.</div>")
