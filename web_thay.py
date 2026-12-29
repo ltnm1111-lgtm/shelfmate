@@ -15,6 +15,9 @@ GOC = Path(__file__).resolve().parent
 sys.path.insert(0, str(GOC))
 import streamlit as st  # noqa: E402
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(line_buffering=True)  # không có dòng này thì chữ in ra nằm lại trong bộ đệm, nhật ký máy chủ trống trơn
+
 try:                                         # Secrets dán trên trang quản lý → biến môi trường, để cau_hinh đọc như .env
     for k, v in st.secrets.items():
         if k in ("GEMINI_API_KEY", "GEMINI_MODELS", "GROQ_API_KEY", "MISTRAL_API_KEY", "OPENROUTER_API_KEY", "MA_WEB", "MA_NHAN_VIEN",

@@ -98,3 +98,11 @@ def test_hai_khach_hai_so():
     r = subprocess.run([sys.executable, "-c", KICH_BAN], cwd=GOC, capture_output=True, text=True, encoding="utf-8",
                        env={**os.environ, "PYTHONUTF8": "1"}, timeout=240)
     assert "XONG" in r.stdout, r.stdout[-1500:] + r.stderr[-3000:]
+
+
+def test_loi_ai_noi_ro_vi_sao(monkeypatch):
+    """Khóa sai thì màn hình phải nói khóa sai, không nói "AI đang bận"; và không lộ nguyên văn lỗi."""
+    import goi_ai
+    assert goi_ai.vi_sao("ClientError 400 INVALID_ARGUMENT API key not valid. key=bi-mat") == "khóa AI không đúng"
+    assert "chặn dự án" in goi_ai.vi_sao("403 PERMISSION_DENIED Your project has been denied access")
+    assert goi_ai.vi_sao("lạ hoắc bi-mat") == "AI đang lỗi"

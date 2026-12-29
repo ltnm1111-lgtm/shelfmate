@@ -26,7 +26,7 @@ class LoiAI(Exception):
 
 
 class HetLuot(LoiAI):
-    """Bản web: hết lượt hoặc chưa có khóa. Câu lỗi viết sẵn cho người đọc."""
+    """Bản web: hết lượt, chưa có khóa hoặc khóa bị từ chối. Câu lỗi viết sẵn cho người đọc."""
 
 
 def _tach_json(van_ban: str):
@@ -138,6 +138,17 @@ def _loi_tam_thoi(e):
                                     "504", "DEADLINE_EXCEEDED", "overloaded", "high demand", "timeout", "Timeout", "timed out"))
 
 
+def vi_sao(chu: str) -> str:
+    """Lỗi AI nói bằng tiếng người, để khỏi phải mở nhật ký máy chủ. Không bao giờ chép nguyên văn lỗi ra màn hình."""
+    for dau, cau in (("API_KEY_INVALID", "khóa AI không đúng"), ("API key not valid", "khóa AI không đúng"), ("401", "Google không nhận loại khóa AI này"),
+                     ("denied access", "Google chặn dự án của khóa AI này"), ("403", "khóa AI này không được phép dùng"), ("404", "không có mô hình AI này"),
+                     ("429", "khóa AI hết lượt miễn phí"), ("location is not supported", "Google không cho dùng ở nơi đặt máy chủ"),
+                     ("503", "máy AI đang quá tải"), ("imed out", "AI trả lời quá lâu"), ("imeout", "AI trả lời quá lâu")):
+        if dau in chu:
+            return cau
+    return "AI đang lỗi"
+
+
 _NGHI = {}                     # model vừa nghẽn → nghỉ tới lúc nào, để phiếu sau khỏi chờ lại từ đầu
 
 
@@ -204,6 +215,9 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
                     continue
                 break                             # lỗi khác (sai khóa, JSON hỏng) → đổi cách gọi
     luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_LOI", " | ".join(loi)[:500])
+    if phong.NHIEU_NGUOI:
+        ma = re.search(r"\b[45]\d\d\b", loi[-1]) if loi else None
+        raise HetLuot(f"Chưa gọi được AI: {vi_sao(loi[-1]) if loi else 'chưa có mô hình nào'}" + (f" (mã {ma.group()})" if ma else ""))
     raise LoiAI("AI đang bận hoặc lỗi, thử lại sau ít phút. Chi tiết: " + " | ".join(loi[-2:]))
 
 
