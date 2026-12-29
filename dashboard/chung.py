@@ -17,7 +17,9 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import cau_hinh  # noqa: E402
+import don_vi    # noqa: E402
 import luu_tru   # noqa: E402
+import phong     # noqa: E402
 from agents import kiem_soat  # noqa: E402
 
 # ------------------------------------------------------------------ màu, chữ, tên gọi
@@ -49,13 +51,13 @@ MAU = {
     "chu": _mau_theme("textColor", "#3E2A21"),
     "shelf": _MAU_NHAN, "on": _MAU_NHAN, "on_nen": pha_trang(_MAU_NHAN, 0.2),
     # màu PHỤ: đổi tại đây
-    "vien": "#EBDDCB", "phu": "#8A7566", "luoi": "#F2E8DA", "don_gian": "#C9B8A6",
-    "de_y": "#C0711C", "can_sua": "#B8324F", "de_y_nen": "#FBEBD3", "can_sua_nen": "#FBE3E8",
+    "vien": "#EBDDCB", "phu": "#6B5749", "luoi": "#F2E8DA", "don_gian": "#C9B8A6", "o_nhap": "#A8917C",
+    "de_y": "#95500F", "can_sua": "#A82844", "de_y_nen": "#FBEBD3", "can_sua_nen": "#FBE3E8",
     # màu TRANG TRÍ (icon, vòm cửa, nền hero): socola · caramel · bột mì · hồng dâu · hạt dẻ cười · kem
     "socola": "#4A2C21", "caramel": "#D98A3D", "bot": "#F6DCC4", "hong": "#F4C9C2", "hat_de": "#DCE5C0", "kem": "#FFF1DF",
 }
 FONT = "Be Vietnam Pro, sans-serif"
-TRANG_CHU_QUAN = None      # app.py gán, để màn cuối trang Kết quả có nút sang trang chủ quán
+TRANG_DAU = TRANG_CHU_QUAN = TRANG_KET_QUA = TRANG_SO_SACH = None      # app.py gán, để trang này có nút sang trang kia
 TEN_SHELF = "ShelfMate"
 TEN_DON_GIAN = "Đặt đơn giản (tuần trước +10%)"
 TEN_DON_GIAN_NGAN = "Đặt đơn giản"
@@ -120,9 +122,16 @@ class dem_gia_lap:
 
 
 # ------------------------------------------------------------------ đọc dữ liệu
-@st.cache_data(ttl=60, show_spinner=False)
-def doc(ten: str) -> pd.DataFrame:
+@st.cache_data(ttl=60, show_spinner=False, max_entries=400)
+def _doc(ten: str, ma_phong: str) -> pd.DataFrame:
     return luu_tru.doc_bang(ten)
+
+
+def doc(ten: str) -> pd.DataFrame:
+    return _doc(ten, phong.ma())             # bản web: mỗi khách một sổ nên cũng phải nhớ riêng
+
+
+doc.clear = _doc.clear
 
 
 def doc_hoac_rong(ten: str) -> pd.DataFrame:
@@ -132,15 +141,38 @@ def doc_hoac_rong(ten: str) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False, max_entries=200)
+def _du_bao_7_ngay(ngay, so_ngay, ma_phong):
+    from agents.du_bao import cong_chinh_tay, du_bao      # import trong hàm: agent chưa xong thì chỉ thẻ dự báo báo vàng
+    return cong_chinh_tay(du_bao(ngay, so_ngay))
+
+
 def du_bao_7_ngay(ngay, so_ngay=7):
-    from agents.du_bao import du_bao      # import trong hàm: agent chưa xong thì chỉ thẻ dự báo báo vàng
-    return du_bao(ngay, so_ngay)
+    return _du_bao_7_ngay(ngay, so_ngay, phong.ma())
+
+
+du_bao_7_ngay.clear = _du_bao_7_ngay.clear
+
+
+COOKIE = "shelfmate_so"
 
 
 def vai():
     """Ai đang dùng: "chu" = chủ quán, "nv" = nhân viên, None = chưa nhập mã. Không đặt MA_WEB (chạy máy riêng) thì là chủ quán."""
     return st.session_state.get("vai") if cau_hinh.MA_WEB else "chu"
+
+
+def vao_phong():
+    """Bản web nhiều người: đưa khách vào đúng sổ của mình. Trên máy quán thì không làm gì."""
+    if phong.NHIEU_NGUOI and not phong.vao(st.context.cookies.get(COOKIE, "")):
+        st.info("Web đang có nhiều người thử cùng lúc. Anh/chị tải lại trang sau ít phút giúp em nha.")
+        st.stop()
+
+
+def nho_phong():
+    """Ghi mã phòng vào trình duyệt để tải lại trang vẫn mở đúng sổ đang thử."""
+    if phong.NHIEU_NGUOI and st.context.cookies.get(COOKIE) != phong.ma():
+        st.html(f'<script>document.cookie="{COOKIE}={phong.ma()};path=/;max-age=86400;SameSite=Lax"+(location.protocol==="https:"?";Secure":"")</script>', unsafe_allow_javascript=True)
 
 
 def an_toan(ten_o: str, ham, *args, **kw):
@@ -170,6 +202,11 @@ def so_gon(x, le=2) -> str:
     return (s or "0").replace(".", ",")
 
 
+def luong(x, dv="", ten="", kho=False) -> str:
+    """Số lượng kèm đơn vị, đọc như người trong bếp: 9 quả · 10 gói 460 g · 25 kg. Xem don_vi.py."""
+    return don_vi.luong(x, dv, ten, kho)
+
+
 def tien(x) -> str:
     """25,4 triệu hoặc 190.000đ."""
     x = float(x)
@@ -196,14 +233,20 @@ def nhan_muc(muc: str) -> str:
     return nhan(*NHAN_MUC.get(muc, ("on", "Ổn")))
 
 
+_RE_SO = re.compile(r"^\s*(?:[+−–-]?\s?\d[\d.,]*(?:\s*[^\d\s:/]+){0,3}\s*|[–-]|)$")
+
+
 def bang_html(tieu_de: list, dong: list) -> str:
     """Bảng chữ tự xuống dòng (không cắt chữ ở màn hình hẹp). Ô là HTML đã escape sẵn; dòng nhóm: ('nhom', 'Tên')."""
-    kq = ['<table class="bang"><thead><tr>' + "".join(f"<th>{esc(t)}</th>" for t in tieu_de) + "</tr></thead><tbody>"]
+    o = [d for d in dong if not (isinstance(d, tuple) and d[0] == "nhom")]
+    so = [i > 0 and bool(o) and "Ngày" not in t and any(re.sub("<[^>]+>", "", str(d[i])).strip() for d in o) and all(_RE_SO.match(re.sub("<[^>]+>", "", str(d[i]))) for d in o) for i, t in enumerate(tieu_de)]      # cột toàn số thì dồn phải cho thẳng hàng
+    lop = [' class="cot-so"' if x else "" for x in so]
+    kq = ['<table class="bang"><thead><tr>' + "".join(f"<th{l}>{esc(t)}</th>" for t, l in zip(tieu_de, lop)) + "</tr></thead><tbody>"]
     for d in dong:
         if isinstance(d, tuple) and d[0] == "nhom":
             kq.append(f'<tr class="nhom"><td colspan="{len(tieu_de)}">{esc(d[1])}</td></tr>')
         else:
-            kq.append("<tr>" + "".join(f"<td>{c}</td>" for c in d) + "</tr>")
+            kq.append("<tr>" + "".join(f"<td{l}>{c}</td>" for c, l in zip(d, lop)) + "</tr>")
     kq.append("</tbody></table>")
     return "".join(kq)
 
@@ -258,8 +301,12 @@ TEP_SO_LIEU = Path(__file__).resolve().parent.parent / "mo_phong" / "so_lieu_13_
 TEP_DON = TEP_SO_LIEU.with_name("don_13_tuan.csv")
 
 
-@st.cache_data(ttl=300, show_spinner=False)
 def mo_phong() -> dict:
+    return _mo_phong(phong.ma())
+
+
+@st.cache_data(ttl=300, show_spinner=False, max_entries=30)
+def _mo_phong(ma_phong) -> dict:
     """So 2 cách đặt hàng trên cùng dòng khách, bằng lần chạy agent THẬT 89 đêm (mo_phong/xuat_dashboard.py).
 
     Chi nguyên liệu = phần ĐÃ DÙNG + phần HỦY (theo giá thấp nhất trong BangGia), KHÔNG tính hàng còn nằm kho:
@@ -370,7 +417,7 @@ def su_kien_dem(ngay) -> list:
             ten = ten_ncc.get(getattr(r, "ma_ncc", ""), getattr(r, "ma_ncc", ""))
             if r.chieu == "di":
                 cac.append((1, _gio_cua(r.luc), {"gio": _gio_cua(r.luc), "agent": "lien_lac_ncc",
-                            "viec": f"Gửi tin đặt hàng cho {ten}", "ket_qua": f"Đơn {getattr(r, 'ma_don', '')}"}))
+                            "viec": f"{'Báo lỗi giao hàng cho' if str(getattr(r, 'loai', '')) == 'bao_loi' else 'Gửi tin đặt hàng cho'} {ten}", "ket_qua": f"Đơn {getattr(r, 'ma_don', '')}"}))
             else:
                 cac.append((1, _gio_cua(r.luc), {"gio": _gio_cua(r.luc), "agent": "nha_cung_cap",
                             "viec": f"{ten} trả lời", "ket_qua": f"“{str(r.noi_dung)[:80]}”"}))

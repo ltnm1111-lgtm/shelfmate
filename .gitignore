@@ -24,6 +24,9 @@ mo_phong/ket_qua/
 # Danh bạ Zalo của nhà cung cấp (thông tin riêng)
 zalo_ncc.json
 
+# Sổ demo được cất lại trước khi chạy lại từ đầu
+so_da_luu/
+
 # Của cap_nhat.py trên từng máy
 _ban_cu/
 .ban_hien_tai.json

@@ -5,6 +5,7 @@
     xuat_kho(ngay)             phiếu xuất kho: nguyên liệu dùng làm bánh trong ngày
     bao_cao_tuan(tv)           báo cáo một trang cho chủ quán (tv = kết quả agents/tu_van.py)
     excel(tu, den)             sổ nhập, xuất, tồn, công nợ
+    tai_chinh(b)               báo cáo tài chính một trang (b = dong_tien.bao_cao), tai_chinh_excel(b) thêm sổ quỹ
 Bố cục theo phiếu nhập kho, xuất kho giấy mà cửa hàng hay dùng. Đây là chứng từ nội bộ, không phải hóa đơn thuế.
 """
 from datetime import date, timedelta
@@ -22,6 +23,7 @@ from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate
 from xml.sax.saxutils import escape as esc
 
 import cau_hinh
+import don_vi
 import luu_tru
 import so_sach
 
@@ -267,10 +269,53 @@ def bao_cao_tuan(hom_nay: date, tv: dict) -> bytes:
     return _xuat(f"Báo cáo tuần {hom_nay:%d-%m-%Y}", khoi)
 
 
-def excel(tu: date, den: date) -> bytes:
-    """Sổ nhập, xuất, tồn trong khoảng ngày + công nợ tới ngày cuối. Mỗi sheet có tiêu đề, cột đủ rộng, số có dấu chấm nghìn."""
+def _to_sheet(w, sheet: str, df: pd.DataFrame, tieu_de: str, dong_phu: str, cong=()):
+    """Ghi một bảng ra một sheet: tiêu đề, cột đủ rộng, số có dấu chấm nghìn, dòng cộng."""
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
+    df.to_excel(w, sheet_name=sheet, index=False, startrow=3)
+    ws = w.sheets[sheet]
+    ws["A1"], ws["A2"] = f"{cau_hinh.TEN_QUAN.upper()} – {tieu_de}", dong_phu
+    ws["A1"].font, ws["A2"].font = Font(bold=True, size=14, color="4A2C21"), Font(italic=True)
+    vien = Border(*[Side(style="thin", color="D9C7B2")] * 4)
+    cuoi = 4 + len(df)
+    for j, cot in enumerate(df.columns, 1):
+        chu = get_column_letter(j)
+        o = ws.cell(4, j)
+        o.font, o.fill, o.border, o.alignment = Font(bold=True), PatternFill("solid", fgColor="F6DCC4"), vien, Alignment(horizontal="center", vertical="center", wrap_text=True)
+        ws.column_dimensions[chu].width = max(12, min(34, max([len(str(cot))] + [len(str(v)) for v in df[cot].head(200)]) + 2))
+        la_so, la_tien = pd.api.types.is_numeric_dtype(df[cot]), cot in ("Số tiền", "Thu vào", "Chi ra", "Còn lại", "Đơn giá", "Thành tiền", "Giá trị tồn", "Đã mua", "Đã trả", "Còn nợ")
+        for i in range(5, cuoi + 1):
+            ws.cell(i, j).border = vien
+            if la_so:
+                ws.cell(i, j).number_format = "#,##0" if la_tien else "#,##0.##"
+            elif cot == "Ngày":
+                ws.cell(i, j).number_format = "dd/mm/yyyy"
+        if cot in cong and len(df):
+            t = ws.cell(cuoi + 1, j, f"=SUM({chu}5:{chu}{cuoi})")
+            t.font, t.number_format, t.border = Font(bold=True), "#,##0", vien
+    if cong and len(df):
+        ws.cell(cuoi + 1, 1, "Cộng").font = Font(bold=True)
+    ws.freeze_panes = "A5"
+    ws.row_dimensions[4].height = 30
+
+
+def excel_kho(kho: pd.DataFrame, hom_nay: date) -> bytes:
+    """Kho đang có: mỗi món một dòng. kho lấy từ trang_chu_quan.kho_hom_nay nên khớp số trên web."""
+    chu = {"het": "Sắp hết", "hu": "Sắp hư", "on": "Ổn"}
+    k = kho.sort_values("ma_nl")
+    d = pd.DataFrame({"Mã": k["ma_nl"], "Tên hàng": k["ten_nl"], "ĐVT": k["don_vi_mua"], "Đang còn": k["ton"].astype(float).round(2),
+                      "Đếm trong kho": [don_vi.luong(r.ton, r.don_vi_mua, r.ten_nl, True) for r in k.itertuples()],
+                      "Đủ dùng (ngày)": k["du_ngay"].astype(float).round(1), "Sẽ hết hạn trước khi dùng": k["sap_hu"].astype(float).round(2),
+                      "Đang chờ giao": pd.to_numeric(k["dang_ve"], errors="coerce").fillna(0).round(2), "Tình trạng": k["tinh_trang"].map(chu)})
+    b = BytesIO()
+    with pd.ExcelWriter(b, engine="openpyxl") as w:
+        _to_sheet(w, "Kho hiện tại", d, "KHO HIỆN TẠI", f"Tồn cuối ngày {hom_nay:%d/%m/%Y}")
+    return b.getvalue()
+
+
+def excel(tu: date, den: date) -> bytes:
+    """Sổ nhập, xuất, tồn trong khoảng ngày + công nợ tới ngày cuối. Mỗi sheet có tiêu đề, cột đủ rộng, số có dấu chấm nghìn."""
     n, tk = so_sach.nhap_hang(den), so_sach.the_kho(den)
     ten = so_sach.ncc()["ten"]
     n = n[n["ngay"] >= tu]
@@ -294,29 +339,63 @@ def excel(tu: date, den: date) -> bytes:
     with pd.ExcelWriter(b, engine="openpyxl") as w:
         for sheet, df, tieu_de, cong in (("Nhập kho", nhap, "SỔ NHẬP KHO", ["Thành tiền"]), ("Xuất kho", xuat, "SỔ XUẤT KHO", ["Thành tiền"]),
                                          ("Tồn kho", ton, "BẢNG NHẬP XUẤT TỒN", ["Giá trị tồn"]), ("Công nợ", no, "CÔNG NỢ NHÀ CUNG CẤP", ["Đã mua", "Đã trả", "Còn nợ"])):
-            df.to_excel(w, sheet_name=sheet, index=False, startrow=3)
-            ws = w.sheets[sheet]
-            ws["A1"], ws["A2"] = f"{cau_hinh.TEN_QUAN.upper()} – {tieu_de}", ky if sheet != "Công nợ" else f"Tới hết ngày {den:%d/%m/%Y}"
-            ws["A1"].font, ws["A2"].font = Font(bold=True, size=14, color="4A2C21"), Font(italic=True)
-            vien = Border(*[Side(style="thin", color="D9C7B2")] * 4)
-            cuoi = 4 + len(df)
-            for j, cot in enumerate(df.columns, 1):
-                chu = get_column_letter(j)
-                o = ws.cell(4, j)
-                o.font, o.fill, o.border, o.alignment = Font(bold=True), PatternFill("solid", fgColor="F6DCC4"), vien, Alignment(horizontal="center", vertical="center", wrap_text=True)
-                ws.column_dimensions[chu].width = max(12, min(34, max([len(str(cot))] + [len(str(v)) for v in df[cot].head(200)]) + 2))
-                la_so, la_tien = pd.api.types.is_numeric_dtype(df[cot]), cot in ("Đơn giá", "Thành tiền", "Giá trị tồn", "Đã mua", "Đã trả", "Còn nợ")
-                for i in range(5, cuoi + 1):
-                    ws.cell(i, j).border = vien
-                    if la_so:
-                        ws.cell(i, j).number_format = "#,##0" if la_tien else "#,##0.##"
-                    elif cot == "Ngày":
-                        ws.cell(i, j).number_format = "dd/mm/yyyy"
-                if cot in cong and len(df):
-                    t = ws.cell(cuoi + 1, j, f"=SUM({chu}5:{chu}{cuoi})")
-                    t.font, t.number_format, t.border = Font(bold=True), "#,##0", vien
-            if len(df):
-                ws.cell(cuoi + 1, 1, "Cộng").font = Font(bold=True)
-            ws.freeze_panes = "A5"
-            ws.row_dimensions[4].height = 30
+            _to_sheet(w, sheet, df, tieu_de, ky if sheet != "Công nợ" else f"Tới hết ngày {den:%d/%m/%Y}", cong)
     return b.getvalue()
+
+
+# ------------------------------------------------------------------ báo cáo tài chính
+def _muc_tai_chinh(b: dict) -> list:
+    """[(tên bảng, [(kiểu, nội dung, số tiền)])]. kiểu: 1 = dòng thường, 2 = dòng tổng. PDF và Excel cùng đọc từ đây."""
+    x, t, s = b["lai_lo"], b["tien"], b["tai_san"]
+    lai_lo = [(1, "Doanh thu bán bánh", x["doanh_thu"]), (1, "Nguyên liệu đã dùng", -x["nguyen_lieu"]), (1, "Hàng hết hạn phải bỏ", -x["huy"]), (1, "Kiểm kho lệch", -x["lech"]),
+              (2, "Lãi gộp", x["lai_gop"]), (1, "Lương nhân viên", -x["luong"]), (1, "Thuê mặt bằng", -x["thue"]), (1, "Điện, nước, khác", -x["dien_khac"]),
+              (1, "Chi khác", -x["chi_khac"]), (1, "Thu khác", x["thu_khac"]), (2, "Lời trước thuế" if x["loi"] >= 0 else "Lỗ", x["loi"])]
+    tien = [(2, "Quỹ đầu kỳ", t["dau"]), (1, "Thu tiền bán bánh", t["ban"]), (1, "Trả nhà cung cấp", -t["ncc"]), (1, "Trả lương", -t["luong"]), (1, "Trả tiền thuê", -t["thue"]),
+            (1, "Trả điện, nước, khác", -t["dien_khac"]), (1, "Chi khác", -t["chi_khac"]), (1, "Thu khác", t["thu_khac"]), (1, "Chủ quán bỏ thêm vốn", t["gop_von"]),
+            (1, "Chủ quán rút về", -t["rut_von"]), (2, "Quỹ cuối kỳ", t["cuoi"])]
+    co = [(1, "Tiền mặt", s["tien_mat"]), (1, "Tiền trong ngân hàng", s["ngan_hang"]), (1, "Nguyên liệu trong kho", s["hang"]), (1, "Chi phí đã trả trước", s["tra_truoc"]), (2, "Quán đang có", s["tai_san"]),
+          (1, "Nợ nhà cung cấp", s["no_ncc"]), (1, "Thuê, lương, điện chưa trả", s["chua_tra"]), (1, "Vốn ban đầu, gồm hàng có sẵn", s["von_dau"]),
+          (1, "Vốn bỏ thêm trừ phần rút", s["gop_von"] - s["rut_von"]), (1, "Lời cộng dồn từ ngày đầu" if s["loi"] >= 0 else "Lỗ cộng dồn từ ngày đầu", s["loi"]), (2, "Nợ và vốn", s["nguon_von"])]
+    bo = {"Kiểm kho lệch", "Chi khác", "Thu khác", "Chủ quán bỏ thêm vốn", "Chủ quán rút về", "Chi phí đã trả trước", "Vốn bỏ thêm trừ phần rút", "Hàng hết hạn phải bỏ"}
+    return [(ten, [d for d in ds if d[0] == 2 or d[1] not in bo or abs(d[2]) >= 1]) for ten, ds in
+            (("1. Lời hay lỗ", lai_lo), ("2. Tiền vào, tiền ra", tien), (f"3. Tài sản và nợ, cuối ngày {b['den']:%d/%m/%Y}", co))]
+
+
+def _ghi_chu_tai_chinh(b: dict) -> list:
+    ra = ["Báo cáo quản trị nội bộ, không dùng để nộp thuế. Chưa tính thuế, khấu hao máy móc và các khoản quán chưa ghi vào sổ, ví dụ bao bì.",
+          "Lời lỗ tính theo nguyên liệu đã dùng; tiền vào ra tính theo ngày thật sự thu, trả. Vì vậy hai số khác nhau là bình thường."]
+    if b["gia_dinh"]:
+        ra.append("Số giả định, chủ quán chưa nhập: " + "; ".join(b["gia_dinh"]) + ".")
+    return ra
+
+
+def tai_chinh(b: dict) -> bytes:
+    """Một trang: lời lỗ, dòng tiền, tài sản và nợ. b = dong_tien.bao_cao(tu, den)."""
+    khoi = _dau("BÁO CÁO TÀI CHÍNH", b["den"], f"TC-{b['tu']:%Y%m%d}-{b['den']:%Y%m%d}")
+    khoi[-2] = (P(f"<i>Từ {b['tu']:%d/%m/%Y} đến {b['den']:%d/%m/%Y} · Đơn vị: đồng</i>", GIUA))
+    for ten, ds in _muc_tai_chinh(b):
+        t = Table([[P(f"<b>{esc(c)}</b>" if k == 2 else esc(c), _kieu("tc", fontSize=10.5, leading=12)), so(round(v), 0)] for k, c, v in ds], colWidths=[RONG - 45 * mm, 45 * mm])
+        t.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#c9b7a4")), ("FONT", (0, 0), (-1, -1), "Chu", 10.5), ("ALIGN", (1, 0), (1, -1), "RIGHT"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                               ("TOPPADDING", (0, 0), (-1, -1), 0.8), ("BOTTOMPADDING", (0, 0), (-1, -1), 2)]
+                              + [x for i, (k, _, _) in enumerate(ds) if k == 2 for x in (("FONT", (1, i), (1, i), "Chu-Dam", 10.5), ("BACKGROUND", (0, i), (-1, i), NHAT))]))
+        khoi += [P(f"<b>{esc(ten)}</b>", _kieu("tct", fontSize=12.5, leading=15, spaceBefore=5, spaceAfter=2, textColor=CARAMEL)), t]
+    khoi += [Spacer(1, 3 * mm)] + [P(f"- {esc(c)}", NHO) for c in _ghi_chu_tai_chinh(b)]
+    return _xuat(f"Báo cáo tài chính {b['tu']:%d-%m-%Y} đến {b['den']:%d-%m-%Y}", khoi)
+
+
+def tai_chinh_excel(b: dict) -> bytes:
+    """Ba bảng của báo cáo + sổ chi tiết từng quỹ, để người làm sổ sách dùng tiếp."""
+    from dong_tien import QUY
+    ky, r = f"Từ {b['tu']:%d/%m/%Y} đến {b['den']:%d/%m/%Y}. Đơn vị: đồng", BytesIO()
+    with pd.ExcelWriter(r, engine="openpyxl") as w:
+        for sheet, (ten, ds) in zip(("Lời lỗ", "Dòng tiền", "Tài sản và nợ"), _muc_tai_chinh(b)):
+            _to_sheet(w, sheet, pd.DataFrame({"Khoản mục": [c for _, c, _ in ds], "Số tiền": [round(v) for _, _, v in ds]}), ten[3:].upper(), ky)
+            w.sheets[sheet].column_dimensions["A"].width = 40
+        for q, ten in QUY.items():
+            s = b["so_quy"][b["so_quy"]["quy"] == q]
+            d = pd.DataFrame({"Ngày": [b["tu"], *s["ngay"]], "Diễn giải": ["Đầu kỳ", *s["dien_giai"]], "Thu vào": [0, *s["thu"].round()], "Chi ra": [0, *s["chi"].round()]})
+            d["Còn lại"] = (b["quy_dau"][q] + (d["Thu vào"] - d["Chi ra"]).cumsum()).round()
+            _to_sheet(w, f"Sổ {ten.lower()}", d, f"SỔ CHI TIẾT {ten.upper()}", ky, ["Thu vào", "Chi ra"])
+        _to_sheet(w, "Ghi chú", pd.DataFrame({"Ghi chú": _ghi_chu_tai_chinh(b)}), "ĐỌC TRƯỚC KHI DÙNG", ky)
+        w.sheets["Ghi chú"].column_dimensions["A"].width = 120
+    return r.getvalue()

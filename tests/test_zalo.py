@@ -108,3 +108,30 @@ def test_mat_mang_khong_lo_token(monkeypatch, capsys):
     with pytest.raises(ConnectionError) as loi:
         zalo._goi("getMe", {})
     assert "bi-mat" not in str(loi.value)
+
+
+def test_mang_chap_chon_thi_thu_lai(monkeypatch):
+    """Tối 29/12 mạng rớt một nhịp là cả đơn báo lỗi. Chưa bắt tay được thì thử lại; đã nối rồi mới đứt thì KHÔNG, kẻo gửi trùng."""
+    from urllib3.exceptions import MaxRetryError, NameResolutionError
+    monkeypatch.setattr(zalo.time, "sleep", lambda _s: None)
+    goi = []
+
+    class Duoc:
+        def json(self):
+            return {"ok": True}
+
+    def chap_chon(url, **_k):
+        goi.append(1)
+        if len(goi) < 3:
+            raise zalo.requests.ConnectionError(MaxRetryError(None, "/", NameResolutionError("h", None, OSError())))
+        return Duoc()
+    monkeypatch.setattr(zalo.requests, "post", chap_chon)
+    assert zalo.gui("a", "b") is None and len(goi) == 3
+
+    goi.clear()
+
+    def dut_giua_chung(url, **_k):
+        goi.append(1)
+        raise zalo.requests.ReadTimeout("x")
+    monkeypatch.setattr(zalo.requests, "post", dut_giua_chung)
+    assert "có thể đã đi" in zalo.gui("a", "b") and len(goi) == 1

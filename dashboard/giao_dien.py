@@ -7,6 +7,7 @@ import html as _html
 
 esc = _html.escape
 
+import json
 import re
 
 import streamlit as st
@@ -230,10 +231,28 @@ def o_icon(ten: str, tone: str = "bot", kich_co: int = 30, o: int = 54) -> str:
     return f'<div class="o-icon t-{tone}" style="width:{o}px;height:{o}px">{ic(ten, kich_co)}</div>'
 
 
-def tieu_muc(so: str, ten: str, phu: str = "") -> str:
-    """Tiêu đề phần: số thứ tự nhỏ · tên (chữ có chân) · đường kẻ mảnh."""
+def loi_tat(cac: list) -> None:
+    """Thanh lối tắt dính dưới thanh menu. cac = [(neo, tên)], neo trùng id của phần trong trang."""
+    with st.container(key="loi_tat"):
+        ve('<nav class="loi-tat" aria-label="Lối tắt trong trang">' + "".join(f'<a href="#{esc(n)}" target="_self">{esc(t)}</a>' for n, t in cac) + "</nav>")
+
+
+def cuon_toi(neo: str) -> None:
+    """Vừa bấm từ tiệm 3D sang: cuộn tới đúng mục. Trang vẽ dần nên thử lại vài lần cho tới khi mục đó hiện và đứng yên."""
+    st.components.v1.html(f"""<script>
+const w = window.parent, neo = {json.dumps(neo)}; let lan = 0, cu = null;
+const h = setInterval(() => {{ const o = w.document.getElementById(neo) || (lan > 25 && w.document.getElementById("toi-nay")); lan++;
+  if (o) {{ const y = o.getBoundingClientRect().top; if (cu === null || Math.abs(y - cu) > 4) o.scrollIntoView({{block: "start"}}); cu = o.getBoundingClientRect().top; }}
+  if (lan > 40) clearInterval(h); }}, 120);
+for (const s of ["wheel", "touchstart", "keydown", "pointerdown"]) w.addEventListener(s, () => clearInterval(h), {{once: true, passive: true}});
+</script>""", height=0)
+
+
+def tieu_muc(so: str, ten: str, phu: str = "", neo: str = "") -> str:
+    """Tiêu đề phần: số thứ tự nhỏ · tên (chữ có chân) · đường kẻ mảnh. neo = id để thanh lối tắt nhảy tới."""
+    dinh = f' id="{esc(neo)}"' if neo else ""
     phu_html = f'<span class="muc-phu">{esc(phu)}</span>' if phu else ""
-    return (f'<div class="muc-tieu"><span class="muc-so">{esc(so)}</span><span class="muc-ten">{esc(ten)}</span>'
+    return (f'<div class="muc-tieu"{dinh}>{f'<span class="muc-so">{esc(so)}</span>' if so else ""}<span class="muc-ten">{esc(ten)}</span>'
             f'<span class="muc-dong"></span>{phu_html}</div>')
 
 

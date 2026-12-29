@@ -85,6 +85,7 @@ def may(monkeypatch, tmp_path):
     shutil.copyfile(cau_hinh.FILE_EXCEL, sao)
     for ten, gt in {"FILE_EXCEL": sao, "AI_GIA": True, "TELEGRAM_TOKEN": "1:a", "TELEGRAM_CONSOLE": False,
                     "NGAY_GIA_LAP": "2022-07-03", "TELEGRAM_CHAT_ID": str(CHU),
+                    "ZALO_BOT_TOKEN": "",      # máy có Zalo thật thì tin không đi đường Telegram giả
                     "TELEGRAM_NCC_CHAT_IDS": {f"NCC0{i}": str(NCC) for i in range(1, 5)}}.items():
         monkeypatch.setattr(cau_hinh, ten, gt)
     monkeypatch.setattr(thong_bao, "gui_ncc", thong_bao._gui_ncc)
@@ -183,6 +184,18 @@ def test_hoa_don_dung_sai_bam_lai_va_bat_lai_bot(may):
     xu_ly._CHO_XAC_NHAN.clear()                           # như vừa tắt bật bot
     assert "khởi động lại" in may.bam(CHU, f"dung:{ma}")[0][1]
     assert len(luu_tru.doc_bang("NhapKho")) == 1
+
+
+def test_mot_noi_loi_van_nhan_noi_khac(may, monkeypatch):
+    """Nhà đầu tiên rớt mạng thì các nhà sau vẫn phải nhận được đơn."""
+    monkeypatch.setitem(cau_hinh.TELEGRAM_NCC_CHAT_IDS, "NCC01", "")
+    may.nhan(CHU, "chạy ngay")
+    may.bam(CHU, "suamot:D20220703:NL01")
+    may.nhan(CHU, "300")
+    ra = may.bam(CHU, "duyet:D20220703")[-1][1]
+    assert "Đã gửi: Bơ Sữa Minh Anh" in ra and "Chưa gửi được: Phú Hưng" in ra and "Lý do: " in ra
+    tt = _don().groupby("ma_ncc")["trang_thai"].first().to_dict()
+    assert tt["NCC01"] == "da_duyet" and tt["NCC02"] == "da_gui"
 
 
 def test_ncc_xac_nhan_khong_can_ai_va_thieu_may(may, monkeypatch):

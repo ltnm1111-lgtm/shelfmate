@@ -91,7 +91,7 @@ def test_loi_khuyen_dung_so(quan):
     t = tu_van.tu_van(D3)
     assert t["lai_gop"] == pytest.approx(t["doanh_thu"] - t["nguyen_lieu"]) and t["loi_nhuan"] == pytest.approx(t["lai_gop"] - t["co_dinh"])
     assert t["loi_thap"] < t["loi_nhuan"] < t["loi_cao"] and t["me"].to_numpy().sum() == pytest.approx(t["tong"])
-    assert 3 <= len(t["khuyen"]) <= 5 and all(k["viec"] and k["vi_sao"] for k in t["khuyen"])
+    assert 1 <= len(t["khuyen"]) <= 5 and all(k["viec"] and k["vi_sao"] for k in t["khuyen"])
     so_sach.luu_cai_dat(thue=10 ** 9)
     x = tu_van.tu_van(D3)
     assert x["loi_nhuan"] < 0 and x["chi_phi_da_nhap"] and any("khỏi lỗ" in k["viec"] for k in x["khuyen"])
@@ -99,7 +99,7 @@ def test_loi_khuyen_dung_so(quan):
     assert (g["gia_moi"] - 11800) * (1 - g["duoc_mat_khach"]) == pytest.approx(20000 - 11800)
 
 
-def _so_sach(monkeypatch, ma=None):
+def _so_sach(monkeypatch, ma=None, viec="don"):
     from streamlit.testing.v1 import AppTest
     monkeypatch.setenv("SHELFMATE_CHAT", "1")
     monkeypatch.setattr(cau_hinh, "MA_WEB", "chu1")
@@ -107,6 +107,7 @@ def _so_sach(monkeypatch, ma=None):
     monkeypatch.setattr(cau_hinh, "hom_nay", lambda: D4)
     a = AppTest.from_string("import trang_so_sach; trang_so_sach.hien_thi()", default_timeout=90).run()
     if ma:
+        a.session_state["viec_so"] = viec
         a.text_input(key="so_ma").input(ma).run()
     assert not a.exception
     return a
@@ -116,7 +117,7 @@ def test_quyen_trang_so_sach(quan, monkeypatch):
     import streamlit as st
     st.cache_data.clear()
     assert not _so_sach(monkeypatch).get("button_group")             # chưa nhập mã thì không thấy gì
-    nv, chu = _so_sach(monkeypatch, "nv1"), _so_sach(monkeypatch, "chu1")
+    nv, chu = _so_sach(monkeypatch, "nv1", "phieu"), _so_sach(monkeypatch, "chu1", "phieu")
     muc = lambda a: [o for g in a.get("button_group") for o in g.options]
     assert "Công nợ" in str(muc(chu)) and "Báo cáo tuần" in str(muc(chu))
     assert "Kiểm kho" in str(muc(nv)) and "Công nợ" not in str(muc(nv)) and "Báo cáo tuần" not in str(muc(nv)) and "Cài đặt" not in str(muc(nv))
@@ -161,3 +162,96 @@ def test_don_sai_trong_3d_dung_luat():
     from agents import kiem_soat
     d = kiem_soat.soat(json.loads((cau_hinh.THU_MUC_GOC / "du_lieu" / "don_bat_thuong.json").read_text(encoding="utf-8")))[0]
     assert d["muc"] == "chan" and d["so_luong"] == 900 and "ngân sách" in d["ly_do_soat"] and "1 tuần một lần" in d["ly_do_soat"]
+
+
+def test_kho_bao_da_cap_nhat(quan, monkeypatch):
+    """Sáng 4/7: chưa có hóa đơn thì nói là tạm cộng; ghi hóa đơn rồi thì báo đã nhập đúng số thật nhận."""
+    import chung
+    import trang_chu_quan
+    monkeypatch.setattr(cau_hinh, "NGAY_GIA_LAP", "2022-07-04")
+    chung.doc.clear()
+    assert not any(chot for chot, _, _ in trang_chu_quan.kho_doi_hom_nay(D4))
+    don = luu_tru.doc_bang("DonDeXuat")
+    r = don.iloc[0]
+    luu_tru.them_dong("NhapKho", {"luc": "2022-07-04 08:15:00", "anh": "x", "ma_ncc": r.ma_ncc, "ma_nl": r.ma_nl, "so_luong": 1, "don_vi": r.don_vi,
+                                  "thanh_tien": 1000, "trang_thai": "da_xac_nhan", "ngay_kho": str(D4), "cong_kho": 1})
+    chung.doc.clear()
+    chot = [d for d in trang_chu_quan.kho_doi_hom_nay(D4) if d[0]]
+    assert len(chot) == 1 and "08:15" in chot[0][1] and f"{r.ten_nl} +1 {r.don_vi}" in chot[0][2]
+    chung.doc.clear()
+
+
+def test_hanh_trinh_don(quan, monkeypatch):
+    """Một đơn đi hết 4 bước, giao thiếu thì hiện đúng món thiếu, tiền trả trừ đúng chuyến, đêm thật dựng được cho tiệm 3D."""
+    don = luu_tru.doc_bang("DonDeXuat")
+    luu_tru.ghi_bang("TinNhanNCC", pd.DataFrame([{"luc": "2022-07-03 21:05:00", "ma_don": "D20220703", "ma_ncc": "NCC01", "chieu": "di", "noi_dung": "đặt"}]))   # sổ thật lúc vừa gửi đơn chưa có cột loai
+    toi = so_sach.hanh_trinh(D3)
+    assert {h["ma_ncc"] for h in toi} == set(don["ma_ncc"]) and all(h["buoc"][1][1] == "Đã gửi" and h["buoc"][2][1] == "Giao 04/07" for h in toi)
+    ma = toi[0]["ma_ncc"]
+    sang = {h["ma_ncc"]: h for h in so_sach.hanh_trinh(D4)}
+    assert sang[ma]["buoc"][2] == ("dang", "Chờ hóa đơn")
+    import canh_3d
+    assert canh_3d.dem_that(D4) == {}
+    for i, r in enumerate(don.itertuples()):
+        q = r.so_luong * (0.9 if r.ma_ncc == ma and i == list(don["ma_ncc"]).index(ma) else 1)
+        luu_tru.them_dong("NhapKho", {"luc": "2022-07-04 08:00:00", "ma_ncc": r.ma_ncc, "ma_nl": r.ma_nl, "so_luong": q, "don_vi": r.don_vi, "thanh_tien": q * r.don_gia,
+                                      "trang_thai": "da_xac_nhan", "ngay_kho": str(D4), "cong_kho": q})
+    sang = {h["ma_ncc"]: h for h in so_sach.hanh_trinh(D4)}
+    lech = [d for d in sang[ma]["dong"] if d["lech"]]
+    assert sang[ma]["buoc"][2] == ("loi", "Nhận thiếu 1 món") and len(lech) == 1 and lech[0]["lech"] == pytest.approx(-0.1 * lech[0]["so_luong"])
+    assert all(h["buoc"][2][1] == "Nhận đủ" for m, h in sang.items() if m != ma)
+    assert sum(h["con_no"] for h in sang.values()) == pytest.approx(so_sach.cong_no(D4)["no"].sum(), abs=2)
+    r = canh_3d.dem_that(D4)
+    assert r["ngay"] == str(D3) and len(r["lech"]) == 1 and r["ban_that"] > 0
+    assert canh_3d.du_lieu(r, {})["lech"] == r["lech"]
+    so_sach.ghi_tra_tien(D4, ma, int(so_sach.cong_no(D4).at[ma, "no"]))
+    assert next(h for h in so_sach.hanh_trinh(D4) if h["ma_ncc"] == ma)["buoc"][3] == ("xong", "Đã trả tiền")
+
+
+def test_ly_do_gon():
+    import trang_chu_quan
+    assert trang_chu_quan.ly_do_gon({"ly_do": "Tồn 40 kg, 7 ngày tới dùng 278.6 kg + dự phòng 24.7 kg → đặt 275 kg"}) == "Còn 40 kg, 7 ngày tới cần khoảng 278,6 kg"
+
+
+def test_khuyen_chi_khi_co_can_cu(quan):
+    """Tuần bình thường thì chỉ nói giữ mẻ. Chuyện tuần nào cũng vậy không được nhắc lại."""
+    from datetime import timedelta
+    from agents import tu_van
+    t = tu_van.tu_van(D3)
+    tuan = [t["tu"] + timedelta(days=i) for i in range(7)]
+    mon = t["mon"].assign(sl_truoc=t["mon"]["sl"])
+    yen = t | {"mon": mon, "tong_truoc": t["tong"], "doi": 0.0, "nghi": 0, "tu": t["tu"].replace(day=20), "gia_tang": [], "loi_nhuan": 1e6, "loi_thap": 1e5,
+               "thuong": {d.weekday(): t["theo_ngay"][d] for d in tuan}}
+    assert [k["loai"] for k in tu_van._loi_khuyen(yen)] == ["me"]
+    dong = max(tuan, key=lambda d: t["theo_ngay"][d])
+    ds = tu_van._loi_khuyen(yen | {"thuong": yen["thuong"] | {dong.weekday(): t["theo_ngay"][dong] / 1.5}})
+    assert [k["loai"] for k in ds] == ["me", "nguoi"] and f"{dong:%d/%m}" in ds[1]["viec"]
+    g = {"ten": "Bơ lạt", "dv": "kg", "ncc": "Minh Anh", "ngay": D3, "cu": 100000.0, "moi": 120000.0, "them_tuan": 90000.0, "banh": []}
+    ds = tu_van._loi_khuyen(yen | {"gia_tang": [g]})
+    assert "bơ lạt" in ds[1]["viec"] and "tăng 20%" in ds[1]["vi_sao"]
+
+
+def test_file_mau_doi_theo_o_ngay_ban(quan, monkeypatch):
+    """Đổi ô Ngày bán thì file mẫu phải là của ngày đó, không phải ngày hiện tại của sổ."""
+    from datetime import date
+    from streamlit.testing.v1 import AppTest
+    monkeypatch.syspath_prepend(str(cau_hinh.THU_MUC_GOC / "dashboard"))
+    monkeypatch.setattr(cau_hinh, "DANG_DEMO", True)
+    monkeypatch.setattr(cau_hinh, "NGAY_GIA_LAP", cau_hinh.NGAY_GIA_LAP)      # đồng hồ demo đổi ngày: trả lại sau test, khỏi lệch test khác
+    from mo_phong import dong_ho
+    dong_ho.sang_ngay_moi()
+    dong_ho.toi_21h()
+    dong_ho.sang_ngay_moi()                                              # sáng 5/7, ca ngày
+    a = AppTest.from_string("import trang_so_sach; trang_so_sach._so_ban(__import__('cau_hinh').hom_nay())", default_timeout=90).run()
+    nut = lambda: [n.proto.label for n in a.get("download_button")]
+    assert not a.exception and a.date_input[0].value == date(2022, 7, 5) and nut() == ["Tải file mẫu ngày 05/07"]
+    assert not a.number_input                                            # đang chọn tải file thì không hiện ô gõ tay
+    a.date_input[0].set_value(date(2022, 7, 4)).run()
+    assert not a.exception and nut() == ["Tải file mẫu ngày 04/07"]
+    a.button_group[0].set_value("tay").run()
+    a.date_input[0].set_value(date(2022, 7, 5)).run()
+    assert not a.exception and a.number_input and not nut()
+    [b for b in a.button if b.label == "Lưu số bán"][0].click().run()    # còn trống mà lỡ bấm Lưu: không ghi 0 cái
+    assert "Chưa điền" in a.error[0].value
+    import trang_so_sach
+    assert set(so_sach.doc_file_ban("x.xlsx", trang_so_sach._file_ban_mau(date(2022, 7, 4)))["ngay"]) == {date(2022, 7, 4)}

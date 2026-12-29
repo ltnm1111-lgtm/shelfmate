@@ -22,6 +22,7 @@ import requests
 
 import cau_hinh
 import luu_tru
+import phong
 
 _API = "https://api.telegram.org/bot{token}/{ham}"
 
@@ -35,7 +36,7 @@ def _ban_phim(nut):
 
 # Chủ quán chat trên web (chay_web.py): tin cho chủ quán vào HOP_THU thay vì Telegram.
 CHU_TREN_WEB = False
-HOP_THU = []           # [{"ai": "bot" | "chu", "tin": HTML, "nut": [[(chữ, mã)]] | None, "anh": JPEG | None}]
+HOP_THU = phong.DanhSach("hop_thu")           # [{"ai": "bot" | "chu", "tin": HTML, "nut": [[(chữ, mã)]] | None, "anh": JPEG | None}]
 
 
 NGUOI = ContextVar("nguoi", default="chu")     # đang trả lời ai: "chu" hay "nv". Nhân viên chỉ thấy phần chat của nhân viên, chủ quán thấy hết

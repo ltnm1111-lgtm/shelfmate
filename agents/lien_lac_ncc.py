@@ -197,15 +197,54 @@ def _ten_hien(ma_ncc, bang_ten) -> str:
 
 
 # ====================================================================== 1. SOẠN TIN
-def soan_tin(ma_ncc: str, cac_dong: list) -> str:
-    """Tin đặt hàng gửi NCC. Mẫu câu cố định, không gọi AI."""
+def soan_tin(ma_ncc: str, cac_dong: list, hang_bu: list = ()) -> str:
+    """Tin đặt hàng gửi NCC. Mẫu câu cố định, không gọi AI. hang_bu: phần đã hẹn giao bù cùng buổi, nhắc lại để họ soạn chung một chuyến."""
     dong = _records(cac_dong)
     ten = _ten_ngan(ma_ncc, _bang_ten())
     chao = f"Chào {ten}," if ten else "Chào anh/chị,"
     sang = _ngay_ngan(dong[0].get("ngay_giao")) if dong else ""
     dau = f"{chao} {cau_hinh.TEN_QUAN} đặt hàng giao {sang}:" if sang else f"{chao} {cau_hinh.TEN_QUAN} đặt hàng:"
     muc = [f"- {_s(d.get('ten_nl'))}: {_so(d.get('so_luong'))} {_s(d.get('don_vi'))}".rstrip() for d in dong]
+    if hang_bu:
+        muc += ["Giao chung chuyến với phần bù đã hẹn:", *(f"- {_s(d.get('ten_nl'))}: {_so(d.get('so_luong'))} {_s(d.get('don_vi'))} (bù)" for d in hang_bu)]
     return "\n".join([dau] + muc + ["Anh/chị xác nhận giúp em nha. Cảm ơn!"])
+
+
+def soan_bao_loi(lech: dict, ngay_giao="") -> str:
+    """Tin báo nhà cung cấp phiếu giao không khớp đơn. lech lấy từ thu_kho.so_voi_don. Mẫu câu cố định, không gọi AI."""
+    ten, ngay = _ten_ngan(lech["ma_ncc"], _bang_ten()), _ngay_ngan(ngay_giao)
+    luong = lambda x, d: f"{_so(round(x, 2))} {d['don_vi']}"
+    muc, loai = [], set()
+    for d in lech["lech"]:
+        loai.add(d["loai"])
+        if d["loai"] == "gia":
+            muc.append(f"- {d['ten_nl']}: lúc đặt {_tien(d['gia_dat'])}, phiếu ghi {_tien(d['gia_moi'])}")
+        else:
+            muc.append(f"- {d['ten_nl']}: đặt {luong(d['dat'], d)}, nhận {luong(d['nhan'], d)}, "
+                       f"{'thiếu' if d['loai'] == 'thieu' else 'dư'} {luong(abs(d['dat'] - d['nhan']), d)}")
+    muc += [f"- {d['ten_nl']}: đặt {luong(d['dat'], d)}, chưa nhận được" for d in lech["vang"]]
+    muc += [f"- {d['ten_nl']}: nhận {luong(d['so_luong'], d)}, bên em không đặt" for d in lech["ngoai"]]
+    muc += [f"- {d['ten_nl']}: phiếu tính tiền {luong(d['phieu'], d)}, nhận {luong(d['nhan'], d)}, tính dư {_tien(d['tien'])}" for d in lech.get("doi", [])]
+    cuoi = []
+    if lech.get("doi"):
+        cuoi.append(f"Anh/chị trừ lại {_tien(sum(d['tien'] for d in lech['doi']))} giúp em nha.")
+    chot = lech.get("chot", {})
+    if "thieu" in loai or lech["vang"]:
+        cuoi.append(f"Phần thiếu anh/chị giao bù giúp em {_ngay_ngan(lech['ngay_bu'])} nha." if chot.get("thieu") == "bu" else
+                    "Phần thiếu anh/chị khỏi giao bù, cần thêm em sẽ đặt ở đơn sau. Em chỉ tính tiền hàng đã nhận.")
+    if "du" in loai or lech["ngoai"]:
+        cuoi.append({"giu": "Phần dư em giữ lại và trả tiền theo giá đã báo.", "tra": "Phần dư em gửi trả, anh/chị cho người qua lấy và trừ tiền phần đó giúp em."}
+                    .get(chot.get("du"), "Lần sau anh/chị giao đúng số đặt giúp em nha."))
+    if "gia" in loai:
+        cuoi.append("Anh/chị xem lại giá giúp em nha.")
+    dau = f"Chào {ten or 'anh/chị'}, hàng giao{' ' + ngay if ngay else ''} cho {cau_hinh.TEN_QUAN} chưa khớp đơn đặt:"
+    return "\n".join([dau, *muc, *cuoi, "Cảm ơn!"])
+
+
+def _vua_bao_loi(ma_ncc: str) -> bool:
+    """Tin gần nhất mình gửi bên này là tin báo lỗi giao hàng (không phải đơn đặt)?"""
+    di = [r for r in _doc("TinNhanNCC") if _s(r.get("ma_ncc")) == ma_ncc and r.get("chieu") == "di"]
+    return bool(di) and _s(di[-1].get("loai")) == "bao_loi"
 
 
 # ====================================================================== 2. PHÂN LOẠI
@@ -459,6 +498,8 @@ def xu_ly_tra_loi(ma_don, ma_ncc: str, tin_nhan: str) -> dict:
             tin, nut = _bao_het(loai, ma_don, mon, ncc, bang_gia, bang_ten, ct, tin_nhan)
         elif loai == "tang_gia":
             tin, nut = _bao_tang_gia(ma_don, mon, ncc, bang_gia, bang_ten, ct)
+        elif loai == "xac_nhan" and _vua_bao_loi(ma_ncc):
+            tin, nut = f"<b>✅ {_e(ncc)} đã nhận tin báo lỗi giao hàng.</b>", []
         elif loai == "xac_nhan":
             sang = _ngay_ngan(dong_don[0].get("ngay_giao"))
             tin, nut = f"<b>✅ {_e(ncc)} xác nhận giao {sang}.</b>" if sang else f"<b>✅ {_e(ncc)} xác nhận đơn.</b>", []

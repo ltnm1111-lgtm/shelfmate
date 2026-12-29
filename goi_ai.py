@@ -18,10 +18,15 @@ import time
 
 import cau_hinh
 import luu_tru
+import phong
 
 
 class LoiAI(Exception):
     pass
+
+
+class HetLuot(LoiAI):
+    """Bản web: hết lượt, chưa có khóa hoặc khóa bị từ chối. Câu lỗi viết sẵn cho người đọc."""
 
 
 def _tach_json(van_ban: str):
@@ -44,7 +49,7 @@ def _gemini(cau_lenh, anh=None, mime="image/jpeg", tra_json=True, model=None):
     from google import genai
     from google.genai import types
     client = genai.Client(api_key=cau_hinh.GEMINI_API_KEY, http_options=types.HttpOptions(
-        timeout=(12 if anh is None else 40) * 1000))
+        timeout=(12 if anh is None else 18) * 1000))       # đọc phiếu thường mất 3-8 giây, quá 18 giây là nghẽn
     noi_dung = [cau_lenh]
     if anh is not None:
         noi_dung.insert(0, types.Part.from_bytes(data=anh, mime_type=mime))
@@ -130,12 +135,28 @@ def _ghi_nho(duong_dan, kq):
 def _loi_tam_thoi(e):
     chu = str(e)
     return any(x in chu for x in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED",
-                                    "overloaded", "high demand", "timeout", "Timeout"))
+                                    "504", "DEADLINE_EXCEEDED", "overloaded", "high demand", "timeout", "Timeout", "timed out"))
+
+
+def vi_sao(chu: str) -> str:
+    """Lỗi AI nói bằng tiếng người, để khỏi phải mở nhật ký máy chủ. Không bao giờ chép nguyên văn lỗi ra màn hình."""
+    for dau, cau in (("API_KEY_INVALID", "khóa AI không đúng"), ("API key not valid", "khóa AI không đúng"), ("401", "Google không nhận loại khóa AI này"),
+                     ("denied access", "Google chặn dự án của khóa AI này"), ("403", "khóa AI này không được phép dùng"), ("404", "không có mô hình AI này"),
+                     ("429", "khóa AI hết lượt miễn phí"), ("location is not supported", "Google không cho dùng ở nơi đặt máy chủ"),
+                     ("503", "máy AI đang quá tải"), ("imed out", "AI trả lời quá lâu"), ("imeout", "AI trả lời quá lâu")):
+        if dau in chu:
+            return cau
+    return "AI đang lỗi"
+
+
+_NGHI = {}                     # model vừa nghẽn → nghỉ tới lúc nào, để phiếu sau khỏi chờ lại từ đầu
 
 
 # ------------------------------------------------------------------ Hàm dùng chung
 def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
     bat_dau = time.time()
+    if cau_hinh.AI_GIA and phong.NHIEU_NGUOI:            # web công khai mà không có khóa thì nói thật, không trả kết quả mẫu
+        raise HetLuot("Bản web chưa gắn khóa AI nên em chưa đọc được")
     if cau_hinh.AI_GIA:
         luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_GIA", cau_lenh[:80])
         if mau_gia is None:
@@ -148,6 +169,9 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
         if kq is not None:
             luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_NHO", cau_lenh[:80])
             return kq
+
+    if not phong.xin_luot_ai():
+        raise HetLuot("Bản web hết lượt AI của hôm nay rồi, mai có lại")
 
     # Thang dự phòng, thử lần lượt: Gemini (các model) → Mistral → Groq → OpenRouter.
     # Ai không có khóa của tầng nào thì tầng đó tự bỏ qua.
@@ -164,7 +188,8 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
         cach_goi.append(("openrouter", lambda: _openrouter(cau_lenh, anh, mime, tra_json)))
 
     loi = []
-    for ten, ham in cach_goi:
+    cach_goi.sort(key=lambda c: _NGHI.get(c[0], 0) > bat_dau)      # model đang nghỉ thì xếp cuối
+    for thu_tu, (ten, ham) in enumerate(cach_goi):
         for lan in range(3):                      # bận thì chờ 2s, 4s rồi thử lại
             if loi and time.time() - bat_dau > (HAN_CHU if anh is None else HAN_ANH):
                 break
@@ -174,17 +199,25 @@ def _goi(cau_lenh, anh, mime, tra_json, mau_gia, ai_goi):
                 luu_tru.ghi_nhat_ky(ai_goi, f"goi_ai_{ten}",
                                     f"{time.time() - bat_dau:.1f}s | {cau_lenh[:80]}")
                 print(f"[AI] {ten}: {time.time() - bat_dau:.1f} giây")
+                _NGHI.pop(ten, None)
                 if duong_dan is not None:
                     _ghi_nho(duong_dan, kq)
                 return kq
             except Exception as e:
                 print(f"[AI] {ten} chưa được sau {time.time() - bat_dau:.1f} giây: {str(e)[:80]}")
                 loi.append(f"{ten} lần {lan + 1}: {str(e)[:150]}")
+                if _loi_tam_thoi(e):
+                    _NGHI[ten] = time.time() + 600
+                    if thu_tu + 1 < len(cach_goi):
+                        break                     # còn model khác thì đổi ngay, không ngồi chờ
                 if _loi_tam_thoi(e) and lan < 2:
                     time.sleep(2 * (lan + 1))
                     continue
                 break                             # lỗi khác (sai khóa, JSON hỏng) → đổi cách gọi
     luu_tru.ghi_nhat_ky(ai_goi, "goi_ai_LOI", " | ".join(loi)[:500])
+    if phong.NHIEU_NGUOI:
+        ma = re.search(r"\b[45]\d\d\b", loi[-1]) if loi else None
+        raise HetLuot(f"Chưa gọi được AI: {vi_sao(loi[-1]) if loi else 'chưa có mô hình nào'}" + (f" (mã {ma.group()})" if ma else ""))
     raise LoiAI("AI đang bận hoặc lỗi, thử lại sau ít phút. Chi tiết: " + " | ".join(loi[-2:]))
 
 

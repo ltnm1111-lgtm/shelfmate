@@ -14,9 +14,11 @@ import threading
 import time
 
 import requests
+from urllib3.exceptions import ConnectTimeoutError, NewConnectionError
 
 import cau_hinh
 import luu_tru
+import phong
 
 _API = "https://bot-api.zaloplatforms.com/bot{token}/{ham}"
 _TEP = cau_hinh.THU_MUC_GOC / "zalo_ncc.json"
@@ -29,17 +31,29 @@ def bat() -> bool:
     return bool(cau_hinh.ZALO_BOT_TOKEN)
 
 
+def _chua_noi_duoc(loi) -> bool:
+    """Chưa bắt tay được với máy chủ, tức tin chắc chắn CHƯA đi, thử lại không sợ gửi trùng."""
+    ly_do = getattr(loi.args[0], "reason", None) if loi.args else None
+    return isinstance(loi, requests.ConnectTimeout) or isinstance(ly_do, (NewConnectionError, ConnectTimeoutError))
+
+
 def _goi(ham: str, du_lieu: dict, cho: int = 20) -> dict:
-    """Gọi Zalo. Lỗi mạng → ConnectionError KHÔNG kèm địa chỉ (địa chỉ có token)."""
-    try:
-        return requests.post(_API.format(token=cau_hinh.ZALO_BOT_TOKEN, ham=ham), json=du_lieu, timeout=cho).json()
-    except (requests.RequestException, ValueError) as loi:
-        raise ConnectionError(type(loi).__name__) from None
+    """Gọi Zalo. Lỗi mạng → ConnectionError KHÔNG kèm địa chỉ (địa chỉ có token). Mạng chập chờn lúc nối thì thử lại 2 lần."""
+    for con in (2, 1, 0):
+        try:
+            return requests.post(_API.format(token=cau_hinh.ZALO_BOT_TOKEN, ham=ham), json=du_lieu, timeout=cho).json()
+        except (requests.RequestException, ValueError) as loi:
+            if not (con and _chua_noi_duoc(loi)):
+                raise ConnectionError(type(loi).__name__) from None
+        time.sleep(1.5)
 
 
 # ------------------------------------------------------------------ Danh bạ
 def danh_ba() -> dict:
-    """{ma_ncc: {"chat_id", "ten_zalo"}}"""
+    """{ma_ncc: {"chat_id", "ten_zalo"}}. Bản web: mỗi khách một danh bạ, chỉ nằm trong RAM."""
+    p = phong.hien_tai()
+    if p:
+        return dict(p.do.get("danh_ba", {}))
     try:
         return json.loads(_TEP.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -50,6 +64,13 @@ def _ket_noi(ma_ncc: str, chat_id: str, ten_zalo: str) -> None:
     with _khoa:
         so = danh_ba()
         so[ma_ncc] = {"chat_id": chat_id, "ten_zalo": ten_zalo}
+        p = phong.hien_tai()
+        if p:
+            for q in phong.tat_ca():              # một Zalo chỉ chơi ở một sổ: vào sổ mới thì rời sổ cũ
+                if q is not p:
+                    q.do["danh_ba"] = {m: v for m, v in q.do.get("danh_ba", {}).items() if v["chat_id"] != chat_id}
+            p.do["danh_ba"] = so
+            return
         _TEP.write_text(json.dumps(so, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -60,7 +81,7 @@ def _ten_ncc() -> dict:
 
 def ma_moi(ma_ncc: str) -> str:
     """Mã 6 số riêng của từng NCC, sinh từ token nên người ngoài không đoán được."""
-    so = hmac.new(cau_hinh.ZALO_BOT_TOKEN.encode(), ma_ncc.encode(), hashlib.sha256).hexdigest()
+    so = hmac.new(cau_hinh.ZALO_BOT_TOKEN.encode(), (phong.ma() + ma_ncc).encode(), hashlib.sha256).hexdigest()
     return f"{int(so[:12], 16) % 1_000_000:06d}"
 
 
@@ -90,6 +111,15 @@ def gui(chat_id: str, tin: str):
     return "Zalo từ chối: " + str(kq.get("description", "không rõ lý do"))[:100]
 
 
+def _phong_cua(chat_id):
+    """Zalo này đang đóng nhà cung cấp ở sổ nào. False = chưa quen, None = sổ của máy quán."""
+    for p in phong.tat_ca():
+        with phong.trong(p):
+            if any(v["chat_id"] == chat_id for v in danh_ba().values()):
+                return p
+    return False
+
+
 def nhan(su_kien: dict) -> None:
     """Xử lý 1 sự kiện Zalo đưa tới."""
     import thong_bao
@@ -102,21 +132,23 @@ def nhan(su_kien: dict) -> None:
     del _DA_NHAN[:-200]
     chu = str(tn.get("text") or "").strip()
     ten_zalo = str((tn.get("from") or {}).get("display_name") or "")
-    da_quen = any(v["chat_id"] == chat_id for v in danh_ba().values())
 
     ma = re.fullmatch(r"(?:mã|ma)?\s*:?\s*(\d{6})", chu.lower())
     if ma and _SAI.get(chat_id, 0) < 5:
-        for ma_ncc, ten in _ten_ncc().items():
-            if hmac.compare_digest(ma.group(1), ma_moi(ma_ncc)):
-                _ket_noi(ma_ncc, chat_id, ten_zalo)
-                gui(chat_id, f"Đã kết nối {ten} với {cau_hinh.TEN_QUAN}. Có đơn em sẽ nhắn ở đây, "
-                             "anh/chị trả lời như bình thường nha.")
-                thong_bao.gui(f"🤝 <b>{html.escape(ten)} đã kết nối Zalo.</b>\nTên Zalo: {html.escape(ten_zalo) or 'không rõ'}")
-                return
+        for p in phong.tat_ca():
+            with phong.trong(p):
+                for ma_ncc, ten in _ten_ncc().items():
+                    if hmac.compare_digest(ma.group(1), ma_moi(ma_ncc)):
+                        _ket_noi(ma_ncc, chat_id, ten_zalo)
+                        gui(chat_id, f"Đã kết nối {ten} với {cau_hinh.TEN_QUAN}. Có đơn em sẽ nhắn ở đây, "
+                                     "anh/chị trả lời như bình thường nha.")
+                        thong_bao.gui(f"🤝 <b>{html.escape(ten)} đã kết nối Zalo.</b>\nTên Zalo: {html.escape(ten_zalo) or 'không rõ'}")
+                        return
         _SAI[chat_id] = _SAI.get(chat_id, 0) + 1
         gui(chat_id, "Mã chưa đúng, anh/chị xem lại lời mời giúp em nha.")
         return
-    if not da_quen:
+    cua = _phong_cua(chat_id)
+    if cua is False:
         if _SAI.get(chat_id, 0) < 5:                 # người lạ nhắn nhiều cũng không tốn lượt của bot
             _SAI[chat_id] = _SAI.get(chat_id, 0) + 1
             gui(chat_id, f"Chào anh/chị, em là trợ lý đặt hàng của {cau_hinh.TEN_QUAN}. "
@@ -125,7 +157,8 @@ def nhan(su_kien: dict) -> None:
     if not chu:
         gui(chat_id, "Em mới đọc được tin chữ, anh/chị nhắn chữ giúp em nha.")
         return
-    thong_bao.nhan_tin_ncc("zalo:" + chat_id, chu)
+    with phong.trong(cua):
+        thong_bao.nhan_tin_ncc("zalo:" + chat_id, chu)
 
 
 def _nghe() -> None:

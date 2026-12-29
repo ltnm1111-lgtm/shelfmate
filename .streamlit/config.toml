@@ -2,10 +2,11 @@
 # Màu PHỤ và màu trang trí (viền, vàng "Để ý", đỏ "Cần sửa", socola, caramel...) nằm trong dashboard/chung.py, bảng MAU.
 [theme]
 base = "light"
-primaryColor = "#5E8047"            # ô-liu: màu nhấn ShelfMate + trạng thái "Ổn"
+primaryColor = "#4B6A37"            # ô-liu đậm, chữ trắng đọc rõ trên máy chiếu: màu nhấn ShelfMate + trạng thái "Ổn"
 backgroundColor = "#FBF4E9"         # nền kem
 secondaryBackgroundColor = "#FFFDF9"  # nền thẻ
 textColor = "#3E2A21"               # chữ socola
+font = "'Be Vietnam Pro', 'Segoe UI', sans-serif"   # cả ô nhập, ô chọn, lịch cũng dùng font này
 
 [client]
 toolbarMode = "viewer"      # ẩn nút Deploy khi trình chiếu
