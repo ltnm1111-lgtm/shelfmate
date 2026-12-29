@@ -14,6 +14,7 @@ import threading
 import time
 
 import requests
+from urllib3.exceptions import ConnectTimeoutError, NewConnectionError
 
 import cau_hinh
 import luu_tru
@@ -30,12 +31,21 @@ def bat() -> bool:
     return bool(cau_hinh.ZALO_BOT_TOKEN)
 
 
+def _chua_noi_duoc(loi) -> bool:
+    """Chưa bắt tay được với máy chủ, tức tin chắc chắn CHƯA đi, thử lại không sợ gửi trùng."""
+    ly_do = getattr(loi.args[0], "reason", None) if loi.args else None
+    return isinstance(loi, requests.ConnectTimeout) or isinstance(ly_do, (NewConnectionError, ConnectTimeoutError))
+
+
 def _goi(ham: str, du_lieu: dict, cho: int = 20) -> dict:
-    """Gọi Zalo. Lỗi mạng → ConnectionError KHÔNG kèm địa chỉ (địa chỉ có token)."""
-    try:
-        return requests.post(_API.format(token=cau_hinh.ZALO_BOT_TOKEN, ham=ham), json=du_lieu, timeout=cho).json()
-    except (requests.RequestException, ValueError) as loi:
-        raise ConnectionError(type(loi).__name__) from None
+    """Gọi Zalo. Lỗi mạng → ConnectionError KHÔNG kèm địa chỉ (địa chỉ có token). Mạng chập chờn lúc nối thì thử lại 2 lần."""
+    for con in (2, 1, 0):
+        try:
+            return requests.post(_API.format(token=cau_hinh.ZALO_BOT_TOKEN, ham=ham), json=du_lieu, timeout=cho).json()
+        except (requests.RequestException, ValueError) as loi:
+            if not (con and _chua_noi_duoc(loi)):
+                raise ConnectionError(type(loi).__name__) from None
+        time.sleep(1.5)
 
 
 # ------------------------------------------------------------------ Danh bạ

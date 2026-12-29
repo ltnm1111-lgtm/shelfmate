@@ -372,26 +372,32 @@ def _duyet(ma_don, *, thay_ncc=False):
         luu_tru.ghi_bang("DonDeXuat", don)
     tin_di = [dict(luc=cau_hinh.bay_gio().isoformat(), ma_don=ma_don, ma_ncc=ma,
                    chieu="di", noi_dung=tin) for ma, tin, _ in ds]
-    xong = []
+    xong, chua, ly_do = [], [], ""
     try:
         if not callable(gui_ncc):
             # Một lần lưu Excel cho cả danh sách. Mỗi NCC vẫn có một dòng riêng.
             luu_tru.them_dong("TinNhanNCC", tin_di if len(tin_di) > 1 else tin_di[0])
         for (ma, tin, so_mon), ban_ghi in zip(ds, tin_di):
             if callable(gui_ncc):
-                luu_tru.them_dong("TinNhanNCC", ban_ghi)
-                if gui_ncc(ma, tin) is False:
-                    raise RuntimeError("Không xác nhận được việc gửi tin")
+                try:                                  # một nơi lỗi thì vẫn nhắn các nơi còn lại
+                    luu_tru.them_dong("TinNhanNCC", ban_ghi)
+                    if gui_ncc(ma, tin) is False:
+                        raise RuntimeError("Không xác nhận được việc gửi tin")
+                except Exception as loi:
+                    _nhat_ky("gui_ncc_LOI", f"{ma_don}: {loi}")
+                    chua.append(ten.get(ma, "Nhà cung cấp"))
+                    ly_do = ly_do or getattr(thong_bao, "LY_DO_NCC", "")
+                    continue
             don.loc[chon & (don["ma_ncc"] == ma), "trang_thai"] = "da_gui"
             xong.append(f"{ten.get(ma, 'Nhà cung cấp')} ({so_mon} món)")
     except Exception as loi:
-        # Không bấm gửi lại cả đơn khi một nơi có thể đã nhận được tin.
-        luu_tru.ghi_bang("DonDeXuat", don)
         _nhat_ky("gui_ncc_LOI", f"{ma_don}: {loi}")
-        chua = [ten.get(ma, "Nhà cung cấp") for ma, _, _ in ds[len(xong):]]
+        chua = [ten.get(ma, "Nhà cung cấp") for ma, _, _ in ds]
+    if chua:
+        luu_tru.ghi_bang("DonDeXuat", don)
         return _tin("⚠️ Đã duyệt, em chưa xác nhận được hết các tin.",
                     *_ke("Đã gửi", xong), *_ke("Chưa gửi được", chua),
-                    f"Lý do: {thong_bao.LY_DO_NCC}." if getattr(thong_bao, "LY_DO_NCC", "") else None,
+                    f"Lý do: {ly_do}." if ly_do else None,
                     "Chị kiểm tra với nhà cung cấp giúp em để tránh đặt trùng nha.")
     luu_tru.ghi_bang("DonDeXuat", don)
     if callable(gui_ncc):

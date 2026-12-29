@@ -186,6 +186,18 @@ def test_hoa_don_dung_sai_bam_lai_va_bat_lai_bot(may):
     assert len(luu_tru.doc_bang("NhapKho")) == 1
 
 
+def test_mot_noi_loi_van_nhan_noi_khac(may, monkeypatch):
+    """Nhà đầu tiên rớt mạng thì các nhà sau vẫn phải nhận được đơn."""
+    monkeypatch.setitem(cau_hinh.TELEGRAM_NCC_CHAT_IDS, "NCC01", "")
+    may.nhan(CHU, "chạy ngay")
+    may.bam(CHU, "suamot:D20220703:NL01")
+    may.nhan(CHU, "300")
+    ra = may.bam(CHU, "duyet:D20220703")[-1][1]
+    assert "Đã gửi: Bơ Sữa Minh Anh" in ra and "Chưa gửi được: Phú Hưng" in ra and "Lý do: " in ra
+    tt = _don().groupby("ma_ncc")["trang_thai"].first().to_dict()
+    assert tt["NCC01"] == "da_duyet" and tt["NCC02"] == "da_gui"
+
+
 def test_ncc_xac_nhan_khong_can_ai_va_thieu_may(may, monkeypatch):
     from agents import lien_lac_ncc
 
